@@ -104,8 +104,8 @@ main{max-width:var(--max);margin:0 auto;padding:0 24px 80px}
 .hero-r .ghost{width:170px;color:rgba(21,18,14,.5);animation:float 7s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
 .hero-r .vert{
-  writing-mode:vertical-rl;font-family:var(--serif);font-size:12.5px;letter-spacing:.5em;color:var(--ink-3);
-  position:absolute;right:-14px;top:210px;
+  writing-mode:vertical-rl;font-family:var(--serif);font-size:11.5px;letter-spacing:.42em;color:var(--ink-3);opacity:.85;
+  position:absolute;right:-6px;top:24px;
 }
 .seal{
   display:inline-block;border:1.5px solid var(--shu);color:var(--shu);
