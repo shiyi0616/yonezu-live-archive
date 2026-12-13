@@ -174,6 +174,25 @@
     </div>`;
   }
 
+
+  function renderGallery() {
+    const g = $('#gallery');
+    if (!g) return;
+    const PICK = [
+      ['2026-tour-ghost.jpg', '2026 TOUR / GHOST', 'アリーナツアー キービジュアル'],
+      ['harugatomori_jkt.jpg', '「春が灯り」', 'ジャケット'],
+      ['2025-tour-junk.jpg', '2025 TOUR / JUNK', 'ツアー告知ビジュアル'],
+      ['harugatomori_ntv.jpg', '「春が灯り」日本テレビ特番', '番組告知'],
+      ['e3-80-8clemon-e3-80-8d_mv_1billion.jpg', '「Lemon」', 'MV 10 億再生'],
+      ['media_yodaka.jpg', 'メディア出演情報', 'DayDay. 告知']
+    ];
+    g.innerHTML = PICK.map(([f, t, s2]) => `
+      <figure>
+        <img src="img/news/${f}" alt="${esc(t)}" loading="lazy">
+        <figcaption><b>${esc(t)}</b><span>${esc(s2)}</span></figcaption>
+      </figure>`).join('');
+  }
+
   function renderArchive() {
     // 2026 GHOST
     const ghost = shows.filter(s => s.kind === 'ghost');
@@ -629,6 +648,7 @@
   renderArchive();
   renderAlbums();
   renderNews();
+  renderGallery();
   renderPicker();
   const nameInput = $('#rc-name');
   if (nameInput) {
