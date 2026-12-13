@@ -1,0 +1,30 @@
+MIT License — 只覆盖**站点代码**（HTML/CSS/JS 的实现）。数据与品牌见下方说明。
+
+Copyright (c) 2026 十一
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 关于内容与数据
+
+- **站点本身**（页面设计、`index.html` / `app.js` 的代码、排版与视觉语言）：© 2026 十一，保留一切权利；如需转载代码，请保留署名与本文件。
+- **公演 / 曲目数据**：整理自 OTO SQUARE（makeitmetal.jp）的公开セトリ汇总，本站只做结构化与可视化，不对原始数据主张权利。
+- **米津玄師 / KENSHI YONEZU** 及相关作品名称、艺人形象的权利归米津玄師本人、所属事务所及 Sony Music 所有；本站为非官方粉丝作品，与上述各方无任何关系，不提供任何音源或影像。
+- 本站生成的「小票」图片可自由保存与分享，请勿用于商业用途。

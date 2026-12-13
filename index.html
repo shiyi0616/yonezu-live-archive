@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>米津玄師 ライブ・レシート · LIVE RECEIPT</title>
+<meta name="description" content="把去过的米津玄師公演勾出来，生成一张属于你的热敏小票。收录 159 场公演、19 条巡演、112 首曲目。">
+<meta name="author" content="十一">
+<meta name="theme-color" content="#efe8da">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LIVE RECEIPT">
+<meta property="og:title" content="米津玄師 ライブ・レシート · LIVE RECEIPT">
+<meta property="og:description" content="把去过的公演勾出来，生成一张属于你的小票。159 场公演 / 19 条巡演 / 112 首曲目。">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --paper:#efe8da;
+  --paper-2:#e6ddcb;
+  --card:#f6f1e6;
+  --ink:#17140f;
+  --ink-2:#4a4239;
+  --ink-3:#8a7f70;
+  --shu:#a8342a;
+  --shu-2:#c2503f;
+  --ai:#2f4858;
+  --kin:#a8894f;
+  --rule:rgba(23,20,15,.22);
+  --rule-2:rgba(23,20,15,.10);
+  --serif:"Yu Mincho","YuMincho","Hiragino Mincho ProN","Songti SC","Noto Serif JP",serif;
+  --sans:"Yu Gothic","Hiragino Kaku Gothic ProN","Noto Sans JP","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SFMono-Regular",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+  min-height:100vh;
+}
+/* 纸纹 + 网点 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(rgba(23,20,15,.055) .6px, transparent .7px),
+    radial-gradient(rgba(23,20,15,.035) .6px, transparent .7px);
+  background-size:3px 3px, 7px 7px;
+  background-position:0 0, 2px 3px;
+  mix-blend-mode:multiply;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  box-shadow:inset 0 0 140px rgba(23,20,15,.16);
+}
+.wrap{position:relative;z-index:1}
+a{color:inherit}
+button{font-family:inherit;color:inherit;cursor:pointer}
+
+/* ---------- 顶部 ---------- */
+.top{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  padding:26px 34px 18px;
+  border-bottom:1px solid var(--rule);
+}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .mark{
+  width:42px;height:42px;border:1.5px solid var(--shu);border-radius:50%;
+  display:grid;place-items:center;color:var(--shu);
+  font-family:var(--serif);font-size:20px;letter-spacing:0;
+  transform:rotate(-6deg);
+}
+.brand h1{
+  font-family:var(--serif);font-weight:500;font-size:27px;letter-spacing:.16em;margin:0;line-height:1.1;
+}
+.brand .sub{
+  font-size:10px;letter-spacing:.42em;color:var(--ink-3);margin-top:5px;text-transform:uppercase;white-space:nowrap;
+}
+nav{display:flex;gap:6px;align-items:center}
+nav button{
+  background:none;border:0;padding:8px 14px 7px;border-radius:999px;
+  font-size:12.5px;letter-spacing:.18em;color:var(--ink-2);
+  position:relative;transition:.16s;
+}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink);background:rgba(23,20,15,.055)}
+nav button.on::after{
+  content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--shu);
+}
+
+/* ---------- 通用 ---------- */
+main{padding:0 34px 90px;max-width:1240px;margin:0 auto}
+.kicker{
+  font-size:10px;letter-spacing:.5em;color:var(--ink-3);text-transform:uppercase;
+}
+h2.sec{
+  font-family:var(--serif);font-size:22px;font-weight:500;letter-spacing:.1em;margin:0;
+}
+.lead{color:var(--ink-2);font-size:13px;margin:.5em 0 0}
+.hr-double{
+  border:0;height:4px;margin:22px 0;
+  border-top:1px solid var(--rule);border-bottom:1px solid var(--rule-2);
+}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- 首页 ---------- */
+.hero{padding:56px 0 10px;position:relative}
+.hero .ghost{
+  position:absolute;right:64px;top:-6px;width:150px;color:var(--ink);opacity:.16;
+  transform:rotate(6deg);pointer-events:none;
+}
+.hero .seal{
+  position:absolute;right:26px;bottom:26px;width:74px;height:74px;
+  border:2px solid var(--shu);color:var(--shu);transform:rotate(-8deg);
+  display:grid;place-items:center;text-align:center;line-height:1.15;
+  font-family:var(--serif);font-size:15px;letter-spacing:.04em;opacity:.85;
+}
+.hero .seal span{display:block;font-size:8px;letter-spacing:.3em;margin-top:3px}
+.note .seal{
+  display:block;width:84px;margin:22px 0 0 auto;padding:9px 0;
+  border:2px solid var(--shu);color:var(--shu);text-align:center;
+  font-family:var(--serif);font-size:14px;letter-spacing:.12em;line-height:1.2;
+  transform:rotate(-3deg);opacity:.9;
+}
+.note .seal span{display:block;font-size:6.5px;letter-spacing:.24em;margin-top:4px}
+.hero .vert{
+  position:absolute;right:6px;top:30px;
+  writing-mode:vertical-rl;font-family:var(--serif);font-size:13px;letter-spacing:.55em;color:var(--ink-3);
+}
+.hero h2{
+  font-family:var(--serif);font-weight:500;font-size:clamp(44px,7vw,84px);line-height:1.02;
+  letter-spacing:.06em;margin:.16em 0 0;
+}
+.hero .en{
+  font-family:var(--mono);font-size:11px;letter-spacing:.42em;color:var(--ink-3);margin-top:18px;
+}
+.hero p.lead{max-width:52ch;margin-top:22px;font-size:14px;line-height:2}
+.stats{display:flex;gap:0;margin:44px 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stat{flex:1;padding:20px 18px 18px;border-right:1px solid var(--rule-2)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--serif);font-size:38px;font-weight:500;letter-spacing:.02em;line-height:1}
+.stat span{display:block;font-size:10px;letter-spacing:.3em;color:var(--ink-3);margin-top:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.note{
+  margin-top:44px;padding:26px 28px;background:var(--card);
+  border:1px solid var(--rule-2);position:relative;
+}
+.note::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--shu)}
+.note h3{font-family:var(--serif);font-size:16px;letter-spacing:.1em;margin:0 0 8px;font-weight:500}
+.note p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.95}
+
+/* ---------- 通行证 / 卡片 ---------- */
+.card{
+  background:var(--card);border:1px solid var(--rule-2);
+  padding:18px 18px 16px;position:relative;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset;
+}
+.card .tag{
+  display:inline-block;font-size:9.5px;letter-spacing:.28em;color:var(--shu);
+  border:1px solid rgba(168,52,42,.5);padding:2px 7px 1px;border-radius:2px;
+}
+.card h4{font-family:var(--serif);font-size:15px;font-weight:500;margin:10px 0 4px;letter-spacing:.06em}
+.card p{margin:0;font-size:11.5px;color:var(--ink-3);letter-spacing:.02em}
+
+/* ---------- 演出 ---------- */
+.year{
+  font-family:var(--serif);font-size:15px;letter-spacing:.3em;color:var(--shu);
+  margin:38px 0 4px;padding-bottom:6px;border-bottom:1px solid var(--rule-2);
+  display:flex;justify-content:space-between;align-items:baseline;
+}
+.year small{font-family:var(--sans);font-size:10px;letter-spacing:.2em;color:var(--ink-3)}
+.tour{
+  border-bottom:1px dashed var(--rule);padding:18px 2px 16px;
+  display:grid;grid-template-columns:1fr auto;gap:10px 22px;align-items:start;
+}
+.tour .tname{font-family:var(--serif);font-size:16px;letter-spacing:.05em;margin:0}
+.tour .meta{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;margin-top:5px}
+.tour .meta b{color:var(--ink-2);font-weight:400}
+.btn-s{
+  background:none;border:1px solid var(--rule);padding:6px 12px;border-radius:2px;
+  font-size:11px;letter-spacing:.14em;color:var(--ink-2);white-space:nowrap;
+}
+.btn-s:hover{border-color:var(--ink-3);color:var(--ink)}
+.setlist{
+  grid-column:1/-1;display:none;margin-top:14px;padding:16px 18px;background:rgba(23,20,15,.035);
+  border-left:2px solid var(--shu);
+}
+.setlist.on{display:block}
+.tname em.cnt{
+  font-style:normal;font-size:9.5px;letter-spacing:.22em;color:var(--shu);
+  border:1px solid rgba(168,52,42,.4);padding:1px 6px;margin-left:10px;vertical-align:3px;border-radius:2px;
+}
+.tot{font-size:10px;letter-spacing:.22em;color:var(--ink-3)}
+.subs{margin:2px 0 6px 2px;border-left:1px solid var(--rule-2);padding-left:18px}
+.sub{display:grid;grid-template-columns:168px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dotted var(--rule-2)}
+.sub:last-of-type{border-bottom:0}
+.sub-d{font-family:var(--mono);font-size:11px;color:var(--ink-2);letter-spacing:.02em}
+.sub-d i{font-style:normal;color:var(--ink-3)}
+.sub-v{font-size:12px;color:var(--ink-2)}
+.btn-t{background:none;border:1px solid var(--rule);border-radius:2px;font-size:10.5px;padding:3px 9px;color:var(--ink-2)}
+.btn-t:hover{border-color:var(--ink-3);color:var(--ink)}
+.subs .setlist{margin:8px 0 12px}
+.setlist .k{font-size:10px;letter-spacing:.3em;color:var(--ink-3);margin:0 0 8px}
+.songs2{display:grid;grid-template-columns:1fr 1fr;gap:2px 26px}
+.songs2 ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.songs2 li{
+  counter-increment:s;font-size:12.5px;color:var(--ink-2);padding:2px 0;
+  display:flex;gap:8px;
+}
+.songs2 li::before{
+  content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:10px;
+  color:var(--ink-3);min-width:18px;padding-top:2px;
+}
+
+/* ---------- 歌曲 ---------- */
+.album{margin-top:30px}
+.album .ah{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:8px}
+.album .ah h3{font-family:var(--serif);font-size:18px;font-weight:500;letter-spacing:.12em;margin:0}
+.album .ah span{font-size:10.5px;letter-spacing:.2em;color:var(--ink-3)}
+.track{display:grid;grid-template-columns:20px minmax(120px,1fr) minmax(90px,240px) 56px 84px;gap:12px;align-items:center;padding:6px 0;font-size:12.5px}
+.track .no{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.track .bar{height:5px;background:linear-gradient(90deg,var(--shu),var(--shu-2));opacity:.75;border-radius:1px;justify-self:end;min-width:2px}
+.track .c{font-family:var(--mono);font-size:10.5px;color:var(--ink-2);text-align:right}
+.track .last{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);text-align:right;letter-spacing:.02em}
+
+/* ---------- 小票 ---------- */
+.receipt-wrap{display:grid;grid-template-columns:1fr 388px;gap:34px;align-items:start;margin-top:26px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 6px}
+.search{
+  flex:1;min-width:220px;display:flex;align-items:center;gap:9px;
+  border:1px solid var(--rule);background:rgba(255,255,255,.45);padding:9px 13px;border-radius:2px;
+}
+.search input{border:0;background:none;outline:none;font:inherit;font-size:13px;color:var(--ink);flex:1}
+.search svg{width:14px;height:14px;stroke:var(--ink-3);fill:none;stroke-width:1.6}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+.chip{
+  background:none;border:1px solid var(--rule);border-radius:999px;padding:5px 12px 4px;
+  font-size:11.5px;letter-spacing:.1em;color:var(--ink-2);
+}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip i{font-style:normal;font-family:var(--mono);font-size:10px;opacity:.7;margin-left:5px}
+
+.pick{max-height:660px;overflow:auto;padding-right:8px;margin-top:10px}
+.pick::-webkit-scrollbar{width:6px}
+.pick::-webkit-scrollbar-thumb{background:var(--rule);border-radius:3px}
+.pick-year{font-family:var(--serif);font-size:12px;letter-spacing:.3em;color:var(--shu);margin:18px 0 8px}
+.row{
+  display:grid;grid-template-columns:18px 1fr;gap:12px;align-items:start;
+  padding:11px 12px 10px;border:1px solid transparent;border-bottom:1px dashed var(--rule-2);
+  cursor:pointer;transition:.12s;
+}
+.row:hover{background:rgba(23,20,15,.03)}
+.row.on{background:rgba(168,52,42,.055);border-color:rgba(168,52,42,.25)}
+.box{
+  width:15px;height:15px;border:1px solid var(--ink-3);margin-top:3px;display:grid;place-items:center;
+  font-size:10px;color:transparent;line-height:1;
+}
+.row.on .box{background:var(--shu);border-color:var(--shu);color:#fff}
+.row .d{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.03em}
+.row .n{font-family:var(--serif);font-size:14px;letter-spacing:.04em;margin-top:3px}
+.row .v{font-size:11px;color:var(--ink-3);margin-top:2px}
+.row .k{font-size:9.5px;letter-spacing:.2em;color:var(--shu);border:1px solid rgba(168,52,42,.45);padding:1px 5px;margin-left:7px;border-radius:2px;vertical-align:2px}
+
+.side{position:sticky;top:24px}
+.paper{
+  background:#fbf7ee;padding:20px 18px 16px;position:relative;
+  box-shadow:0 10px 30px rgba(23,20,15,.14), 0 1px 0 rgba(255,255,255,.8) inset;
+}
+.paper::before,.paper::after{
+  content:"";position:absolute;left:0;right:0;height:8px;
+  background:radial-gradient(circle at 6px 0, transparent 5.5px, #fbf7ee 6px) 0 0/12px 8px repeat-x;
+}
+.paper::before{top:-8px}
+.paper::after{bottom:-8px;transform:rotate(180deg)}
+.paper canvas{width:100%;height:auto;display:block}
+.controls{display:flex;gap:9px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.controls input[type=text]{
+  flex:1;min-width:110px;border:1px solid var(--rule);background:rgba(255,255,255,.5);
+  padding:8px 11px;border-radius:2px;font:inherit;font-size:12px;outline:none;
+}
+.controls input[type=text]:focus{border-color:var(--ink-3)}
+.btn{
+  border:0;background:var(--ink);color:var(--paper);padding:9px 15px;border-radius:2px;
+  font-size:12px;letter-spacing:.12em;
+}
+.btn.ghost{background:none;border:1px solid var(--rule);color:var(--ink-2)}
+.btn:active{transform:translateY(1px)}
+.hint{font-size:10.5px;color:var(--ink-3);line-height:1.8;margin:10px 0 0}
+.check{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-2);user-select:none;cursor:pointer}
+.check input{appearance:none;width:13px;height:13px;border:1px solid var(--ink-3);display:grid;place-items:center;margin:0}
+.check input:checked{background:var(--shu);border-color:var(--shu)}
+.check input:checked::after{content:"✓";color:#fff;font-size:9px;line-height:1}
+
+/* ---------- 页脚 ---------- */
+footer{
+  border-top:1px solid var(--rule);margin-top:60px;padding:28px 0 44px;
+  font-size:10.5px;color:var(--ink-3);line-height:2;letter-spacing:.03em;
+}
+.foot-in{max-width:1180px;margin:0 auto;padding:0 34px}
+.foot-a{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.foot-copy{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-2);opacity:.9}
+.foot-b{margin-top:8px;opacity:.8;max-width:84ch}
+footer b{color:var(--ink-2);font-weight:400;letter-spacing:.06em}
+
+@media (max-width:940px){
+  .receipt-wrap{grid-template-columns:1fr}
+  .side{position:static}
+  .grid3{grid-template-columns:1fr}
+  .hero .vert{display:none}
+  .top{padding:20px;flex-wrap:wrap}
+  main{padding:0 20px 70px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="brand">
+    <div class="mark">米</div>
+    <div>
+      <h1>米津玄師</h1>
+      <div class="sub">Live Archive · Unofficial</div>
+    </div>
+  </div>
+  <nav id="nav">
+    <button data-v="home" class="on">首页</button>
+    <button data-v="shows">演出</button>
+    <button data-v="songs">歌曲</button>
+    <button data-v="receipt">小票</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 首页 -->
+  <section class="view on" id="v-home">
+    <div class="hero">
+      <svg class="ghost" viewBox="0 0 120 140" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M60 10c-23 0-37 17-37 42v50c0 5 6 6 9 3l8-7 9 8c2 2 5 2 7 0l9-8 9 8c2 2 5 2 7 0l9-8 9 8c3 3 9 2 9-3V52c0-25-16-42-41-42z" stroke-dasharray="3 2.4"/>
+        <path d="M46 56c2-3 6-3 8 0M70 56c2-3 6-3 8 0" stroke-linecap="round"/>
+        <ellipse cx="60" cy="76" rx="6" ry="4.5"/>
+        <path d="M25 118c6 4 15 4 21 0M74 118c6 4 15 4 21 0" stroke-dasharray="2 3" opacity=".7"/>
+      </svg>
+      <div class="vert">ライブ・セトリの記録</div>
+      <div class="kicker">Kenshi Yonezu · Setlist Archive</div>
+      <h2>ライブ・レシート</h2>
+      <div class="en">2014.06.27 — 2026.12.09</div>
+      <p class="lead">
+        从「帰りの会」到 2026 TOUR / GHOST，把公开可查的巡演与曲序收进一册。<br>
+        勾选你去过的公演，就能生成一张属于自己的小票。
+      </p>
+      <div class="stats" id="stats">
+        <div class="stat"><b id="s-shows">—</b><span>公演 / SHOWS</span></div>
+        <div class="stat"><b id="s-tours">—</b><span>巡演 / TOURS</span></div>
+        <div class="stat"><b id="s-songs">—</b><span>曲 / TRACKS</span></div>
+        <div class="stat"><b id="s-venues">—</b><span>会場 / VENUES</span></div>
+      </div>
+      <div class="grid3" id="home-cards"></div>
+    </div>
+
+      <div class="note">
+      <h3>关于这份档案</h3>
+      <p>
+        数据来自 OTO SQUARE（makeitmetal.jp）公开的米津玄師セトリ汇总，抓取日期 2026-12-13。<br>
+        2026 TOUR / GHOST 为逐场曲序；更早的巡演收录「基本セトリ」（该巡演多数公演共用的曲序），并在卡片上标注了参考公演。<br>
+        非官方粉丝作品，与本人、所属事务所、Sony Music 无关；数据可能有误，欢迎自行修正 <code>data.js</code>。
+      </p>
+      <div class="seal">米津<span>NOT FOR SALE</span></div>
+    </div>
+  </section>
+
+  <!-- 演出 -->
+  <section class="view" id="v-shows">
+    <div style="padding-top:34px">
+      <div class="kicker">Live Archive</div>
+      <h2 class="sec">演出年表</h2>
+      <p class="lead">按年份排列。点「セトリ」展开曲序；2026 GHOST 为逐场数据，其余为巡演基本セトリ。</p>
+      <div id="shows-list"></div>
+    </div>
+  </section>
+
+  <!-- 歌曲 -->
+  <section class="view" id="v-songs">
+    <div style="padding-top:34px">
+      <div class="kicker">Discography · Played Live</div>
+      <h2 class="sec">歌曲与演奏次数</h2>
+      <p class="lead">按原专辑分组，统计区间 2014.06.27 — 2026.12.09（共 <span id="songs-span">159</span> 场）。数字是该曲被演奏的公演数。</p>
+      <div id="songs-list"></div>
+    </div>
+  </section>
+
+  <!-- 小票 -->
+  <section class="view" id="v-receipt">
+    <div style="padding-top:34px">
+      <div class="kicker">My Receipt</div>
+      <h2 class="sec">我的 米津玄師 小票</h2>
+      <p class="lead">勾选去过的公演，就会自动生成小票。可以存成图片，或分享到 X。所选演出会保存在此浏览器中。</p>
+
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="q" type="text" placeholder="搜索演出名、场馆、都道府县…">
+        </label>
+        <button class="btn ghost" id="clear">取消选择</button>
+      </div>
+      <div class="chips" id="chips"></div>
+
+      <div class="receipt-wrap">
+        <div>
+          <div class="pick" id="pick"></div>
+        </div>
+        <div class="side">
+          <div class="paper"><canvas id="rc" width="760" height="1100"></canvas></div>
+          <div class="controls">
+            <label class="check"><input type="checkbox" id="attach" checked>附上歌单</label>
+            <input id="name" type="text" placeholder="名字" maxlength="12">
+          </div>
+          <div class="controls">
+            <button class="btn" id="save">保存图片</button>
+            <button class="btn ghost" id="share">分享到 X</button>
+          </div>
+          <p class="hint">手机上从分享菜单选择 X 即可带图发布。电脑上会复制小票图片后打开 X 发帖页，请粘贴（Ctrl/⌘+V）。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <div class="foot-a">
+      <b>米津玄師 ライブ・レシート</b> · LIVE RECEIPT
+      <span class="foot-copy">© <span id="foot-year">2026</span> <span id="foot-owner">十一</span> — 本站的页面设计、代码与内容编排由站主独立完成并保留一切权利。</span>
+    </div>
+    <div class="foot-b">
+      非官方粉丝作品，与米津玄師本人、所属事务所、Sony Music 均无关系；公演与曲目信息整理自公开资料，如涉权利问题请联系站主删除。
+      数据来源：OTO SQUARE「米津玄師のライブ・セトリ一覧」。生成的图片可自由保存，请勿商用。
+    </div>
+  </div>
+</footer>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
