@@ -30,6 +30,16 @@
 - 官方资讯与 MV：`data.js` 里的 `window.YZ_NEWS` / `YZ_MV`，配图在 `img/news/`（© REISSUE RECORDS / 各版权人，仅非商业展示）
 - 更新数据只需改 `data.js`（`ghost` / `world` / `tours` / `albums` / `timeline` / `meta`），刷新即生效
 
+## 访问统计
+
+用 [counter.dev](https://counter.dev)：
+
+1. 用 GitHub 登录 counter.dev，Add website 填 `shiyi0616.github.io/yonezu-live-archive`；
+2. 复制给出的站点 UUID，填进 `stats.js` 里的 `SITE_ID`；
+3. 提交推送即可。
+
+没填 ID 时 `stats.js` 什么都不做，站点不加载任何第三方脚本；填了以后数据只在你自己的 counter.dev 后台可见，页面上不显示任何数字。
+
 ## 本地跑
 
 ```powershell
