@@ -1,3 +1,5 @@
+// 米津玄師 ライブ・レシート — 数据（data.js）
+// ghost: 2026 TOUR / GHOST 逐场；world: 2025 WORLD TOUR / JUNK 逐场；albums: 专辑曲目与档案
 window.YZ = {
  "meta": {
   "artist": "米津玄師",
@@ -9,7 +11,13 @@ window.YZ = {
   "owner": "十一",
   "ownerUrl": "",
   "year": 2026,
-  "license": "All rights reserved"
+  "license": "All rights reserved",
+  "stats": {
+   "worldShows": 10,
+   "worldCities": 7,
+   "worldAudience": 90000,
+   "totalAudience": 440000
+  }
  },
  "ghost": [
   {
@@ -1100,6 +1108,18 @@ window.YZ = {
      "c": 29,
      "last": "2018-01-10"
     }
+   ],
+   "key": "bootleg",
+   "year": 2017,
+   "date": "2017-11-01",
+   "jp": "ブートレグ",
+   "story": "第四张专辑，也是爆红前夜的全景：「LOSER」「ピースサイン」「orion」「灰色と青（+菅田将暉）」「春雷」全在里面。",
+   "tracks": [
+    "LOSER",
+    "灰色と青",
+    "ピースサイン",
+    "orion",
+    "春雷"
    ]
   },
   {
@@ -1202,6 +1222,19 @@ window.YZ = {
      "c": 10,
      "last": "2022-10-27"
     }
+   ],
+   "key": "lost-corner",
+   "year": 2024,
+   "date": "2024-08-21",
+   "jp": "ロスト・コーナー",
+   "story": "第六张专辑，20 曲。从「KICK BACK」的暴烈到「地球儀」的祝祭，再到「さよーならまたいつか！」的告别——整张唱片像一条绕远了才走回来的路。",
+   "tracks": [
+    "KICK BACK",
+    "地球儀",
+    "さよーならまたいつか！",
+    "毎日",
+    "がらくた",
+    "Azalea"
    ]
   },
   {
@@ -1284,6 +1317,18 @@ window.YZ = {
      "c": 10,
      "last": "2022-10-27"
     }
+   ],
+   "key": "stray-sheep",
+   "year": 2020,
+   "date": "2020-08-05",
+   "jp": "ストレイ・シープ",
+   "story": "第五张专辑。「Lemon」「感電」「馬と鹿」「海の幽霊」「パプリカ」一口气塞进来，销量破百万，IFPI 全球年榜第 7——日本歌手此前没到过这个位置。",
+   "tracks": [
+    "Lemon",
+    "感電",
+    "馬と鹿",
+    "海の幽霊",
+    "パプリカ"
    ]
   },
   {
@@ -1366,6 +1411,16 @@ window.YZ = {
      "c": 1,
      "last": "2014-06-27"
     }
+   ],
+   "key": "yankee",
+   "year": 2014,
+   "date": "2014-04-23",
+   "jp": "ヤンキー",
+   "story": "第二张专辑，第一次拿到公信榜周冠。「アイネクライネ」把「看得见却抓不住」写成了所有人都能唱出来的副歌。",
+   "tracks": [
+    "アイネクライネ",
+    "WOODEN DOLL",
+    "MAD HEAD LOVE"
    ]
   },
   {
@@ -1438,6 +1493,16 @@ window.YZ = {
      "c": 3,
      "last": "2017-07-15"
     }
+   ],
+   "key": "bremen",
+   "year": 2015,
+   "date": "2015-10-07",
+   "jp": "ブレーメン",
+   "story": "第三张专辑。乐队编制、电子噪点、童谣般的旋律混在一起，像一支全员走音的乐队沿着夜路往前赶。",
+   "tracks": [
+    "Flowerwall",
+    "Unbelievers",
+    "メトロノーム"
    ]
   },
   {
@@ -1485,6 +1550,16 @@ window.YZ = {
      "c": 1,
      "last": "2014-06-27"
     }
+   ],
+   "key": "diorama",
+   "year": 2012,
+   "date": "2012-05-16",
+   "jp": "ディオラマ",
+   "story": "第一张正式专辑，作词、作曲、编曲、演奏几乎全部一个人做完。「ゴーゴー幽霊船」那种幽灵般的漂浮感，从这张就定下了。",
+   "tracks": [
+    "ゴーゴー幽霊船",
+    "vivi",
+    "恋と病熱"
    ]
   },
   {
@@ -1522,6 +1597,16 @@ window.YZ = {
      "c": 4,
      "last": "2014-12-11"
     }
+   ],
+   "key": "official-orange",
+   "year": 2010,
+   "date": "2010-11-14",
+   "jp": "オフィシャル・オレンジ",
+   "story": "19 岁前后自己压盘、自己画封面的自主制作专辑。那时候他还混在 VOCALOID 的场景里，「ハチ」和「米津玄師」这两个名字还没有分开。",
+   "tracks": [
+    "MAD HEAD LOVE",
+    "恋と病熱",
+    "vivi"
    ]
   },
   {
@@ -1624,6 +1709,18 @@ window.YZ = {
      "c": 2,
      "last": "2017-07-15"
     }
+   ],
+   "key": "singles",
+   "year": 2018,
+   "date": "",
+   "jp": "シングル",
+   "story": "没有收进任何专辑的单曲，像散落在巡演之间的短篇。",
+   "tracks": [
+    "BOW AND ARROW",
+    "Plazma",
+    "IRIS OUT",
+    "1991",
+    "JANE DOE"
    ]
   },
   {
@@ -1646,7 +1743,462 @@ window.YZ = {
      "c": 12,
      "last": "2026-12-09"
     }
-   ]
+   ],
+   "key": "others",
+   "year": 2009,
+   "date": "",
+   "jp": "その他",
+   "story": "合作曲、提供曲与 VOCALOID 名义的作品，是他另一条并行的河流。",
+   "tracks": []
+  }
+ ],
+ "world": [
+  {
+   "d": "2025-03-08",
+   "w": "土",
+   "time": "19:00",
+   "v": "MERCEDES-BENZ ARENA",
+   "r": "中国・上海",
+   "city": "上海",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "アイネクライネ",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "POST HUMAN",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "Flamingo",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": true,
+   "note": ""
+  },
+  {
+   "d": "2025-03-09",
+   "w": "日",
+   "time": "19:00",
+   "v": "MERCEDES-BENZ ARENA",
+   "r": "中国・上海",
+   "city": "上海",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "メランコリーキッチン",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "YELLOW GHOST",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "LENS FLARE",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": true,
+   "note": ""
+  },
+  {
+   "d": "2025-03-15",
+   "w": "土",
+   "time": "17:05",
+   "v": "TAIPEI ARENA",
+   "r": "台湾・台北",
+   "city": "台北",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "アイネクライネ",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "POST HUMAN",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "Flamingo",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": false,
+   "note": "第 10、15 曲为轮换位，未逐一确认"
+  },
+  {
+   "d": "2025-03-16",
+   "w": "日",
+   "time": "17:05",
+   "v": "TAIPEI ARENA",
+   "r": "台湾・台北",
+   "city": "台北",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "メランコリーキッチン",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "YELLOW GHOST",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "LENS FLARE",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": false,
+   "note": "第 10 曲为轮换位，未逐一确认"
+  },
+  {
+   "d": "2025-03-22",
+   "w": "土",
+   "time": "18:00",
+   "v": "INSPIRE ARENA",
+   "r": "韓国・仁川",
+   "city": "ソウル",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "アイネクライネ",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "POST HUMAN",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "Flamingo",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": false,
+   "note": "轮换位未逐一确认"
+  },
+  {
+   "d": "2025-03-23",
+   "w": "日",
+   "time": "17:00",
+   "v": "INSPIRE ARENA",
+   "r": "韓国・仁川",
+   "city": "ソウル",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "メランコリーキッチン",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "YELLOW GHOST",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "LENS FLARE",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": false,
+   "note": "轮换位未逐一确认"
+  },
+  {
+   "d": "2025-03-30",
+   "w": "日",
+   "time": "19:00",
+   "v": "EVENTIM APOLLO",
+   "r": "イギリス・ロンドン",
+   "city": "ロンドン",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "アイネクライネ",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "POST HUMAN",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "Flamingo",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": false,
+   "note": "轮换位未逐一确认"
+  },
+  {
+   "d": "2025-04-01",
+   "w": "火",
+   "time": "20:00",
+   "v": "ZENITH PARIS",
+   "r": "フランス・パリ",
+   "city": "パリ",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "メランコリーキッチン",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "YELLOW GHOST",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "LENS FLARE",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": false,
+   "note": "轮换位未逐一确认"
+  },
+  {
+   "d": "2025-04-04",
+   "w": "金",
+   "time": "20:00",
+   "v": "RADIO CITY MUSIC HALL",
+   "r": "アメリカ・ニューヨーク",
+   "city": "ニューヨーク",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "アイネクライネ",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "POST HUMAN",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "Flamingo",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": false,
+   "note": "轮换位未逐一确认"
+  },
+  {
+   "d": "2025-04-06",
+   "w": "日",
+   "time": "19:00",
+   "v": "YOUTUBE THEATER",
+   "r": "アメリカ・ロサンゼルス",
+   "city": "ロサンゼルス",
+   "tour": "KENSHI YONEZU 2025 WORLD TOUR / JUNK",
+   "s": [
+    "RED OUT",
+    "感電",
+    "マルゲリータ",
+    "メランコリーキッチン",
+    "LADY",
+    "Azalea",
+    "ゆめうつつ",
+    "さよーならまたいつか！",
+    "地球儀",
+    "YELLOW GHOST",
+    "M八七",
+    "Lemon",
+    "海の幽霊",
+    "とまれみよ",
+    "LENS FLARE",
+    "毎日",
+    "LOSER",
+    "KICK BACK",
+    "ピースサイン",
+    "ドーナツホール",
+    "がらくた"
+   ],
+   "e": [
+    "BOW AND ARROW",
+    "Plazma",
+    "LOST CORNER"
+   ],
+   "verified": false,
+   "note": "轮换位未逐一确认"
+  }
+ ],
+ "timeline": [
+  {
+   "y": "2009",
+   "t": "ハチ、動画サイトへ",
+   "b": "以「ハチ」名义在 Niconico 投稿 VOCALOID 曲，用初音ミク写歌的那批人里，他是最会把旋律拧成钩子的一个。"
+  },
+  {
+   "y": "2012",
+   "t": "diorama",
+   "b": "用本名发行第一张专辑。从「ハチ」到「米津玄師」，同一个人换了一种活法。"
+  },
+  {
+   "y": "2014",
+   "t": "YANKEE",
+   "b": "首次公信榜周冠，「アイネクライネ」成了卡拉 OK 里人人会唱的一首。"
+  },
+  {
+   "y": "2017",
+   "t": "BOOTLEG",
+   "b": "「LOSER」「ピースサイン」「灰色と青」。这张之后，他的歌开始出现在每条街上。"
+  },
+  {
+   "y": "2018",
+   "t": "Lemon",
+   "b": "电视剧《非自然死亡》主题曲，MV 播放量后来超过 9 亿次，连续两年霸占 Billboard Japan 年榜。"
+  },
+  {
+   "y": "2020",
+   "t": "STRAY SHEEP",
+   "b": "百万销量、IFPI 全球第 7；同年在 Fortnite 办了一场虚拟演唱会，亚洲第一人。"
+  },
+  {
+   "y": "2022",
+   "t": "KICK BACK",
+   "b": "《电锯人》片头曲，第一支拿到 RIAA 金唱片认证的日语歌。"
+  },
+  {
+   "y": "2023",
+   "t": "地球儀",
+   "b": "宫崎骏《你想活出怎样的人生》主题曲，也是他名义下的第 100 首作品。"
+  },
+  {
+   "y": "2024",
+   "t": "LOST CORNER",
+   "b": "第六张专辑，20 曲。秋天的「ハチ」新绘甜甜圈洞、GODIVA 联名，年底重回红白。"
+  },
+  {
+   "y": "2025",
+   "t": "WORLD TOUR / JUNK",
+   "b": "上海、台北、首尔、伦敦、巴黎、纽约、洛杉矶 7 城 10 公演，全部售罄；加上国内巡演共动员 44 万人，是他史上最大规模的一次。"
+  },
+  {
+   "y": "2026",
+   "t": "TOUR / GHOST",
+   "b": "新一轮巡演从 11 月开始，把「幽灵」做成了舞台主题。本页的逐场曲序就从这里长出来。"
   }
  ]
 };
