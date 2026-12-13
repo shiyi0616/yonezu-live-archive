@@ -1,857 +1,845 @@
-/* 米津玄師 ライブ・レシート — app.js
- * 结构：工具 → 数据模型 → 状态 → 路由 → 各视图渲染 → 小票画布 → 绑定
- * 依赖：data.js（window.YZ / YZ_NEWS / YZ_MV）、data-add.js（window.YZ_ADD）
- */
+/* app.js — 米津玄師 现场档案 v3 */
 (() => {
   'use strict';
 
-  const YZ = window.YZ || {};
-  const NEWS = window.YZ_NEWS || [];
+  const YZ = window.YZ;
+  const ADD = window.YZ_ADD || {};
+  const VEN = window.YZ_VEN || {};
+  const LINKS = window.YZ_LINKS || [];
   const MVS = window.YZ_MV || [];
-  const ADD = window.YZ_ADD || { trivia: [], glossary: [], cities: {}, media: [], picks: [] };
+  const NEWS = window.YZ_NEWS || [];
+  if (!YZ) return;
 
-  /* ── 工具 ───────────────────────────────────────── */
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
-  const pad = n => String(n).padStart(2, '0');
-  const fmt = d => String(d || '').replace(/-/g, '.');
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-  const cut = (s, n) => { const t = String(s || ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const cut = (s, n) => { const t = String(s || ''); return t.length > n ? t.slice(0, n - 1) + String.fromCharCode(8230) : t; };
+  const fmt = d => String(d || '').replace(/-/g, '.');
+  const pad2 = n => String(n).padStart(2, '0');
+  const yearOf = d => String(d || '').slice(0, 4);
+  const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+  const uniq = a => [...new Set(a)];
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const pic = (base, alt) =>
+    '<img src="' + base + '-480.webp" srcset="' + base + '-480.webp 480w, ' + base + '-960.webp 960w" sizes="(max-width:760px) 45vw, 220px" alt="' + esc(alt) + '" loading="lazy" decoding="async" onerror="this.closest(\'figure,.thumb,.nw\').classList.add(\'imgfail\');this.remove()">';
 
-  if (document.documentElement) {
-    window.addEventListener('error', () => {
-      const n = $('#err-note');
-      if (n) n.hidden = false;
-    });
-  }
+  /* ── 数据 ── */
+  const shows = []
+    .concat((YZ.ghost || []).map(s => Object.assign({}, s, { kind: 'ghost', tour: '2026 TOUR / GHOST', verified: true })))
+    .concat((YZ.world || []).map(s => Object.assign({}, s, {
+      kind: 'world', tour: '2025 WORLD TOUR / JUNK',
+      verified: !!s.verified || ['上海', '台北'].indexOf(s.city) >= 0
+    })))
+    .map(s => {
+      const ven = VEN[s.v] || [];
+      return Object.assign({}, s, {
+        id: s.id || (s.d + '-' + String(s.v || '').replace(/\s/g, '')),
+        city: s.city || ven[0] || s.r || '—',
+        country: s.country || ven[1] || '',
+        s: s.s || [], e: s.e || []
+      });
+    })
+    .sort((a, b) => (a.d < b.d ? 1 : -1));
 
-  /* webp + srcset + 懒加载，失败时回落到占位字 */
-  function pic(src, alt, size, ratio) {
-    const base = src.replace(/\.(jpg|jpeg|png)$/i, '');
-    const h = Math.round(size / (ratio || 1));
-    return `<picture>
-      <source type="image/webp" srcset="${base}-480.webp 480w, ${base}-960.webp 960w"
-        sizes="(max-width: 680px) 45vw, 300px">
-      <img src="${src}" alt="${esc(alt)}" loading="lazy" decoding="async"
-        width="${size}" height="${h}"
-        onerror="this.closest('.th,.cv,.thumb').classList.add('imgfail')">
-    </picture>`;
-  }
+  const byId = new Map(shows.map(s => [s.id, s]));
+  const tourInfo = [
+    { key: 'ghost2026', name: '2026 TOUR / GHOST', jp: 'TOUR / GHOST', year: '2026' },
+    { key: 'world2025', name: '2025 WORLD TOUR / JUNK', jp: 'WORLD TOUR / JUNK', year: '2025' }
+  ].map(t => Object.assign(t, { shows: shows.filter(s => s.tour === t.name) }));
 
-  /* ── 数据模型 ───────────────────────────────────── */
-  const shows = [];
-  (YZ.ghost || []).forEach(s => {
-    shows.push({
-      id: 'g' + s.d + s.v, d: s.d, w: s.w, time: s.time, v: s.v, r: s.r, city: '',
-      kind: 'ghost', tour: s.tour || '米津玄師 2026 TOUR / GHOST',
-      s: s.s || [], e: s.e || [], verified: true
-    });
-  });
-  (YZ.world || []).forEach(w => {
-    shows.push({
-      id: 'w' + w.d + w.v, d: w.d, w: w.w, time: w.time, v: w.v, r: w.r, city: w.city || '',
-      kind: 'world', tour: w.tour || 'KENSHI YONEZU 2025 WORLD TOUR / JUNK',
-      s: w.s || [], e: w.e || [],
-      verified: !!w.verified || ['上海', '台北'].indexOf(w.city) >= 0
-    });
-  });
-  shows.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+  const cities = uniq(shows.map(s => s.city));
+  const venueList = uniq(shows.map(s => s.v));
+  const countries = uniq(shows.map(s => s.country).filter(Boolean));
+  const years = uniq(shows.map(s => yearOf(s.d))).sort().reverse();
 
-  const songCount = s => (s.s ? s.s.length : 0) + (s.e ? s.e.length : 0);
-  const allSongs = new Set();
-  shows.forEach(s => (s.s || []).concat(s.e || []).forEach(x => allSongs.add(x)));
-  (YZ.albums || []).forEach(a => (a.songs || []).forEach(x => allSongs.add(x.n)));
-  const venues = new Set(shows.map(s => s.v));
+  const songMap = new Map();
+  const touchSong = n => {
+    if (!songMap.has(n)) songMap.set(n, { name: n, albums: new Set(), plays: 0, first: null, last: null, tours: new Set() });
+    return songMap.get(n);
+  };
+  (YZ.albums || []).forEach(a => (a.songs || []).forEach(t => touchSong(t.n).albums.add(a.key)));
+  shows.forEach(s => uniq([...(s.s || []), ...(s.e || [])]).forEach(n => {
+    const r = touchSong(n);
+    r.plays++; r.tours.add(s.kind);
+    if (!r.first || s.d < r.first) r.first = s.d;
+    if (!r.last || s.d > r.last) r.last = s.d;
+  }));
+  const songs = [...songMap.values()].sort((a, b) => b.plays - a.plays || a.name.localeCompare(b.name));
+  const mvFor = name => MVS.find(m => m.t === name) || null;
 
-  /* ── 状态 ───────────────────────────────────────── */
-  const KEY = 'yz.live.v2';
+  /* ── 状态 ── */
+  const KEY = 'yz.live.v3';
   const state = {
-    sel: new Set(),
-    fav: new Set(),
-    q: '',
-    filter: 'all',
-    attach: true,
-    setMode: 'full',
-    name: '',
-    rot: true,
-    tlOpen: false
+    sel: new Set(), fav: new Set(), q: '', filter: 'all',
+    attach: true, setMode: 'full', name: '', message: '', template: 'receipt',
+    place: '', tourLabel: '', dateLabel: '',
+    year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all',
+    aq: '', sAlbum: 'all', sYear: 'all', sSort: 'plays', newsTab: 'news'
   };
 
-  function load() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      if (Array.isArray(raw.sel)) state.sel = new Set(raw.sel);
-      if (Array.isArray(raw.fav)) state.fav = new Set(raw.fav);
-      if (typeof raw.attach === 'boolean') state.attach = raw.attach;
-      if (raw.setMode) state.setMode = raw.setMode;
-      if (typeof raw.name === 'string') state.name = raw.name;
-      if (typeof raw.rot === 'boolean') state.rot = raw.rot;
-    } catch (e) { /* 存储坏了就当空 */ }
+  function loadState() {
+    let raw = null;
+    try { raw = JSON.parse(load(KEY) || 'null'); } catch (e) {}
+    if (raw) {
+      ['sel', 'fav'].forEach(k => { if (Array.isArray(raw[k])) raw[k].forEach(id => { if (byId.has(id)) state[k].add(id); }); });
+      ['attach', 'name', 'message', 'template', 'place', 'tourLabel', 'dateLabel', 'setMode'].forEach(k => { if (raw[k] != null) state[k] = raw[k]; });
+    }
+    if ($('#rc-name')) $('#rc-name').value = state.name || '';
+    if ($('#rc-msg')) $('#rc-msg').value = state.message || '';
+    if ($('#rc-place')) $('#rc-place').value = state.place || '';
+    if ($('#rc-tour')) $('#rc-tour').value = state.tourLabel || '';
+    if ($('#rc-date')) $('#rc-date').value = state.dateLabel || '';
   }
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({
-        sel: [...state.sel], fav: [...state.fav],
-        attach: state.attach, setMode: state.setMode, name: state.name, rot: state.rot
-      }));
-    } catch (e) { /* 隐私模式下忽略 */ }
+  function persist() {
+    save(KEY, JSON.stringify({
+      sel: [...state.sel], fav: [...state.fav], attach: state.attach, name: state.name,
+      message: state.message, template: state.template, place: state.place,
+      tourLabel: state.tourLabel, dateLabel: state.dateLabel, setMode: state.setMode
+    }));
   }
+  const picked = () => [...state.sel].map(id => byId.get(id)).filter(Boolean).sort((a, b) => (a.d < b.d ? -1 : 1));
 
-  const picked = () => shows.filter(s => state.sel.has(s.id)).sort((a, b) => (a.d > b.d ? 1 : -1));
-
-  /* ── 路由 ───────────────────────────────────────── */
-  const VIEWS = {
-    home: 'v-home', receipt: 'v-receipt', archive: 'v-archive',
-    works: 'v-works', tour: 'v-tour', news: 'v-news', extra: 'v-extra', about: 'v-about'
+  /* ── 路由 ── */
+  const VIEWS = { '': 'home', home: 'home', receipt: 'receipt', archive: 'archive', works: 'works', tour: 'tour', songs: 'songs', compare: 'compare', report: 'report', news: 'news', extra: 'extra', links: 'links', about: 'about' };
+  const META = {
+    home: ['米津玄師 现场档案｜把小票留给去过的现场', '米津玄師非官方现场档案：159 场公演、曲序、巡演地图，和一张可以保存的小票。'],
+    receipt: ['我的小票｜米津玄師 现场档案', '勾选去过的公演，生成一张可以保存、分享的小票；记录只存在你的浏览器里。'],
+    archive: ['年表｜米津玄師 现场档案', '按年份、巡演、城市、场馆筛选全部公演，逐场看曲序、返场与来源。'],
+    works: ['作品｜米津玄師 现场档案', '专辑、单曲与影像，按现场被演奏的次数排列。'],
+    tour: ['巡演与地图｜米津玄師 现场档案', '七城十场与国内巡演，点城市看那一站的场次与场馆。'],
+    songs: ['曲库｜米津玄師 现场档案', '每首歌的专辑、现场次数、首次与最近一次被演奏、相关巡演与 MV。'],
+    compare: ['巡演对比｜米津玄師 现场档案', '把两三轮巡演放在一起：场次、城市、固定曲与轮换曲。'],
+    report: ['年度报告｜米津玄師 现场档案', '把一年的观演记录做成一张可以分享的长图。'],
+    news: ['资讯｜米津玄師 现场档案', '官方资讯与采访出镜，附原文链接与抓取日期。'],
+    extra: ['附录｜米津玄師 现场档案', '冷知识与演出术语，给第一次看年表的人。'],
+    links: ['官方入口｜米津玄師 现场档案', '官网、音乐平台、社交、票务与周边的直链。'],
+    about: ['关于｜米津玄師 现场档案', '非官方粉丝作品；数据来自公开资料，欢迎勘误。']
   };
-  let current = 'home';
 
   function route() {
-    const raw = (location.hash || '#/').replace(/^#\/?/, '').split('?')[0] || 'home';
-    const name = VIEWS[raw] ? raw : 'home';
-    current = name;
-    Object.keys(VIEWS).forEach(k => {
-      const el = document.getElementById(VIEWS[k]);
-      if (el) el.classList.toggle('on', k === name);
-    });
+    const raw = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
+    const name = VIEWS[raw] || 'home';
+    $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
     $$('.nav a').forEach(a => {
-      if (a.dataset.nav === name) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
+      const t = (a.getAttribute('href') || '').replace(/^#\/?/, '');
+      a.setAttribute('aria-current', VIEWS[t] === name ? 'page' : 'false');
     });
-    document.title = (name === 'home'
-      ? '米津玄師 ライブ・レシート｜粉丝档案 · 小票生成'
-      : ({ receipt: '小票生成', archive: '年表', works: '作品', tour: '巡演与地图', news: '资讯与媒体', extra: '冷知识与术语', about: '关于' }[name] || '') + '｜米津玄師 ライブ・レシート');
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-    if (name === 'receipt') requestAnimationFrame(() => { redrawReceipt(); });
+    const m = META[name] || META.home;
+    document.title = m[0];
+    const d = $('meta[name="description"]'); if (d) d.setAttribute('content', m[1]);
+    const og = $('meta[property="og:title"]'); if (og) og.setAttribute('content', m[0]);
+    const ou = $('meta[property="og:url"]'); if (ou) ou.setAttribute('content', location.origin + location.pathname + '#/' + name);
+    closeSheet();
+    if (name === 'receipt') { renderReceiptFilters(); renderPicker(); drawAll(); }
+    if (name === 'archive') renderArchive();
+    if (name === 'works') renderWorks();
+    if (name === 'tour') renderMap();
+    if (name === 'songs') renderSongs();
+    if (name === 'compare') renderCompare();
+    if (name === 'report') renderReportIntro();
+    if (name === 'news') renderNews();
+    if (name === 'extra') renderExtra();
+    if (name === 'links') renderLinks();
   }
 
-  /* ── 首页 ───────────────────────────────────────── */
+  /* ── 首页 ── */
   function renderHome() {
-    const st = [
-      ['shows', YZ.meta && YZ.meta.showsTotal ? YZ.meta.showsTotal : shows.length],
-      ['tours', (YZ.tours || []).length],
-      ['songs', allSongs.size],
-      ['venues', venues.size]
-    ];
-    st.forEach(([k, v]) => {
-      const el = document.querySelector(`[data-c="${k}"]`);
-      if (el) el.textContent = v;
-    });
-
-    const picks = $('#picks');
-    if (picks) {
-      picks.innerHTML = (ADD.picks || []).map(p => `<a href="${p.href}">
-        <em>${esc(p.k)}</em><b>${esc(p.t)}</b><p>${esc(p.b)}</p></a>`).join('');
+    const latest = shows[0];
+    const el = $('#latest');
+    if (el) el.innerHTML = '最近收录 <b>' + fmt(latest.d) + '</b>　' + esc(latest.v) + '・' + esc(latest.city) + '　<a class="chip" href="#/archive">' + esc(latest.tour) + '</a>';
+    const st = $('#stats');
+    if (st) {
+      const allTours = (YZ.tours || []).length + 1;
+      st.innerHTML = [[shows.length, '逐场记录'], [allTours, '巡演'], [songMap.size, '曲'], [venueList.length, '场馆']]
+        .map(([n, l]) => '<div class="stat"><b>' + n + '</b><span>' + l + '</span></div>').join('');
+      const note = $('#stats-note');
+      if (note) note.innerHTML = '到 2026.12 为止公开可查的公演共 ' + tourShows() + ' 场：其中 ' + shows.length +
+        ' 场有逐场曲序（2026 GHOST 与 2025 WORLD TOUR），其余按巡演收录“基本セットリスト”，标为参考。';
     }
-
     const tl = $('#home-timeline');
-    if (tl) {
-      tl.innerHTML = (YZ.timeline || []).slice(-5).reverse().map(x => `
-        <div class="tour" style="border-left-width:1px">
-          <header><span class="mono small muted">${esc(x.y)}</span><h3>${esc(x.t)}</h3></header>
-          <p class="note" style="margin-top:6px">${esc(x.b)}</p>
-        </div>`).join('');
-    }
-
+    if (tl) tl.innerHTML = (YZ.timeline || []).slice(0, 6).map(t =>
+      '<li><span class="mono">' + esc(t.y || '') + '</span><b>' + esc(t.t || t.name || '') + '</b><p>' + esc(t.b || t.desc || '') + '</p></li>').join('');
+    const ha = $('#home-albums');
+    if (ha) ha.innerHTML = (YZ.albums || []).slice(0, 6).map(a =>
+      '<a class="albmin" href="#/works"><span class="cv">' + pic('img/albums/' + a.key, a.name) + '</span>' +
+      '<b>' + esc(a.name) + '</b><span class="mono">' + esc(String(a.year || '')) + '</span></a>').join('');
     const hn = $('#home-news');
-    if (hn) hn.innerHTML = NEWS.slice(0, 3).map(newsCard).join('');
+    if (hn) hn.innerHTML = NEWS.slice(0, 3).map(n =>
+      '<a class="nwmin" href="' + esc(n.u) + '" target="_blank" rel="noopener"><time class="mono">' + esc(fmt(n.d)) + '</time>' +
+      '<b>' + esc(n.t) + '</b><span>' + esc(cut(n.b || '', 60)) + '</span></a>').join('');
 
-    const ht = $('#home-trivia');
-    if (ht) ht.innerHTML = (ADD.trivia || []).slice(0, 3).map(triviaCard).join('');
-  }
-
-  /* ── 资讯 ───────────────────────────────────────── */
-  function newsCard(n) {
-    const link = n.u ? `<a href="${esc(n.u)}" target="_blank" rel="noopener noreferrer">` : '<span>';
-    const close = n.u ? '</a>' : '</span>';
-    return `<article class="nw">
-      <div class="th">${n.img ? pic(n.img, n.t, 240, 4 / 3) : ''}</div>
-      <div>
-        <time datetime="${esc(n.d)}">${esc(fmt(n.d))}</time>
-        <h3>${link}${esc(n.t)}${close}</h3>
-        <p>${esc(n.b)}</p>
-      </div>
-    </article>`;
-  }
-
-  function renderNews() {
-    const box = $('#news');
-    if (box) box.innerHTML = NEWS.map(newsCard).join('');
-
-    const m = $('#media');
-    if (m) {
-      m.innerHTML = (ADD.media || []).map(x => {
-        const body = x.u
-          ? `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a>`
-          : esc(x.t);
-        return `<li><time datetime="${esc(x.d)}">${esc(x.d)}</time>
-          <span class="kind">${esc(x.kind)}</span>
-          <div><b>${body}</b><p class="small muted" style="margin:2px 0 0">${esc(x.b)}</p></div></li>`;
-      }).join('');
+    const cv = $('#sample-cv');
+    if (cv) {
+      const picks = shows.filter(s => s.kind === 'ghost').slice(0, 2);
+      window.YZReceipt.draw(cv, { picks, template: 'stub', attach: false, name: 'YONEZU FAN', place: '上海・台北・東京' });
     }
   }
 
-  /* ── 年表 ───────────────────────────────────────── */
-  function renderTimeline() {
-    const box = $('#timeline');
-    if (!box) return;
-    const list = (YZ.timeline || []).slice().reverse();
-    const limit = state.tlOpen ? list.length : 6;
-    box.innerHTML = list.slice(0, limit).map(x => `
-      <div class="tour" style="border-left-width:1px">
-        <header><span class="mono small" style="color:var(--shu-deep)">${esc(x.y)}</span><h3>${esc(x.t)}</h3></header>
-        <p class="note" style="margin-top:6px">${esc(x.b)}</p>
-      </div>`).join('');
-    const btn = $('#tl-toggle');
-    if (btn) {
-      btn.textContent = state.tlOpen ? '收起' : `展开全部（${list.length} 条）`;
-      btn.setAttribute('aria-pressed', String(state.tlOpen));
-      btn.hidden = list.length <= 6;
-    }
+  function tourShows() { return (YZ.tours || []).reduce((s, t) => s + (t.shows || 0), 0) + (YZ.ghost || []).length - 14; }
+
+  /* ── 筛选 ── */
+  const opt = (v, cur, label) => '<option value="' + esc(v) + '"' + (cur === v ? ' selected' : '') + '>' + esc(label || v) + '</option>';
+  const selectFld = (id, label, cur, list, allLabel) =>
+    '<label class="fld"><span>' + label + '</span><select id="' + id + '">' + opt('all', cur, allLabel || '全部' + label) + list.map(v => opt(v, cur)).join('') + '</select></label>';
+
+  function matchShow(s) {
+    if (state.filter === 'fav') return state.fav.has(s.id);
+    if (state.filter === 'sel') return state.sel.has(s.id);
+    if (state.filter === 'ghost') return s.kind === 'ghost';
+    if (state.filter === 'world') return s.kind === 'world';
+    return true;
   }
+  const matchQuery = s => !state.q || [s.d, s.v, s.city, s.country, s.tour].join(' ').toLowerCase().includes(state.q.toLowerCase());
+  const matchGeo = s =>
+    (state.year === 'all' || yearOf(s.d) === state.year) &&
+    (state.tour === 'all' || s.tour === state.tour) &&
+    (state.city === 'all' || s.city === state.city) &&
+    (state.venue === 'all' || s.v === state.venue) &&
+    (state.country === 'all' || s.country === state.country) &&
+    (state.status === 'all' || (state.status === 'verified' ? s.verified : !s.verified));
+  const filtered = () => shows.filter(s => matchShow(s) && matchQuery(s) && matchGeo(s));
 
-  function rotationBox(tourShows) {
-    if (!state.rot || tourShows.length < 3) return '';
-    const counts = new Map();
-    tourShows.forEach(s => (s.s || []).forEach(x => counts.set(x, (counts.get(x) || 0) + 1)));
-    const arr = [...counts.entries()].sort((a, b) => b[1] - a[1]);
-    if (!arr.length) return '';
-    const max = arr[0][1];
-    const rows = arr.slice(0, 12).map(([n, c]) => {
-      const rotating = c < tourShows.length;
-      return `<div class="bar${rotating ? ' rotating' : ''}">
-        <span>${esc(cut(n, 18))}</span>
-        <span class="fill" style="width:${Math.round(c / max * 100)}%"></span>
-        <span>${c}/${tourShows.length}</span>
-      </div>`;
-    }).join('');
-    const rot = arr.filter(([, c]) => c < tourShows.length).length;
-    return `<div class="rot">
-      <h4>曲目统计 · ${tourShows.length} 场 · 固定 ${arr.length - rot} 首 / 轮换 ${rot} 首</h4>
-      ${rows}
-    </div>`;
-  }
-
-  function showRow(s, opts) {
-    const est = s.verified ? '' : ' <span class="est">推定</span>';
-    if (opts && opts.compact) {
-      return `<li><span class="d">${esc(fmt(s.d))}${s.w ? '（' + esc(s.w) + '）' : ''}<br><span class="muted">${esc(s.time || '')}</span></span>
-        <span class="v">${esc(s.v)}${est}</span>
-        <span class="r">${esc(s.r || '')}</span>
-        <span class="n">${songCount(s)} 曲</span></li>`;
-    }
-    return `<li><span class="d">${esc(fmt(s.d))}（${esc(s.w || '')}）${esc(s.time || '')}</span>
-      <span class="v">${esc(s.v)}${est}</span>
-      <span class="r">${esc(s.r || '')}</span>
-      <span class="n">${songCount(s)} 曲</span></li>`;
-  }
-
-  function renderTours() {
-    const box = $('#tours');
-    if (!box) return;
-    const groups = [
-      { id: 'ghost', name: '2026 TOUR / GHOST', list: shows.filter(s => s.kind === 'ghost') },
-      { id: 'world', name: '2025 WORLD TOUR / JUNK', list: shows.filter(s => s.kind === 'world').slice().sort((a, b) => (a.d < b.d ? -1 : 1)) }
-    ];
-    let html = '';
-    groups.forEach(g => {
-      if (!g.list.length) return;
-      const total = g.list.reduce((a, s) => a + songCount(s), 0);
-      html += `<div class="year">${esc(g.name)}—— 逐场曲序（全 ${g.list.length} 场 / ${total} 曲）</div>
-        <div class="tour">
-          <ul class="shows">${g.list.map(s => showRow(s)).join('')}</ul>
-          ${rotationBox(g.list)}
-        </div>`;
-    });
-
-    (YZ.tours || []).filter(t => (t.main || []).length).forEach(t => {
-      html += `<div class="year">${esc(String(t.from || '').slice(0, 4))} · ${esc(t.name)}</div>
-        <div class="tour">
-          <header><h3>${esc(t.name)}</h3>
-            <span class="tag">${esc(String(t.from || '').slice(0, 4))}–${esc(String(t.to || '').slice(2, 4))}</span>
-            <span class="meta">${esc(fmt(t.from))} — ${esc(fmt(t.to))} · ${t.shows} 场 · ${t.venues} 会場</span></header>
-          ${t.note ? `<p class="note">${esc(t.note)}</p>` : ''}
-          <p class="small muted" style="margin-top:8px">本巡演收录基本セットリスト（${t.main.length} 曲${t.encore && t.encore.length ? ' + 返场 ' + t.encore.length : ''}），参考公演：${esc(t.refVenue || '—')}${t.refDate ? '（' + esc(fmt(t.refDate)) + '）' : ''}</p>
-        </div>`;
-    });
-
-    const up = (YZ.tours || []).filter(t => !(t.main || []).length);
-    if (up.length) {
-      html += `<div class="year">即将开始</div>`;
-      up.forEach(t => {
-        html += `<div class="tour" style="border-left-color:var(--shu)">
-          <header><h3>${esc(t.name)}</h3><span class="tag shu">開催前</span></header>
-          <p class="meta">${esc(fmt(t.from))} — ${esc(fmt(t.to))} · ${t.shows} 场 · ${t.venues} 会場</p>
-          ${t.note ? `<p class="note">${esc(t.note)}</p>` : ''}
-        </div>`;
-      });
-    }
-    box.innerHTML = html;
-  }
-
-  /* ── 作品 ───────────────────────────────────────── */
-  function renderWorks() {
-    const box = $('#albums');
-    if (!box) return;
-    const albums = YZ.albums || [];
-    box.innerHTML = albums.map(a => `
-      <article class="work">
-        <div class="cv">
-          ${pic(`img/albums/${a.key}.jpg`, `${a.name} 封面`, 300, 1)}
-          <span class="fallback" aria-hidden="true">米</span>
-          <span class="yr">${esc(a.year || '')}</span>
-        </div>
-        <h3 lang="ja">${esc(a.name)}</h3>
-        <div class="jp" lang="ja">${esc(a.jp || '')}</div>
-        <p class="story">${esc(a.story || '')}</p>
-        <p class="tr">${esc((a.tracks || []).slice(0, 4).join(' / '))}</p>
-        <p class="small muted" style="margin-top:4px">${a.count || 0} 曲 · 现场被演奏 ${a.total || 0} 回</p>
-      </article>`).join('');
-    const c = $('#alb-count');
-    if (c) c.textContent = `${albums.length} 张`;
-
-    const mvBox = $('#mvs');
-    if (mvBox) {
-      mvBox.innerHTML = MVS.map(m => `
-        <article class="mv">
-          <a href="${esc(m.u)}" target="_blank" rel="noopener noreferrer">
-            <div class="thumb">${pic(m.img, m.t + ' 封面', 320, 16 / 9)}<span class="play" aria-hidden="true">▶ PLAY</span></div>
-            <h3 lang="ja">${esc(m.t)}</h3>
-            <p lang="ja">${esc(m.sub || '')}</p>
-          </a>
-        </article>`).join('');
-    }
-  }
-
-  /* ── 巡演与地图 ─────────────────────────────────── */
-  const P = (lat, lon) => [Math.round((lon + 180) / 360 * 1000), Math.round((90 - lat) / 180 * 500)];
-
-  function renderMap() {
-    const svg = $('#map');
-    if (!svg) return;
-    const g = $('.grid', svg);
-    if (g) {
-      let lines = '';
-      for (let lon = -150; lon <= 150; lon += 30) {
-        const x = (lon + 180) / 360 * 1000;
-        lines += `<line x1="${x}" y1="0" x2="${x}" y2="500"/>`;
-      }
-      for (let lat = -60; lat <= 60; lat += 30) {
-        const y = (90 - lat) / 180 * 500;
-        lines += `<line x1="0" y1="${y}" x2="1000" y2="${y}"/>`;
-      }
-      // 经纬刻度：坐标纸的感觉
-      const tx = (lon) => (lon + 180) / 360 * 1000;
-      const ty = (lat) => (90 - lat) / 180 * 500;
-      [-150, -90, -30, 30, 90, 150].forEach(lon => {
-        lines += `<text x="${tx(lon) + 4}" y="14" font-size="9" fill="#8a8073" font-family="ui-monospace, monospace">${Math.abs(lon)}°${lon < 0 ? 'W' : 'E'}</text>`;
-      });
-      [60, 30, 0, -30].forEach(lat => {
-        lines += `<text x="6" y="${ty(lat) - 5}" font-size="9" fill="#8a8073" font-family="ui-monospace, monospace">${Math.abs(lat)}°${lat < 0 ? 'S' : 'N'}</text>`;
-      });
-      g.innerHTML = lines;
-    }
-
-    const world = (YZ.world || []).slice().sort((a, b) => (a.d < b.d ? -1 : 1));
-    const dots = $('#map-dots'), arcs = $('#map-arcs');
-    let dotHtml = '', arcHtml = '', prev = null;
-    world.forEach((w, i) => {
-      const c = ADD.cities[w.city];
-      if (!c) return;
-      const [x, y] = P(c.lat, c.lon);
-      if (prev) {
-        const mx = (prev[0] + x) / 2, my = (prev[1] + y) / 2 - 38;
-        arcHtml += `<path class="arc" d="M${prev[0]} ${prev[1]} Q${mx} ${my} ${x} ${y}"/>`;
-      }
-      prev = [x, y];
-      const dy = (w.city === 'パリ' || w.city === '台北') ? -8 : 4;
-      const dx = (w.city === 'ロンドン' || w.city === 'ソウル') ? -10 : 9;
-      const anchor = dx < 0 ? 'end' : 'start';
-      dotHtml += `<g tabindex="0" role="button" aria-label="${esc(w.city)}：${esc(fmt(w.d))} ${esc(w.v)}" data-city="${esc(w.city)}" class="city">
-        <circle class="dot w" cx="${x}" cy="${y}" r="${i === 0 ? 5 : 4}"/>
-        <circle class="focus" cx="${x}" cy="${y}" r="10" opacity="0"/>
-        <text class="lbl" x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" lang="ja">${esc(w.city)}</text>
-      </g>`;
-    });
-    if (dots) dots.innerHTML = dotHtml;
-    if (arcs) arcs.innerHTML = arcHtml;
-
-    $$('#map-dots .city').forEach(node => {
-      const show = () => {
-        const city = node.dataset.city;
-        const list = shows.filter(s => s.city === city).sort((a, b) => (a.d < b.d ? -1 : 1));
-        const d = $('#map-detail');
-        if (!d) return;
-        d.innerHTML = `<b lang="ja">${esc(city)}</b> · ${list.length} 场<br>` + list.map(s =>
-          `${esc(fmt(s.d))}（${esc(s.w || '')}）${esc(s.time || '')} · ${esc(s.v)} · ${songCount(s)} 曲`).join('<br>');
-      };
-      node.addEventListener('click', show);
-      node.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
-      node.addEventListener('focus', () => { const f = node.querySelector('.focus'); if (f) f.setAttribute('opacity', '.9'); node.setAttribute('aria-pressed', 'true'); });
-      node.addEventListener('blur', () => { const f = node.querySelector('.focus'); if (f) f.setAttribute('opacity', '0'); });
-    });
-  }
-
-  function renderTourLists() {
-    const w = $('#tour-world'), g = $('#tour-ghost');
-    const world = shows.filter(s => s.kind === 'world').sort((a, b) => (a.d < b.d ? -1 : 1));
-    const ghost = shows.filter(s => s.kind === 'ghost').sort((a, b) => (a.d > b.d ? -1 : 1));
-    if (w) w.innerHTML = `<div class="tour"><ul class="shows">${world.map(s => showRow(s, { compact: true })).join('')}</ul></div>`;
-    if (g) g.innerHTML = `<div class="tour"><ul class="shows">${ghost.map(s => showRow(s, { compact: true })).join('')}</ul></div>`;
-  }
-
-  /* ── 附录 ───────────────────────────────────────── */
-  function triviaCard(t) {
-    return `<article class="tc">
-      <span class="y">${esc(t.y || '')}</span>
-      <h3 lang="ja">${esc(t.t)}</h3>
-      <p>${esc(t.b)}</p>
-      <p class="src">依据：${esc(t.src || '站内资料')}</p>
-    </article>`;
-  }
-
-  function renderExtra() {
-    const t = $('#trivia');
-    if (t) t.innerHTML = (ADD.trivia || []).map(triviaCard).join('');
-    const g = $('#gloss');
-    if (g) {
-      g.innerHTML = (ADD.glossary || []).map(x => `<div>
-        <b lang="ja">${esc(x.k)}</b><i>${esc(x.r || '')}</i>
-        <p>${esc(x.d)}</p></div>`).join('');
-    }
-  }
-
-  /* ── 关于 ───────────────────────────────────────── */
-  function renderAbout() {
-    const u = $('#about-updated');
-    if (u) u.textContent = fmt(YZ.meta && YZ.meta.updated) || '—';
-    const s = $('#about-shows');
-    if (s) s.textContent = (YZ.meta && YZ.meta.showsTotal) || shows.length;
-  }
-
-  /* ── 小票画布 ───────────────────────────────────── */
-  const C = { paper: '#fffdf8', ink: '#15120e', red: '#b2382c', grey: '#6f6557', gold: '#a9834b' };
-  const W = 252, S = 2;
-  let DOT_PAT = null;
-
-  function dotPattern() {
-    if (DOT_PAT) return DOT_PAT;
-    const p = document.createElement('canvas');
-    p.width = 3; p.height = 3;
-    const pc = p.getContext('2d');
-    pc.fillStyle = '#000';
-    pc.beginPath(); pc.arc(1.5, 1.5, 1.05, 0, Math.PI * 2); pc.fill();
-    DOT_PAT = p;
-    return DOT_PAT;
-  }
-
-  function drawReceipt(cv, picks, opt) {
-    if (!cv) return;
-    const ctx = cv.getContext('2d');
-    const name = opt.name || '';
-    const attach = opt.attach;
-    const mode = opt.setMode || 'full';
-    let lastY = 0;
-
-    const dotText = (text, x, y, maxW, size) => {
-      let fs = size;
-      const fontOf = s => `700 ${s}px "Yu Mincho", "Songti SC", serif`;
-      ctx.font = fontOf(fs);
-      while (ctx.measureText(text).width > maxW && fs > 5) { fs -= 0.5; ctx.font = fontOf(fs); }
-      ctx.save();
-      ctx.fillStyle = ctx.createPattern(dotPattern(), 'repeat');
-      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-      ctx.fillText(text, x, y + fs * 0.92);
-      ctx.restore();
-    };
-
-    const barcode = (x, yy, w, h, seed) => {
-      let s = seed || 7, cx = x, i = 0;
-      ctx.fillStyle = C.ink;
-      while (cx < x + w - 1) {
-        s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-        const bw = 1 + (s % 2);
-        if (((s >>> 7) & 1) === 1 || i % 3 === 0) ctx.fillRect(cx, yy, bw, h);
-        cx += bw + 1; i++;
-      }
-    };
-
-    const hanko = (x, y, d) => {
-      ctx.save();
-      ctx.strokeStyle = C.red; ctx.lineWidth = 1.2;
-      ctx.strokeRect(x, y, d, d);
-      ctx.fillStyle = C.red;
-      ctx.font = '600 13px "Yu Mincho", serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('米', x + d / 2, y + d / 2 - 2);
-      ctx.font = '4px ui-monospace, monospace';
-      ctx.fillText('LIVE', x + d / 2, y + d - 5);
-      ctx.restore();
-    };
-
-    function paint() {
-      if (!cv.width) cv.width = W * S;
-      cv.style.height = 'auto';
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = C.paper;
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      ctx.scale(S, S);
-
-      const M = 15, R = W - 15;
-      const rule = (yy, dash) => {
-        ctx.save();
-        ctx.strokeStyle = 'rgba(21,18,14,.26)';
-        ctx.lineWidth = 1;
-        if (dash) ctx.setLineDash([2, 2]);
-        ctx.beginPath(); ctx.moveTo(M, yy); ctx.lineTo(R, yy); ctx.stroke();
-        ctx.restore();
-      };
-      const txt = (t, x, yy, size, color, align, font) => {
-        ctx.save();
-        ctx.fillStyle = color;
-        ctx.font = font || `600 ${size}px ui-monospace, "Cascadia Mono", monospace`;
-        ctx.textAlign = align || 'left';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillText(String(t), x, yy);
-        ctx.restore();
-      };
-
-      let y = 18;
-      const LOGO_W = 178;
-      dotText('米津玄師', (W - LOGO_W) / 2, y, LOGO_W, 22);
-      y += 26;
-      txt('LIVE RECEIPT ／ ライブ・レシート', W / 2, y, 4.8, C.grey, 'center');
-      y += 5.4;
-      txt('UNOFFICIAL FAN ARCHIVE', W / 2, y, 3.6, 'rgba(21,18,14,.4)', 'center');
-      y += 7;
-      rule(y, true); y += 11;
-
-      const no = 100000 + (String(picks.map(p => p.id).join('') + name)
-        .split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 899999, 7));
-      txt('NO. ' + no, M, y, 7.2, C.ink);
-      txt(fmt(YZ.meta && YZ.meta.updated), R, y, 6, C.grey, 'right');
-      y += 7;
-      txt('ITEMS', M, y, 4.6, C.grey);
-      txt(picks.length + ' LIVES', R, y, 4.6, C.grey, 'right');
-      y += 6;
-      rule(y, false); y += 10;
-
-      txt(picks.length ? 'SELECT YOUR LIVES ／ みた公演' : 'まだ何も選ばれていません', W / 2, y, 4.8, C.grey, 'center');
-      y += 9;
-      if (!picks.length) {
-        txt('—', W / 2, y + 28, 10, 'rgba(21,18,14,.25)', 'center');
-        y += 40;
-      }
-
-      picks.slice(0, 5).forEach(p => {
-        const tourJp = String(p.tour || '').replace('KENSHI YONEZU ', '').replace('米津玄師 ', '');
-        txt(fmt(p.d) + (p.w ? '（' + p.w + '）' : ''), M, y, 6.4, C.ink);
-        if (p.time) txt(p.time, M + 62, y, 6, C.grey);
-        txt(cut(p.v, 22), R, y, 6, C.ink, 'right');
-        y += 7.2;
-        txt(cut((p.r || '') + '　' + tourJp, 34), M + 2, y, 4.8, C.grey);
-        if (!p.verified) txt('推定', R, y, 4.4, C.gold, 'right');
-        y += 8.6;
-      });
-      if (picks.length > 5) { txt('… ほか ' + (picks.length - 5) + ' 公演', M, y, 4.8, C.grey); y += 8; }
-
-      y += 2; rule(y, true); y += 10;
-      const kinds = picks.reduce((a, p) => { a[p.kind] = (a[p.kind] || 0) + 1; return a; }, {});
-      const songsN = picks.reduce((a, p) => a + songCount(p), 0);
-      const uniq = new Set();
-      picks.forEach(p => (p.s || []).concat(p.e || []).forEach(x => uniq.add(x)));
-      const regions = new Set(picks.map(p => (p.r || '').split('・')[0])).size;
-      const rows = [
-        ['ONE-MAN', 'ワンマン', (kinds.ghost || 0) + ' 回'],
-        ['FES / EVENT', 'フェス・イベント', (kinds.world || 0) + ' 回'],
-        ['SONGS HEARD', '聴いた曲', songsN + ' 曲'],
-        ['UNIQUE SONGS', '被った曲', uniq.size + ' 曲'],
-        ['REGIONS', 'まわった地域', regions + ' 区']
-      ];
-      rows.forEach((r, i) => {
-        txt(r[0], M, y, 5.4, i < 2 ? C.ink : C.grey);
-        txt(r[1], M + 64, y, 4.8, C.grey, 'left', '400 4.8px "Yu Mincho", serif');
-        txt(r[2], R, y, 5.6, C.ink, 'right');
-        y += 8.6;
-      });
-
-      if (attach && picks.length) {
-        y += 2; rule(y, true); y += 10;
-        txt(mode === 'cut' ? 'SETLIST ／ セットリスト（抜粋）' : 'SETLIST ／ セットリスト（全曲）', W / 2, y, 4.8, C.grey, 'center');
-        y += 9;
-        picks.slice(0, 3).forEach(p => {
-          txt(cut(fmt(p.d) + '　' + p.v, 34), M, y, 5.2, C.ink);
-          y += 7;
-          const LIMIT = mode === 'cut' ? 10 : 999;
-          (p.s || []).slice(0, LIMIT).forEach((s, i) => {
-            txt(pad(i + 1), M + 2, y, 4.6, C.grey);
-            txt(cut(s, 26), M + 15, y, 5.2, 'rgba(21,18,14,.88)', 'left', '400 5.2px "Yu Mincho", serif');
-            y += 6.2;
-          });
-          if (LIMIT !== 999 && (p.s || []).length > 10) {
-            txt('（ほか ' + ((p.s || []).length - 10) + ' 曲）', M + 15, y, 4.4, C.grey);
-            y += 6.2;
-          }
-          if ((p.e || []).length) {
-            txt('— ENCORE — ' + cut((p.e || []).join(' / '), 40), M + 15, y, 4.4, C.grey);
-            y += 6.6;
-          }
-          y += 2.4;
-        });
-      }
-
-      y = Math.max(y + 6, picks.length ? 250 : 300);
-      rule(y, false); y += 12;
-      txt('TOTAL', M, y, 7, C.ink);
-      txt('PRICELESS', R, y, 10, C.red, 'right');
-      y += 7.4;
-      txt(picks.length + ' 公演 ／ 約 ' + (Math.max(picks.length, 1) * 2.5).toFixed(1) + ' 時間 ／ 非売品', M, y, 4.6, C.grey);
-      y += 13;
-      txt('ありがとうございました', W / 2, y, 5.6, C.ink, 'center', '400 5.6px "Yu Mincho", serif');
-      y += 6.2;
-      txt('THANK YOU FOR THE LIVE.', W / 2, y, 3.8, C.grey, 'center');
-      y += 10;
-      hanko(R - 17, y - 3, 15);
-      barcode(M, y + 6, 132, 13, no);
-      y += 24;
-      txt('NAME:', M, y, 4.4, C.grey);
-      txt(name || 'YONEZU FAN', M + 18, y, 5.2, name ? C.ink : C.grey, 'left', '400 5.2px "Yu Mincho", serif');
-      txt('NOT FOR SALE ／ ふぁんめいど', R, y + 6, 3.6, 'rgba(21,18,14,.35)', 'right');
-      lastY = y + 14;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-    }
-
-    paint();
-    const h = Math.max(380, Math.ceil(lastY + 18));
-    if (cv.height !== h * S) { cv.height = h * S; paint(); }
-  }
-
-  function redrawReceipt() {
-    const cv = $('#rc');
-    if (!cv) return;
-    drawReceipt(cv, picked(), { name: state.name, attach: state.attach, setMode: state.setMode });
-    const c = $('#rc-count');
-    if (c) c.textContent = picked().length + ' 场';
-  }
-
-  function drawSample() {
-    const cv = $('#rc-sample');
-    if (!cv) return;
-    const demo = shows.filter(s => s.kind === 'ghost').slice(0, 2)
-      .concat(shows.filter(s => s.kind === 'world').slice(0, 1));
-    drawReceipt(cv, demo, { name: 'YONEZU FAN', attach: true, setMode: 'cut' });
-  }
-
-  /* ── 小票页：列表 ───────────────────────────────── */
-  function visibleShows() {
-    const q = state.q.trim().toLowerCase();
-    return shows.filter(s => {
-      if (state.filter === 'ghost' && s.kind !== 'ghost') return false;
-      if (state.filter === 'world' && s.kind !== 'world') return false;
-      if (state.filter === 'fav' && !state.fav.has(s.id)) return false;
-      if (!q) return true;
-      return [s.d, s.v, s.r, s.city, s.tour].join(' ').toLowerCase().includes(q);
-    });
+  function pickRow(s) {
+    const on_ = state.sel.has(s.id), fav = state.fav.has(s.id);
+    return '<li class="pick' + (on_ ? ' on' : '') + '" data-id="' + esc(s.id) + '">' +
+      '<label class="pchk"><input type="checkbox" ' + (on_ ? 'checked' : '') + ' aria-label="' + fmt(s.d) + ' ' + esc(s.v) + ' 加入小票"></label>' +
+      '<div class="pdate">' + fmt(s.d) + '<span>（' + (s.w || '—') + '）' + (s.time || '') + '</span></div>' +
+      '<div class="ptour">' + esc(s.tour) + '</div>' +
+      '<div class="pven">' + esc(s.v) + '<span>' + esc(s.city) + '・' + (s.verified ? '曲序已确认' : '曲序推定') + '</span></div>' +
+      '<div class="pn"><button class="star' + (fav ? ' on' : '') + '" aria-pressed="' + fav + '" aria-label="收藏这一场">★</button><span class="mono">' + ((s.s || []).length + (s.e || []).length) + '</span>曲</div>' +
+      '</li>';
   }
 
   function renderPicker() {
-    const box = $('#picker');
+    const box = $('#pick-list');
     if (!box) return;
-    const list = visibleShows();
-    box.innerHTML = list.map(s => {
-      const on = state.sel.has(s.id);
-      const fav = state.fav.has(s.id);
-      return `<div class="pick">
-        <input type="checkbox" id="p-${s.id}" data-id="${s.id}" ${on ? 'checked' : ''}
-          aria-label="选择 ${esc(fmt(s.d))} ${esc(s.v)}">
-        <label class="d" for="p-${s.id}">${esc(fmt(s.d))}（${esc(s.w || '')}）${esc(s.time || '')}</label>
-        <label class="t" for="p-${s.id}">${esc(s.tour.replace('KENSHI YONEZU ', '').replace('米津玄師 ', ''))}
-          <small>${esc(s.v)}${s.city ? ' · ' + esc(s.city) : ''}${s.r ? ' · ' + esc(s.r) : ''}${s.verified ? '' : ' · 推定'}</small></label>
-        <div class="n">
-          <button class="btn sm" type="button" data-fav="${s.id}" aria-pressed="${fav}"
-            aria-label="${fav ? '取消收藏' : '收藏'} ${esc(fmt(s.d))}">${fav ? '★' : '☆'}</button>
-          <span>${songCount(s)} 曲</span>
-        </div>
-      </div>`;
-    }).join('') || '<p class="small muted" style="padding:18px 0">没有匹配的场次。</p>';
-
-    $$('#picker input[type=checkbox]').forEach(cb => {
-      cb.addEventListener('change', () => {
-        if (cb.checked) state.sel.add(cb.dataset.id); else state.sel.delete(cb.dataset.id);
-        save(); redrawReceipt(); updateNavCounts();
-      });
-    });
-    $$('#picker [data-fav]').forEach(b => {
-      b.addEventListener('click', () => {
-        const id = b.dataset.fav;
-        if (state.fav.has(id)) state.fav.delete(id); else state.fav.add(id);
-        save(); renderPicker(); updateNavCounts();
-      });
-    });
+    const list = filtered();
+    box.innerHTML = list.length ? list.map(pickRow).join('') : '<li class="picks-empty">这个条件下没有场次，把筛选放宽一点试试。</li>';
+    ['#sel-count', '#rc-count', '#mob-count'].forEach(sel => { const el = $(sel); if (el) el.textContent = state.sel.size; });
+    $$('.chip[data-filter]').forEach(c => c.classList.toggle('on', c.dataset.filter === state.filter));
   }
 
-  function updateNavCounts() {
-    $$('[data-fc]').forEach(el => {
-      const k = el.dataset.fc;
-      el.textContent = k === 'fav' ? state.fav.size : shows.filter(s => k === 'all' ? true : s.kind === k).length;
-    });
+  function renderReceiptFilters() {
+    const box = $('#rc-filters');
+    if (!box) return;
+    box.innerHTML = [
+      selectFld('r-year', '年份', state.year, years),
+      selectFld('r-tour', '巡演', state.tour, uniq(shows.map(s => s.tour))),
+      selectFld('r-city', '城市', state.city, cities),
+      selectFld('r-venue', '场馆', state.venue, venueList),
+      selectFld('r-country', '国家', state.country, countries),
+      '<label class="fld"><span>曲序</span><select id="r-status">' + opt('all', state.status, '全部') + opt('verified', state.status, '已确认') + opt('est', state.status, '推定') + '</select></label>'
+    ].join('');
   }
 
-  /* ── 小票页：导出 / 分享 / 打印 ─────────────────── */
-  function canvasBlob() {
-    return new Promise(res => { const cv = $('#rc'); if (cv) cv.toBlob(b => res(b), 'image/png'); else res(null); });
-  }
-  function fileName() {
-    return `yonezu-receipt-${(picked()[0] || {}).d || 'blank'}-${picked().length}.png`;
+  /* ── 小票 ── */
+  function receiptOpts() {
+    const picks = picked();
+    return {
+      picks, name: state.name, message: state.message, template: state.template,
+      attach: state.attach, setMode: state.setMode,
+      place: state.place || (picks.length ? picks[0].city + '・' + picks[0].v : ''),
+      tour: state.tourLabel, dateLabel: state.dateLabel || (picks.length ? fmt(picks[0].d) : '')
+    };
   }
 
-  async function savePng() {
-    const cv = $('#rc');
+  function drawAll() {
+    const cv = $('#rc-cv');
     if (!cv) return;
-    const a = document.createElement('a');
-    a.href = cv.toDataURL('image/png');
-    a.download = fileName();
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const res = window.YZReceipt.draw(cv, receiptOpts());
+    const st = res && res.stats;
+    if (st) {
+      if ($('#rc-sum')) $('#rc-sum').innerHTML = [[st.shows, '场'], [st.cities, '城市'], [st.venues, '场馆'], [st.tours, '巡演'], [st.songs + st.encores, '曲（含返场）']]
+        .map(([n, l]) => '<div><b>' + n + '</b><span>' + l + '</span></div>').join('');
+      if ($('#rc-hi')) $('#rc-hi').textContent = st.top.length
+        ? '最常听到的是：' + st.top.slice(0, 3).map(([n, c]) => n + '（' + c + ' 次）').join('、')
+        : '勾几场，这里会写下你最常听到的歌。';
+    }
+    if ($('#preview-count')) $('#preview-count').textContent = state.sel.size;
   }
 
-  async function sharePng() {
-    const hint = $('#rc-hint');
-    const blob = await canvasBlob();
-    if (!blob) return;
+  const blobOf = cv => new Promise((res, rej) => cv.toBlob(b => (b ? res(b) : rej(new Error('empty'))), 'image/png'));
+
+  async function doSave() {
+    const tip = $('#rc-tip');
     try {
-      const file = new File([blob], fileName(), { type: 'image/png' });
+      const b = await blobOf($('#rc-cv'));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'yonezu-receipt-' + (state.sel.size || 0) + 'shows.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      tip.textContent = '存好了，在下载文件夹里。';
+    } catch (e) { tip.textContent = '这个浏览器不给直接下载，长按小票另存也行。'; }
+  }
+  async function doShare() {
+    const tip = $('#rc-tip');
+    try {
+      const b = await blobOf($('#rc-cv'));
+      const file = new File([b], 'yonezu-receipt.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: '我的 米津玄師 小票', text: '勾选去过的公演，生成属于你的一张纸。' });
-        return;
+        await navigator.share({ files: [file], title: '我的米津玄師小票', text: '去过的现场，收成一张小票。' });
+        tip.textContent = '分享面板打开了。'; return;
       }
-      if (navigator.clipboard && window.ClipboardItem) {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        if (hint) hint.textContent = '图片已复制到剪贴板，去聊天窗口粘贴即可。';
-        return;
-      }
-      await savePng();
-      if (hint) hint.textContent = '这个浏览器不支持带图分享，已改为下载图片。';
-    } catch (e) {
-      if (hint) hint.textContent = '分享被取消，或浏览器不支持带图分享。';
+      throw new Error('no-share');
+    } catch (e) { tip.textContent = '系统分享没打开——用「保存图片」或长按小票。'; }
+  }
+  async function doCopy() {
+    const tip = $('#rc-tip');
+    try {
+      const b = await blobOf($('#rc-cv'));
+      if (!navigator.clipboard || !window.ClipboardItem) throw new Error('no');
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+      tip.textContent = '复制好了，去聊天窗口 Ctrl+V。';
+    } catch (e) { tip.textContent = '这个浏览器不给写剪贴板，用「保存图片」更稳。'; }
+  }
+  function longPreview() {
+    const cv = $('#rc-cv'), box = $('#longbox');
+    if (!cv || !box) return;
+    box.innerHTML = '<img alt="小票长图预览" src="' + cv.toDataURL('image/png') + '"><button class="btn ghost" data-long-close>关闭</button>';
+    box.classList.add('on'); box.focus();
+  }
+  function closeSheet() { const s = $('#sheet'); if (s) { s.classList.remove('on'); s.setAttribute('aria-hidden', 'true'); } }
+  function openSheet() {
+    const s = $('#sheet');
+    const cv = $('#rc-cv');
+    if (cv && $('#sheet-img')) $('#sheet-img').src = cv.toDataURL('image/png');
+    if (s) { s.classList.add('on'); s.setAttribute('aria-hidden', 'false'); }
+  }
+
+  function archiveJSON() {
+    return JSON.stringify({ app: 'yonezu-live-archive', version: 3, exportedAt: new Date().toISOString(), shows: [...state.sel], fav: [...state.fav], name: state.name, message: state.message, template: state.template }, null, 2);
+  }
+  function importJSON(text) {
+    let d;
+    try { d = JSON.parse(text); } catch (e) { return '这不是 JSON 文件。'; }
+    if (!d || !Array.isArray(d.shows)) return '文件里没有 shows 字段。';
+    const ok = d.shows.filter(id => byId.has(id));
+    state.sel = new Set(ok);
+    if (Array.isArray(d.fav)) state.fav = new Set(d.fav.filter(id => byId.has(id)));
+    if (d.name) { state.name = d.name; if ($('#rc-name')) $('#rc-name').value = d.name; }
+    if (d.message) { state.message = d.message; if ($('#rc-msg')) $('#rc-msg').value = d.message; }
+    if (d.template) state.template = d.template;
+    persist(); renderPicker(); drawAll();
+    return '读进来 ' + ok.length + ' 场' + (d.shows.length - ok.length ? '，跳过 ' + (d.shows.length - ok.length) + ' 条对不上的' : '') + '。';
+  }
+
+  /* ── 年表 ── */
+  function renderArchive() {
+    const wrap = $('#archive-filters');
+    if (wrap) {
+      wrap.innerHTML = [
+        selectFld('a-year', '年份', state.year, years),
+        selectFld('a-tour', '巡演', state.tour, uniq(shows.map(s => s.tour))),
+        selectFld('a-city', '城市', state.city, cities),
+        selectFld('a-venue', '场馆', state.venue, venueList),
+        selectFld('a-country', '国家', state.country, countries),
+        '<label class="fld"><span>曲序</span><select id="a-status">' + opt('all', state.status, '全部') + opt('verified', state.status, '已确认') + opt('est', state.status, '推定') + '</select></label>',
+        '<label class="fld grow"><span>搜索</span><input id="a-q" type="search" placeholder="场馆 / 城市 / 日期" value="' + esc(state.aq) + '"></label>'
+      ].join('');
+    }
+    const box = $('#archive-list');
+    if (!box) return;
+    const q = state.aq.toLowerCase();
+    const list = shows.filter(s =>
+      (!q || [s.d, s.v, s.city, s.country, s.tour].join(' ').toLowerCase().includes(q)) &&
+      (state.year === 'all' || yearOf(s.d) === state.year) &&
+      (state.tour === 'all' || s.tour === state.tour) &&
+      (state.city === 'all' || s.city === state.city) &&
+      (state.venue === 'all' || s.v === state.venue) &&
+      (state.country === 'all' || s.country === state.country) &&
+      (state.status === 'all' || (state.status === 'verified' ? s.verified : !s.verified))
+    );
+    const groups = new Map();
+    list.forEach(s => { if (!groups.has(s.tour)) groups.set(s.tour, []); groups.get(s.tour).push(s); });
+    box.innerHTML = [...groups.entries()].map(([tour, arr]) =>
+      '<section class="tblock"><header class="tblock-h"><h2>' + esc(tour) + '</h2>' +
+      '<span class="mono">' + arr.length + ' 场 / ' + uniq(arr.map(x => x.city)).length + ' 城</span></header>' +
+      '<ol class="shows">' + arr.map(s => '<li><button class="show-row" data-show="' + esc(s.id) + '">' +
+        '<span class="d">' + fmt(s.d) + '（' + (s.w || '—') + '）' + (s.time || '') + '</span>' +
+        '<span class="v">' + esc(s.v) + '</span><span class="c">' + esc(s.city) + '</span>' +
+        '<span class="k' + (s.verified ? '' : ' est') + '">' + (s.verified ? '已确认' : '推定') + '</span>' +
+        '<span class="n mono">' + ((s.s || []).length + (s.e || []).length) + ' 曲</span></button></li>').join('') +
+      '</ol></section>').join('') || '<p class="picks-empty">没有符合条件的场次。</p>';
+  }
+
+  function openDetail(id) {
+    const s = byId.get(id);
+    const box = $('#detail');
+    if (!s || !box) return;
+    const ven = VEN[s.v] || [];
+    const li = (n, i, p) => '<li><span class="mono">' + p + pad2(i + 1) + '</span><span class="nm">' + esc(n) + '</span></li>';
+    $('#detail-body').innerHTML =
+      '<header class="dt-h"><p class="eyebrow">' + esc(s.tour) + '</p>' +
+      '<h2>' + fmt(s.d) + '（' + (s.w || '—') + '）' + (s.time || '') + '</h2>' +
+      '<p class="dt-ven">' + esc(s.v) + '<span>' + esc(s.city) + (s.country ? '・' + esc(s.country) : '') + '</span></p></header>' +
+      '<dl class="dt-meta">' +
+      '<div><dt>曲序状态</dt><dd>' + (s.verified ? '逐场确认' : '推定（参考基本セットリスト）') + '</dd></div>' +
+      '<div><dt>曲数</dt><dd>' + (s.s || []).length + ' 曲' + ((s.e || []).length ? ' ＋ 返场 ' + (s.e || []).length + ' 曲' : '') + '</dd></div>' +
+      (ven[4] ? '<div><dt>容量（约）</dt><dd>' + Number(ven[4]).toLocaleString() + ' 人</dd></div>' : '') +
+      (ven[5] ? '<div><dt>交通</dt><dd>' + esc(ven[5]) + '</dd></div>' : '') +
+      '<div><dt>来源</dt><dd>' + (s.kind === 'ghost'
+        ? '<a href="https://makeitmetal.jp/" target="_blank" rel="noopener">OTO SQUARE（セトリ一覧）</a>'
+        : '<a href="https://reissuerecords.net/news/" target="_blank" rel="noopener">官方公告与公演报道</a>') +
+      (s.verified ? '' : '・含推定') + '</dd></div></dl>' +
+      (ven[6] ? '<p class="dt-link"><a class="btn ghost sm" href="' + esc(ven[6]) + '" target="_blank" rel="noopener">场馆官网</a></p>' : '') +
+      ((s.s || []).length ? '<h3 class="dt-sub">本编</h3><ol class="dt-set">' + (s.s || []).map((n, i) => li(n, i, '')).join('') + '</ol>' : '') +
+      ((s.e || []).length ? '<h3 class="dt-sub">返场 / ENCORE</h3><ol class="dt-set">' + (s.e || []).map((n, i) => li(n, i, 'E')).join('') + '</ol>' : '') +
+      '<div class="dt-act"><button class="btn" data-detail-add="' + esc(s.id) + '">' + (state.sel.has(s.id) ? '已在小票里 · 再加一次' : '加入我的小票') + '</button>' +
+      '<button class="btn ghost" data-detail-close>关闭</button></div>';
+    box.classList.add('on');
+    box.setAttribute('aria-hidden', 'false');
+    const c = $('[data-detail-close]', box); if (c) c.focus();
+  }
+  function closeDetail() {
+    const box = $('#detail');
+    if (!box) return;
+    box.classList.remove('on');
+    box.setAttribute('aria-hidden', 'true');
+  }
+
+  /* ── 作品 ── */
+  function renderWorks() {
+    const grid = $('#works-grid');
+    if (grid) {
+      grid.innerHTML = (YZ.albums || []).slice().sort((a, b) => (b.total || 0) - (a.total || 0)).map(a =>
+        '<figure class="alb"><div class="cv">' + pic('img/albums/' + a.key, a.name + ' 封面') +
+        '<span class="yr">' + esc(String(a.year || '')) + '</span></div><figcaption>' +
+        '<h3>' + esc(a.name) + '</h3><p class="jp">' + esc(a.jp || '') + '</p>' +
+        '<p class="ds">' + esc(a.story || '') + '</p>' +
+        '<p class="tk">' + (a.tracks || []).map(esc).join(' / ') + '</p>' +
+        '<p class="sm"><span class="mono">' + (a.count || (a.songs || []).length) + '</span> 曲・现场被演奏 <span class="mono">' + (a.total || 0) + '</span> 次</p>' +
+        '</figcaption></figure>').join('');
+    }
+    const mvs = $('#works-mvs');
+    if (mvs) {
+      mvs.innerHTML = MVS.map(m =>
+        '<figure class="mv"><div class="thumb">' + pic(m.img.replace(/\.(jpg|png)$/, ''), m.t) +
+        '<span class="play" aria-hidden="true">▶</span></div><figcaption>' +
+        '<h3>' + esc(m.t) + '</h3><p>' + esc(m.sub || '') + '</p><p class="mono">' + esc(m.d || '') + '</p>' +
+        '<a class="btn ghost sm" href="' + esc(m.u) + '" target="_blank" rel="noopener">在 YouTube 打开</a>' +
+        '</figcaption></figure>').join('');
     }
   }
 
-  /* ── 绑定 ───────────────────────────────────────── */
+  /* ── 地图 ── */
+  let mapSel = null;
+  function cityPoints() {
+    const map = new Map();
+    shows.forEach(s => {
+      const v = VEN[s.v] || [];
+      if (!map.has(s.city)) map.set(s.city, { city: s.city, lat: v[2], lon: v[3], shows: [] });
+      map.get(s.city).shows.push(s);
+    });
+    return [...map.values()].filter(p => p.lat != null);
+  }
+  function renderMap() {
+    const svg = $('#map');
+    if (!svg) return;
+    const X = lon => (lon + 180) / 360 * 1000;
+    const Y = lat => (90 - lat) / 180 * 500;
+    let g = '';
+    for (let lon = -150; lon <= 150; lon += 60) {
+      g += '<line x1="' + X(lon) + '" y1="0" x2="' + X(lon) + '" y2="500" stroke="rgba(21,18,14,.10)"/>';
+      g += '<text x="' + (X(lon) + 4) + '" y="14" font-size="9" fill="#8a8073">' + Math.abs(lon) + '°' + (lon < 0 ? 'W' : 'E') + '</text>';
+    }
+    [60, 30, 0, -30].forEach(lat => {
+      g += '<line x1="0" y1="' + Y(lat) + '" x2="1000" y2="' + Y(lat) + '" stroke="rgba(21,18,14,.10)"/>';
+      g += '<text x="6" y="' + (Y(lat) - 5) + '" font-size="9" fill="#8a8073">' + Math.abs(lat) + '°' + (lat < 0 ? 'S' : 'N') + '</text>';
+    });
+    const pts = cityPoints();
+    const sorted = pts.slice().sort((a, b) => a.lon - b.lon);
+    if (sorted.length > 1) {
+      g += '<path d="' + sorted.map((p, i) => (i ? 'L' : 'M') + X(p.lon).toFixed(1) + ',' + Y(p.lat).toFixed(1)).join(' ') +
+        '" fill="none" stroke="rgba(179,53,43,.5)" stroke-width="1" stroke-dasharray="3 3"/>';
+    }
+    pts.forEach((p, i) => {
+      const cx = X(p.lon), cy = Y(p.lat), above = i % 2 === 0, left = p.lon > 60;
+      g += '<g class="city" data-city="' + esc(p.city) + '" tabindex="0" role="button" aria-label="' + esc(p.city) + '，' + p.shows.length + ' 场">' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="transparent"/>' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#b3352b"/>' +
+        '<text x="' + (cx + (left ? -9 : 9)) + '" y="' + (cy + (above ? -8 : 15)) + '" font-size="11" fill="#15120e" text-anchor="' + (left ? 'end' : 'start') + '">' + esc(p.city) + '</text>' +
+        '<text x="' + (cx + (left ? -9 : 9)) + '" y="' + (cy + (above ? 2 : 25)) + '" font-size="8" fill="#8a8073" text-anchor="' + (left ? 'end' : 'start') + '">' + p.shows.length + ' 场</text></g>';
+    });
+    svg.innerHTML = g;
+    renderTourList(mapSel);
+  }
+  function renderTourList(city) {
+    const box = $('#tour-lists');
+    if (!box) return;
+    const list = city ? shows.filter(s => s.city === city) : shows.filter(s => s.kind === 'world');
+    if ($('#map-note')) $('#map-note').textContent = city ? city + '・' + list.length + ' 场' : '七城十场。点地图上的城市，只看那一站。';
+    box.innerHTML = '<ol class="shows">' + list.map(s => '<li><button class="show-row" data-show="' + esc(s.id) + '">' +
+      '<span class="d">' + fmt(s.d) + '（' + (s.w || '—') + '）' + (s.time || '') + '</span>' +
+      '<span class="v">' + esc(s.v) + '</span><span class="c">' + esc(s.city) + '</span>' +
+      '<span class="k' + (s.verified ? '' : ' est') + '">' + (s.verified ? '已确认' : '推定') + '</span>' +
+      '<span class="n mono">' + ((s.s || []).length + (s.e || []).length) + ' 曲</span></button></li>').join('') + '</ol>';
+  }
+
+  /* ── 曲库 ── */
+  function renderSongs() {
+    const bar = $('#songs-filters');
+    if (bar) {
+      bar.innerHTML =
+        '<label class="fld"><span>专辑</span><select id="s-album">' + opt('all', state.sAlbum, '全部') + (YZ.albums || []).map(a => opt(a.key, state.sAlbum, a.name)).join('') + '</select></label>' +
+        selectFld('s-year', '年份', state.sYear, years) +
+        '<label class="fld"><span>排序</span><select id="s-sort">' + opt('plays', state.sSort, '现场次数') + opt('name', state.sSort, '名字') + opt('last', state.sSort, '最近演奏') + '</select></label>';
+    }
+    const top = $('#songs-top');
+    if (top) top.innerHTML = songs.slice(0, 8).map((s, i) =>
+      '<li><span class="mono">' + pad2(i + 1) + '</span><b>' + esc(s.name) + '</b><span class="mono">' + s.plays + '×</span></li>').join('');
+    const body = $('#songs-body');
+    if (!body) return;
+    const rows = songs.filter(s =>
+      (state.sAlbum === 'all' || s.albums.has(state.sAlbum)) &&
+      (state.sYear === 'all' || yearOf(s.first) === state.sYear || yearOf(s.last) === state.sYear)
+    ).sort((a, b) => state.sSort === 'name' ? a.name.localeCompare(b.name)
+      : state.sSort === 'last' ? String(b.last).localeCompare(a.last)
+        : b.plays - a.plays);
+
+    body.innerHTML = rows.map(s => {
+      const mv = mvFor(s.name);
+      const names = [...s.albums].map(k => (YZ.albums.find(a => a.key === k) || {}).name).filter(Boolean);
+      return '<tr><td class="nm">' + esc(s.name) + '</td>' +
+        '<td class="al">' + (names.length ? names.map(esc).join(' / ') : '未收录') + '</td>' +
+        '<td class="mono">' + s.plays + '</td>' +
+        '<td class="mono">' + (s.first ? fmt(s.first) : '—') + '</td>' +
+        '<td class="mono">' + (s.last ? fmt(s.last) : '—') + '</td>' +
+        '<td class="mono">' + ([...s.tours].map(t => t === 'ghost' ? 'GHOST' : 'WORLD').join(' / ') || '—') + '</td>' +
+        '<td>' + (mv ? '<a href="' + esc(mv.u) + '" target="_blank" rel="noopener">MV</a>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="7">没有符合条件的歌。</td></tr>';
+  }
+
+  /* ── 对比 ── */
+  function compareTours() {
+    const g = { key: 'ghost2026', name: '2026 TOUR / GHOST', jp: 'TOUR / GHOST', year: '2026',
+      shows: shows.filter(s => s.kind === 'ghost') };
+    const hist = (YZ.tours || []).filter(t => (t.main || []).length).map(t => ({
+      key: t.id, name: t.name, jp: t.jp || t.name, year: String(t.from || '').slice(0, 4),
+      shows: [{ d: t.from, v: t.refVenue || '—', r: '', s: t.main || [], e: t.encore || [] }],
+      refOnly: true
+    }));
+    return [g].concat(hist);
+  }
+
+  function tourStats(t) {
+    const sets = t.shows.map(s => uniq([...(s.s || []), ...(s.e || [])]));
+    const freq = new Map();
+    sets.forEach(arr => arr.forEach(n => freq.set(n, (freq.get(n) || 0) + 1)));
+    const all = [...freq.entries()];
+    return {
+      shows: t.shows.length,
+      cities: uniq(t.shows.map(s => s.city)),
+      venues: uniq(t.shows.map(s => s.v)),
+      songs: new Set(sets.flat()).size,
+      fixed: all.filter(([, c]) => c === sets.length).map(([n]) => n),
+      rotating: all.filter(([, c]) => c > 1 && c < sets.length).sort((a, b) => b[1] - a[1]).map(([n, c]) => n + '（' + c + '）'),
+      oneOff: all.filter(([, c]) => c === 1).map(([n]) => n)
+    };
+  }
+  let cmpSel = ['ghost2026', 'world2025'];
+
+  function renderCompare() {
+    const pick = $('#cmp-pick');
+    if (pick) pick.innerHTML = tourInfo.map(t => '<label class="cmpchk"><input type="checkbox" data-cmp="' + t.key + '" ' + (cmpSel.includes(t.key) ? 'checked' : '') + '><span>' + esc(t.name) + '</span></label>').join('');
+    const box = $('#cmp-body');
+    if (!box) return;
+    const chosen = tourInfo.filter(t => cmpSel.includes(t.key));
+    if (chosen.length < 2) { box.innerHTML = '<p class="picks-empty">至少选两轮巡演才能比。</p>'; return; }
+    const stats = chosen.map(t => Object.assign({ t }, tourStats(t)));
+    const setsAll = stats.map(s => new Set(s.fixed.concat(s.rotating.map(x => x.replace(/（.*$/, '')))));
+    const shared = [...setsAll[0]].filter(n => setsAll.every(set => set.has(n)));
+    box.innerHTML = '<div class="cmp-grid" style="grid-template-columns:repeat(' + (stats.length + 1) + ',minmax(0,1fr))">' +
+      '<div class="cmp-h"></div>' + stats.map(s => '<div class="cmp-h"><b>' + esc(s.t.jp) + '</b><span class="mono">' + s.t.year + '</span></div>').join('') +
+      [['公演', s => s.shows], ['城市', s => s.cities.length], ['场馆', s => s.venues.length], ['曲目', s => s.songs], ['固定曲', s => s.fixed.length], ['轮换曲', s => s.rotating.length], ['只唱一次', s => s.oneOff.length]]
+        .map(([label, fn]) => '<div class="cmp-k">' + label + '</div>' + stats.map(s => '<div class="cmp-v mono">' + fn(s) + '</div>').join('')).join('') +
+      '</div>' +
+      '<h3 class="sub-h">两轮都唱过的 ' + shared.length + ' 首</h3><p class="cmp-list">' + (shared.map(esc).join('、') || '—') + '</p>' +
+      stats.map(s => '<h3 class="sub-h">' + esc(s.t.jp) + '・固定曲 ' + s.fixed.length + ' 首</h3><p class="cmp-list">' + (s.fixed.map(esc).join('、') || '—') + '</p>').join('');
+  }
+
+  /* ── 年度报告 ── */
+  let reportYear = null;
+  function renderReportIntro() {
+    const sel = $('#report-year');
+    if (sel) {
+      const ys = uniq(picked().map(s => yearOf(s.d))).sort().reverse();
+      const list = ys.length ? ys : years;
+      if (!reportYear || list.indexOf(reportYear) < 0) reportYear = list[0];
+      sel.innerHTML = list.map(y => opt(y, reportYear)).join('');
+    }
+    drawReport();
+  }
+  function drawReport() {
+    const cv = $('#report-cv');
+    if (!cv) return;
+    const all = picked();
+    const base = all.length ? all : shows;
+    const year = reportYear || yearOf(base[0].d);
+    const list = base.filter(s => yearOf(s.d) === year);
+    const ctx = cv.getContext('2d');
+    const W = 300, H = 430, S = 2;
+    cv.width = W * S; cv.height = H * S;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#f4efe2'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.scale(S, S);
+    const ink = '#15120e', shu = '#b2382c', grey = '#6f6557';
+    const T = (t, x, y, size, color, align, font) => { ctx.fillStyle = color; ctx.font = font || ('600 ' + size + 'px ui-monospace,monospace'); ctx.textAlign = align || 'left'; ctx.fillText(String(t), x, y); };
+    T('MY LIVE ' + year, 18, 30, 6, grey);
+    T(year + ' 年，你去过的现场', 18, 56, 17, ink);
+    T(all.length ? '按你自己的小票统计' : '还没勾选，先用全部收录场次举例', 18, 72, 5, grey);
+    let y = 98;
+    [['公演', list.length + ' 场'], ['城市', uniq(list.map(s => s.city)).length + ' 座'], ['场馆', uniq(list.map(s => s.v)).length + ' 个'], ['曲', uniq(list.flatMap(s => [...(s.s || []), ...(s.e || [])])).length + ' 首']]
+      .forEach(r => { T(r[0], 18, y, 6, grey); T(r[1], W - 18, y, 8, ink, 'right'); y += 16; });
+    y += 6;
+    const freq = new Map();
+    list.forEach(s => uniq([...(s.s || []), ...(s.e || [])]).forEach(n => freq.set(n, (freq.get(n) || 0) + 1)));
+    const top = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    T('这一年最常听到', 18, y, 6, grey); y += 14;
+    top.forEach(([n, c], i) => { T(pad2(i + 1), 18, y, 5, grey); T(cut(n, 22), 32, y, 7, ink, 'left', '400 7px "Yu Mincho",serif'); T(c + '×', W - 18, y, 5, grey, 'right'); y += 12; });
+    y += 8;
+    T('路线', 18, y, 6, grey); y += 10;
+    uniq(list.map(s => s.city)).slice(0, 6).forEach(c => { T('· ' + c, 18, y, 6, 'rgba(21,18,14,.8)'); y += 10; });
+    T('非官方粉丝作品 · ' + (all.length ? '来自本机小票记录' : '示例数据'), 18, H - 18, 4.5, 'rgba(21,18,14,.45)');
+    T('米津玄師 现场档案', W - 18, H - 18, 4.5, shu, 'right');
+  }
+  function reportSave() {
+    const cv = $('#report-cv'), tip = $('#report-tip');
+    cv.toBlob(b => {
+      if (!b) { tip.textContent = '导出失败了，截图保存也行。'; return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = 'my-live-' + reportYear + '.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      tip.textContent = '长图存好了。';
+    }, 'image/png');
+  }
+
+  /* ── 资讯 ── */
+  function renderNews() {
+    const tabs = $('#news-tabs');
+    if (tabs) tabs.innerHTML = [['news', '官方资讯'], ['media', '采访 · 出镜']].map(([k, l]) =>
+      '<button class="chip' + (state.newsTab === k ? ' on' : '') + '" data-news="' + k + '">' + l + '</button>').join('');
+    const list = $('#news-list');
+    if (!list) return;
+    if (state.newsTab === 'media') {
+      list.innerHTML = '<ol class="media-list">' + (ADD.media || []).map(m =>
+        '<li><time class="mono">' + esc(m.d) + '</time><span class="tag">' + esc(m.k) + '</span>' +
+        '<a href="' + esc(m.u) + '" target="_blank" rel="noopener">' + esc(m.t) + '</a><p>' + esc(m.dsc || '') + '</p></li>').join('') + '</ol>';
+      return;
+    }
+    list.innerHTML = NEWS.map(n =>
+      '<article class="nw"><div class="nb">' + (n.img ? pic(n.img.replace(/\.(jpg|png)$/, ''), n.t) : '') + '</div>' +
+      '<div class="nx"><time class="mono">' + esc(fmt(n.d)) + '</time>' +
+      '<h3><a href="' + esc(n.u) + '" target="_blank" rel="noopener">' + esc(n.t) + '</a></h3>' +
+      '<p>' + esc(n.b || '') + '</p></div></article>').join('');
+  }
+
+  /* ── 附录 / 资源 ── */
+  function renderExtra() {
+    const t = $('#trivia-list');
+    if (t) t.innerHTML = (ADD.trivia || []).map(x =>
+      '<article class="triv"><p class="yr">' + esc(x.y || '') + '</p><h3>' + esc(x.t) + '</h3><p>' + esc(x.b) + '</p>' +
+      '<p class="src">依据：' + esc(x.src || '') + '</p></article>').join('');
+    const g = $('#gloss-list');
+    if (g) g.innerHTML = (ADD.glossary || []).map(x =>
+      '<div class="gl"><dt>' + esc(x.k) + '<span class="mono">' + esc(x.r || '') + '</span></dt><dd>' + esc(x.d) + '</dd></div>').join('');
+  }
+  function renderLinks() {
+    const box = $('#links-list');
+    if (!box) return;
+    const groups = uniq(LINKS.map(l => l.group));
+    box.innerHTML = groups.map(g =>
+      '<section class="lg"><h2>' + esc(g) + '</h2><ul>' +
+      LINKS.filter(l => l.group === g).map(l =>
+        '<li><a href="' + esc(l.url) + '" target="_blank" rel="noopener"><b>' + esc(l.name) + '</b><span>' + esc(l.desc) + '</span></a></li>').join('') +
+      '</ul></section>').join('');
+  }
+
+  /* ── 绑定 ── */
   function bind() {
-    document.querySelectorAll('.filters input#q').forEach(el => {
-      el.addEventListener('input', e => { state.q = e.target.value; renderPicker(); });
+    on('#pick-list', 'change', e => {
+      const li = e.target.closest('.pick'); if (!li) return;
+      if (e.target.checked) state.sel.add(li.dataset.id); else state.sel.delete(li.dataset.id);
+      li.classList.toggle('on', e.target.checked);
+      persist(); renderPicker(); drawAll();
     });
-    $$('[data-filter]').forEach(b => {
-      b.addEventListener('click', () => {
-        state.filter = b.dataset.filter;
-        $$('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        renderPicker();
+    on('#pick-list', 'click', e => {
+      const li = e.target.closest('.pick'); if (!li) return;
+      if (e.target.closest('.star')) {
+        const id = li.dataset.id;
+        if (state.fav.has(id)) state.fav.delete(id); else state.fav.add(id);
+        persist(); renderPicker(); return;
+      }
+      if (e.target.closest('.pven') || e.target.closest('.pdate')) openDetail(li.dataset.id);
+    });
+    $$('.chip[data-filter]').forEach(c => c.addEventListener('click', () => { state.filter = c.dataset.filter; renderPicker(); }));
+    on('#rc-q', 'input', e => { state.q = e.target.value.trim(); renderPicker(); });
+    on('#rc-filters', 'change', e => {
+      const id = e.target.id, v = e.target.value;
+      if (id === 'r-year') state.year = v;
+      if (id === 'r-tour') state.tour = v;
+      if (id === 'r-city') state.city = v;
+      if (id === 'r-venue') state.venue = v;
+      if (id === 'r-country') state.country = v;
+      if (id === 'r-status') state.status = v;
+      renderPicker();
+    });
+    on('#rc-clear', 'click', () => { state.sel.clear(); persist(); renderPicker(); drawAll(); });
+    on('#rc-all', 'click', () => { filtered().forEach(s => state.fav.has(s.id) || state.sel.add(s.id)); persist(); renderPicker(); drawAll(); });
+    on('#rc-fav', 'click', () => { filtered().forEach(s => state.fav.add(s.id)); persist(); renderPicker(); });
+
+    $$('.seg[data-seg="template"] button').forEach(b => b.addEventListener('click', () => {
+      state.template = b.dataset.v;
+      $$('.seg[data-seg="template"] button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      persist(); drawAll();
+    }));
+    $$('#rc-ops [data-setmode]').forEach(b => b.addEventListener('click', () => {
+      state.setMode = b.dataset.setmode;
+      $$('#rc-ops [data-setmode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      persist(); drawAll();
+    }));
+    on('#rc-attach', 'change', e => { state.attach = e.target.checked; persist(); drawAll(); });
+    ['name', 'msg', 'place', 'tour', 'date'].forEach(k => {
+      const el = $('#rc-' + k); if (!el) return;
+      el.addEventListener('input', () => {
+        if (k === 'name') state.name = el.value;
+        if (k === 'msg') state.message = el.value;
+        if (k === 'place') state.place = el.value;
+        if (k === 'tour') state.tourLabel = el.value;
+        if (k === 'date') state.dateLabel = el.value;
+        persist(); drawAll();
       });
     });
-    const clr = $('#clear');
-    if (clr) clr.addEventListener('click', () => { state.sel.clear(); save(); renderPicker(); redrawReceipt(); });
+    on('#rc-save', 'click', doSave);
+    on('#rc-share', 'click', doShare);
+    on('#rc-copy', 'click', doCopy);
+    on('#rc-long', 'click', longPreview);
+    on('#longbox', 'click', e => { if (e.target.id === 'longbox' || e.target.closest('[data-long-close]')) $('#longbox').classList.remove('on'); });
 
-    const nm = $('#rc-name');
-    if (nm) {
-      nm.value = state.name;
-      nm.addEventListener('input', e => { state.name = e.target.value.trim(); save(); redrawReceipt(); });
-    }
-    const sl = $('#rc-setlist');
-    if (sl) {
-      sl.checked = state.attach;
-      sl.addEventListener('change', e => { state.attach = e.target.checked; save(); redrawReceipt(); });
-    }
-    $$('[data-setmode]').forEach(b => {
-      b.setAttribute('aria-pressed', String(b.dataset.setmode === state.setMode));
-      b.addEventListener('click', () => {
-        state.setMode = b.dataset.setmode;
-        $$('[data-setmode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        save(); redrawReceipt();
-      });
+    on('#rc-export', 'click', () => {
+      const blob = new Blob([archiveJSON()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'my-yonezu-live.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     });
-    const saveBtn = $('#rc-save'); if (saveBtn) saveBtn.addEventListener('click', savePng);
-    const shareBtn = $('#rc-share'); if (shareBtn) shareBtn.addEventListener('click', sharePng);
-    const printBtn = $('#rc-print');
-    if (printBtn) printBtn.addEventListener('click', () => {
-      const w = window.open('', '_blank');
-      const cv = $('#rc');
-      if (!w || !cv) return;
-      w.document.write('<title>LIVE RECEIPT</title><body style="margin:24px;display:grid;place-items:center;background:#fff"><img src="' +
-        cv.toDataURL('image/png') + '" style="max-width:100%"></body>');
-      w.document.close();
-      w.focus();
-      setTimeout(() => w.print(), 300);
+    on('#rc-import', 'change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { const msg = importJSON(String(r.result)); if ($('#rc-tip')) $('#rc-tip').textContent = msg; };
+      r.readAsText(f, 'utf-8');
     });
 
-    const tl = $('#tl-toggle');
-    if (tl) tl.addEventListener('click', () => { state.tlOpen = !state.tlOpen; renderTimeline(); });
-    const rot = $('#rot-toggle');
-    if (rot) rot.addEventListener('click', () => {
-      state.rot = !state.rot; save();
-      rot.setAttribute('aria-pressed', String(state.rot));
-      rot.textContent = state.rot ? '隐藏曲目统计' : '显示曲目统计';
-      renderTours();
+    on('#mob-view', 'click', openSheet);
+    on('#sheet-save', 'click', doSave);
+    on('#sheet-share', 'click', doShare);
+    on('#sheet-close', 'click', closeSheet);
+    on('#sheet-bg', 'click', closeSheet);
+
+    on('#archive-filters', 'change', e => {
+      const id = e.target.id, v = e.target.value;
+      if (id === 'a-year') state.year = v;
+      if (id === 'a-tour') state.tour = v;
+      if (id === 'a-city') state.city = v;
+      if (id === 'a-venue') state.venue = v;
+      if (id === 'a-country') state.country = v;
+      if (id === 'a-status') state.status = v;
+      renderArchive();
     });
-    const sh = $('#trivia-shuffle');
-    if (sh) sh.addEventListener('click', () => {
-      const list = ADD.trivia || [];
-      if (!list.length) return;
-      const one = list[Math.floor(Math.random() * list.length)];
-      const box = $('#trivia');
-      if (box) box.innerHTML = triviaCard(one);
+    on('#archive-filters', 'input', e => {
+      if (e.target.id === 'a-q') { state.aq = e.target.value.trim(); renderArchive(); }
+    });
+    on('#archive-list', 'click', e => {
+      const b = e.target.closest('[data-show]'); if (b) openDetail(b.dataset.show);
+    });
+    on('#map', 'click', e => {
+      const g = e.target.closest('[data-city]');
+      if (g) { mapSel = mapSel === g.dataset.city ? null : g.dataset.city; renderTourList(mapSel); }
+    });
+    on('#map', 'keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const g = e.target.closest('[data-city]');
+      if (g) { e.preventDefault(); mapSel = mapSel === g.dataset.city ? null : g.dataset.city; renderTourList(mapSel); }
+    });
+    on('#map-reset', 'click', () => { mapSel = null; renderTourList(null); });
+    on('#tour-lists', 'click', e => { const b = e.target.closest('[data-show]'); if (b) openDetail(b.dataset.show); });
+
+    on('#detail', 'click', e => {
+      if (e.target.id === 'detail' || e.target.closest('[data-detail-close]')) closeDetail();
+      const add = e.target.closest('[data-detail-add]');
+      if (add) {
+        state.sel.add(add.dataset.detailAdd);
+        persist(); renderPicker(); drawAll();
+        add.textContent = '已在小票里 · 再加一次';
+        if ($('#rc-tip')) $('#rc-tip').textContent = '加进小票了。';
+      }
     });
 
-    window.addEventListener('hashchange', route);
+    on('#songs-filters', 'change', e => {
+      if (e.target.id === 's-album') state.sAlbum = e.target.value;
+      if (e.target.id === 's-year') state.sYear = e.target.value;
+      if (e.target.id === 's-sort') state.sSort = e.target.value;
+      renderSongs();
+    });
+    on('#cmp-pick', 'change', e => {
+      const k = e.target.dataset.cmp; if (!k) return;
+      if (e.target.checked) { if (cmpSel.length >= 3) { e.target.checked = false; return; } cmpSel.push(k); }
+      else cmpSel = cmpSel.filter(x => x !== k);
+      renderCompare();
+    });
+    on('#report-year', 'change', e => { reportYear = e.target.value; drawReport(); });
+    on('#report-save', 'click', reportSave);
+    on('#news-tabs', 'click', e => {
+      const b = e.target.closest('[data-news]'); if (!b) return;
+      state.newsTab = b.dataset.news; renderNews();
+    });
+    on('#trivia-shuffle', 'click', () => {
+      const list = $$('.triv');
+      list.forEach(el => el.classList.remove('pick'));
+      const p = list[Math.floor(Math.random() * list.length)];
+      if (p) { p.classList.add('pick'); p.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    });
 
     document.addEventListener('keydown', e => {
-      if (e.key === '/' && current !== 'receipt') {
-        const inp = $('#q');
-        if (inp) { e.preventDefault(); location.hash = '#/receipt'; setTimeout(() => inp.focus(), 60); }
-      }
       if (e.key === 'Escape') {
-        const inp = $('#q');
-        if (inp && document.activeElement === inp) { inp.value = ''; state.q = ''; renderPicker(); }
+        closeDetail();
+        const lb = $('#longbox'); if (lb) lb.classList.remove('on');
+        closeSheet();
       }
     });
-  }
-
-  /* ── 启动 ───────────────────────────────────────── */
-  function init() {
-    load();
-    if (location.search.indexOf('demo') >= 0 && !state.sel.size) {
-      shows.filter(s => s.kind === 'ghost').slice(0, 2)
-        .concat(shows.filter(s => s.kind === 'world').slice(0, 1))
-        .forEach(s => state.sel.add(s.id));
-    }
-    renderHome();
-    renderTimeline();
-    renderTours();
-    renderWorks();
-    renderMap();
-    renderTourLists();
-    renderNews();
-    renderExtra();
-    renderAbout();
-    renderPicker();
-    updateNavCounts();
-    redrawReceipt();
-    drawSample();
-    bind();
-    route();
+    window.addEventListener('hashchange', route);
   }
 
   function boot() {
-    try { init(); }
-    catch (e) {
-      const n = document.getElementById('err-note');
-      if (n) n.hidden = false;
-      if (window.console) console.error(e);
+    try {
+      loadState();
+      bind();
+      renderHome();
+      renderWorks();
+      renderMap();
+      renderArchive();
+      renderSongs();
+      renderCompare();
+      renderReportIntro();
+      renderNews();
+      renderExtra();
+      renderLinks();
+      renderReceiptFilters();
+      renderPicker();
+      drawAll();
+      route();
+    } catch (err) {
+      const n = $('#err-note');
+      if (n) { n.hidden = false; n.textContent = '页面有一处脚本没跑起来：' + err.message + '。刷新试试，或者到 Issue 里说一声。'; }
+      console.error(err);
     }
   }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

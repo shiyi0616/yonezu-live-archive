@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>米津玄師 现场档案｜把小票留给去过的现场</title>
+<meta name="description" content="米津玄師非官方现场档案：159 场公演、曲序、巡演地图，和一张可以保存的小票。">
+<meta name="theme-color" content="#f4efe2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="米津玄師 现场档案">
+<meta property="og:title" content="米津玄師 现场档案｜把小票留给去过的现场">
+<meta property="og:description" content="159 场公演、曲序、巡演地图，和一张可以保存的小票。">
+<meta property="og:url" content="https://shiyi0616.github.io/yonezu-live-archive/">
+<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>.top{background:var(--paper)!important;position:relative!important;z-index:60!important}</style></head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<p id="err-note" class="err" hidden></p>
+
+<header class="top">
+  <a class="brand" href="#/home">
+    <span class="mk" aria-hidden="true">米</span>
+    <span class="bt"><b>米津玄師</b><span>LIVE RECEIPT · UNOFFICIAL</span></span>
+  </a>
+  <nav class="nav" aria-label="主导航">
+    <a href="#/receipt">小票</a>
+    <a href="#/archive">年表</a>
+    <a href="#/works">作品</a>
+    <a href="#/tour">巡演</a>
+    <a href="#/songs">曲库</a>
+    <a href="#/news">资讯</a>
+    <a href="#/links">更多</a>
+  </nav>
+</header>
+
+<main id="main" class="wrap">
+
+  <!-- 首页 -->
+  <section class="view on" id="v-home">
+    <div class="hero">
+      <div class="hero-l">
+        <p class="eyebrow">KENSHI YONEZU · SETLIST ARCHIVE</p>
+        <h1>ライブ・レシート</h1>
+        <p class="lead">LIVE RECEIPT — 把你听过的现场，收成一纸能存下来的东西。</p>
+        <p class="lede">从 2010 年的自主制作盘到 2026 TOUR / GHOST，公开可查的巡演、场次与曲序都在这里。勾选你去过的现场，右边自己会长出一张小票。</p>
+        <div class="cta">
+          <a class="btn" href="#/receipt">去做一张小票</a>
+          <a class="btn ghost" href="#/archive">先看年表</a>
+        </div>
+        <div class="steps">
+          <div><span class="mono">01</span><b>勾选公演</b><i>按年份、城市或关键词找场次</i></div>
+          <div><span class="mono">02</span><b>生成小票</b><i>曲序、场次数、路过的城市自动统计</i></div>
+          <div><span class="mono">03</span><b>存图分享</b><i>PNG 下载，手机上可直接调系统分享</i></div>
+        </div>
+        <p class="latest" id="latest"></p>
+      </div>
+      <div class="hero-r">
+        <div class="ghost" aria-hidden="true">
+          <svg viewBox="0 0 120 150" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M20 138V58c0-22 18-40 40-40s40 18 40 40v80l-13-10-13 10-14-10-13 10-14-10z"/>
+            <circle cx="47" cy="62" r="3.2" fill="currentColor" stroke="none"/>
+            <circle cx="73" cy="62" r="3.2" fill="currentColor" stroke="none"/>
+            <path d="M55 76c2.5 2.6 7.5 2.6 10 0"/>
+          </svg>
+        </div>
+        <div class="sample" aria-hidden="true"><canvas id="sample-cv" width="504" height="900"></canvas></div>
+        <p class="sample-note">SAMPLE ・ 勾选后这张纸会换成你的</p>
+        <div class="seal" aria-hidden="true">米津<span>NOT FOR SALE</span></div>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+  <p class="stats-note" id="stats-note"></p>
+
+    <section class="blk">
+      <h2 class="sec-h"><span class="mono">01</span>第一次来？从这里开始</h2>
+      <div class="grid3">
+        <a class="card" href="#/songs"><p class="tag">先听这三首</p><h3>Lemon / KICK BACK / 地球儀</h3><p>一首是日剧主题曲，一首是动画 OP，一首是吉卜力——三条最常见的入坑路径。</p></a>
+        <a class="card" href="#/archive"><p class="tag">先看这一场</p><h3>2026.12.09 ポートメッセなごや 第1展示館</h3><p>GHOST 巡演最后一场，24 曲全记录。想理解“一场米津玄師”是什么样，从这里开始。</p></a>
+        <a class="card" href="#/extra"><p class="tag">先搞懂这几个词</p><h3>セトリ / ワンマン / 輪換曲</h3><p>演出圈的黑话，两分钟看完就不怕看不懂年表。</p></a>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2 class="sec-h"><span class="mono">02</span>他是怎么走到这里的</h2>
+      <ol class="timeline" id="home-timeline"></ol>
+      <p class="more-link"><a class="btn ghost sm" href="#/archive">完整年表 →</a></p>
+    </section>
+
+    <section class="blk">
+      <h2 class="sec-h"><span class="mono">03</span>作品</h2>
+      <p class="sec-p">六张正式专辑 + 两张早期作品 + 未收录曲，按现场被演奏的次数排。</p>
+      <div class="grid-alb" id="home-albums"></div>
+      <p class="more-link"><a class="btn ghost sm" href="#/works">全部作品与影像 →</a></p>
+    </section>
+
+    <section class="blk">
+      <h2 class="sec-h"><span class="mono">04</span>最近在发生什么</h2>
+      <div class="news-2" id="home-news"></div>
+      <p class="more-link"><a class="btn ghost sm" href="#/news">全部资讯 →</a></p>
+    </section>
+  </section>
+
+  <!-- 小票 -->
+  <section class="view" id="v-receipt">
+    <div class="view-h">
+      <p class="eyebrow">MY RECEIPT</p>
+      <h1>我的 米津玄師 小票</h1>
+      <p class="sec-p">勾选去过的公演，右边会实时生成小票。所选场次只存在这台设备上，下次打开还在。</p>
+    </div>
+
+    <div class="rc-bar">
+      <div class="chips" role="group" aria-label="快速筛选">
+        <button class="chip on" data-filter="all">全部 <span class="mono" id="rc-count">0</span></button>
+        <button class="chip" data-filter="fav">收藏</button>
+        <button class="chip" data-filter="sel">已选</button>
+      </div>
+      <div class="rc-acts">
+        <button class="btn ghost sm" id="rc-all">加入筛选结果</button>
+        <button class="btn ghost sm" id="rc-clear">清空</button>
+        <button class="btn ghost sm" id="rc-export">导出备份</button>
+        <label class="btn ghost sm file">导入备份<input type="file" id="rc-import" accept="application/json"></label>
+      </div>
+    </div>
+
+    <div id="rc-filters" class="filters"></div>
+
+    <div class="rc-grid">
+      <div class="rc-list">
+        <label class="srch"><span class="sr">搜索</span><input id="rc-q" type="search" placeholder="演出名 / 场馆 / 城市 / 年份"></label>
+        <ul class="picks" id="pick-list"></ul>
+      </div>
+
+      <aside class="rc-side" aria-label="小票预览与设置">
+        <div class="side-h"><span class="eyebrow">PREVIEW</span><span class="mono"><span id="preview-count">0</span> 场</span></div>
+        <div class="rc-paper" id="rc-paper"><canvas id="rc-cv" width="504" height="960" aria-label="小票预览"></canvas></div>
+        <div class="rc-sum" id="rc-sum"></div>
+        <p class="rc-hi" id="rc-hi"></p>
+
+        <div class="rc-ops" id="rc-ops">
+          <div class="seg" data-seg="template" role="group" aria-label="小票样式">
+            <button data-v="receipt" aria-pressed="true">热敏纸</button>
+            <button data-v="stub" aria-pressed="false">票根</button>
+            <button data-v="plain" aria-pressed="false">素纸</button>
+          </div>
+          <div class="seg" role="group" aria-label="歌单长度">
+            <button data-setmode="full" aria-pressed="true">全曲</button>
+            <button data-setmode="cut" aria-pressed="false">节选</button>
+          </div>
+          <label class="ck"><input type="checkbox" id="rc-attach" checked><span>附上歌单</span></label>
+          <label class="fld"><span>名字</span><input id="rc-name" type="text" placeholder="YONEZU FAN" maxlength="18"></label>
+          <label class="fld"><span>留言</span><input id="rc-msg" type="text" placeholder="想写在这张纸上的一句话" maxlength="40"></label>
+          <div class="fld-row">
+            <label class="fld"><span>日期</span><input id="rc-date" type="text" placeholder="2026.12.09" maxlength="12"></label>
+            <label class="fld"><span>地点</span><input id="rc-place" type="text" placeholder="城市 / 场馆" maxlength="20"></label>
+          </div>
+          <label class="fld"><span>巡演名</span><input id="rc-tour" type="text" placeholder="留空就用所选场次的巡演名" maxlength="24"></label>
+          <div class="rc-btns">
+            <button class="btn" id="rc-save">保存图片</button>
+            <button class="btn ghost" id="rc-share">分享</button>
+            <button class="btn ghost" id="rc-copy">复制图片</button>
+            <button class="btn ghost" id="rc-long">长图预览</button>
+          </div>
+          <p class="tip" id="rc-tip" role="status" aria-live="polite"></p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="mobbar">
+      <span>已选 <b id="mob-count">0</b> 场</span>
+      <button class="btn" id="mob-view">看小票</button>
+    </div>
+  </section>
+
+  <!-- 年表 -->
+  <section class="view" id="v-archive">
+    <div class="view-h">
+      <p class="eyebrow">LIVE ARCHIVE</p>
+      <h1>年表</h1>
+      <p class="sec-p">按年份倒序。2026 GHOST 与 2025 WORLD 是逐场记录，更早的巡演收录「基本セットリスト」——一轮巡演多数场次共用的曲序，标为推定。</p>
+    </div>
+    <div class="filters" id="archive-filters"></div>
+    <div id="archive-list"></div>
+  </section>
+
+  <!-- 作品 -->
+  <section class="view" id="v-works">
+    <div class="view-h">
+      <p class="eyebrow">DISCOGRAPHY</p>
+      <h1>专辑 · 单曲 · 影像</h1>
+      <p class="sec-p">六张正式专辑 + 两张早期作品 + 未收录曲目，按现场被演奏的次数排。封面版权归各权利人，仅作非商业展示。</p>
+    </div>
+    <h2 class="sec-h"><span class="mono">01</span>专辑与作品</h2>
+    <div class="grid-alb" id="works-grid"></div>
+    <h2 class="sec-h"><span class="mono">02</span>影像</h2>
+    <p class="sec-p">官方 YouTube 公开的 MV 与影像。</p>
+    <div class="grid-mv" id="works-mvs"></div>
+  </section>
+
+  <!-- 巡演 -->
+  <section class="view" id="v-tour">
+    <div class="view-h">
+      <p class="eyebrow">TOURS &amp; MAP</p>
+      <h1>巡演与地图</h1>
+      <p class="sec-p">2025 年那轮世界巡演是七城十场，也是第一次把专场开到上海与台北。点地图上的城市，能看到那一站的场次。</p>
+    </div>
+    <div class="mapwrap">
+      <svg id="map" viewBox="0 0 1000 500" role="img" aria-label="巡演城市分布图"></svg>
+      <div class="map-foot">
+        <p id="map-note" class="map-note">七城十场。点地图上的城市，只看那一站。</p>
+        <button class="btn ghost sm" id="map-reset">看全部世界巡演</button>
+      </div>
+    </div>
+    <div id="tour-lists"></div>
+    <p class="tiny">坐标按经纬度等比投影，是坐标纸上的位置，不是等距地图；场馆容量与交通为公开资料整理，标注「约」的地方请以官方为准。</p>
+  </section>
+
+  <!-- 曲库 -->
+  <section class="view" id="v-songs">
+    <div class="view-h">
+      <p class="eyebrow">SONG DATABASE</p>
+      <h1>曲库</h1>
+      <p class="sec-p">每首歌被唱过几次、第一次和最近一次在哪一场、跟哪轮巡演走过。数字只统计本站收录的场次。</p>
+    </div>
+    <div class="songs-top-wrap">
+      <h2 class="sec-h"><span class="mono">01</span>现场必听榜</h2>
+      <ol class="songtop" id="songs-top"></ol>
+    </div>
+    <h2 class="sec-h"><span class="mono">02</span>全部曲目</h2>
+    <div class="filters" id="songs-filters"></div>
+    <div class="tablewrap">
+      <table class="songs">
+        <thead><tr><th>曲名</th><th>专辑</th><th>现场</th><th>首次</th><th>最近</th><th>巡演</th><th>MV</th></tr></thead>
+        <tbody id="songs-body"></tbody>
+      </table>
+    </div>
+    <p class="tiny">不转载歌词；站内只引用必要的短句，且标注来源。</p>
+  </section>
+
+  <!-- 对比 -->
+  <section class="view" id="v-compare">
+    <div class="view-h">
+      <p class="eyebrow">TOUR COMPARE</p>
+      <h1>巡演对比</h1>
+      <p class="sec-p">把两三轮巡演放在一起：场次、城市、固定曲和轮换曲会自己算出来。</p>
+    </div>
+    <div class="cmp-pick" id="cmp-pick"></div>
+    <div id="cmp-body"></div>
+  </section>
+
+  <!-- 年度报告 -->
+  <section class="view" id="v-report">
+    <div class="view-h">
+      <p class="eyebrow">MY YEAR</p>
+      <h1>年度观演报告</h1>
+      <p class="sec-p">把一年的观演记录做成一张可以分享的长图。数据来自你在这台设备上勾选的小票记录；还没勾选时，先用全部收录场次举例。</p>
+    </div>
+    <div class="rep-wrap">
+      <div class="rep-form">
+        <label class="fld"><span>年份</span><select id="report-year"></select></label>
+        <button class="btn" id="report-save">保存长图</button>
+        <p class="tip" id="report-tip" role="status" aria-live="polite"></p>
+        <p class="tiny">报告只在本机生成，不会上传任何记录。</p>
+      </div>
+      <div class="rep-cv"><canvas id="report-cv" width="600" height="860" aria-label="年度报告长图"></canvas></div>
+    </div>
+  </section>
+
+  <!-- 资讯 -->
+  <section class="view" id="v-news">
+    <div class="view-h">
+      <p class="eyebrow">NEWS &amp; MEDIA</p>
+      <h1>资讯与出镜</h1>
+      <p class="sec-p">官方站公开的条目，配图取自原文；采访与出镜单独收在后面。</p>
+    </div>
+    <div class="chips" id="news-tabs" role="group" aria-label="资讯分类"></div>
+    <div id="news-list"></div>
+  </section>
+
+  <!-- 附录 -->
+  <section class="view" id="v-extra">
+    <div class="view-h">
+      <p class="eyebrow">APPENDIX</p>
+      <h1>冷知识与术语</h1>
+      <p class="sec-p">冷知识都标了依据，能追回站内的某条资讯或某张专辑；术语是给第一次看演出年表的人准备的。</p>
+    </div>
+    <div class="blk-h"><h2 class="sec-h"><span class="mono">01</span>冷知识</h2><button class="btn ghost sm" id="trivia-shuffle">随便抽一张</button></div>
+    <div class="grid3" id="trivia-list"></div>
+    <h2 class="sec-h"><span class="mono">02</span>术语表</h2>
+    <dl class="gloss" id="gloss-list"></dl>
+  </section>
+
+  <!-- 资源 -->
+  <section class="view" id="v-links">
+    <div class="view-h">
+      <p class="eyebrow">OFFICIAL LINKS</p>
+      <h1>官方入口</h1>
+      <p class="sec-p">买票、听歌、看影像、找周边，从这里出去。</p>
+    </div>
+    <div id="links-list"></div>
+    <p class="tiny">本站不提供代抢、黄牛或任何违规票务服务。</p>
+  </section>
+
+  <!-- 关于 -->
+  <section class="view" id="v-about">
+    <div class="view-h">
+      <p class="eyebrow">ABOUT</p>
+      <h1>关于这份档案</h1>
+    </div>
+    <div class="about">
+      <p class="ab-lead">想把看过的现场、听过的歌和去过的城市，整理成一张可以保存的小票。</p>
+      <p>这是一个非官方粉丝作品，与米津玄師本人、所属事务所和唱片公司都没有关系。这里不放完整歌词，不卖票，也不代表任何官方口径。</p>
+      <p>数据来自公开资料：曲序与场次整理自 OTO SQUARE（makeitmetal.jp）的セトリ一覧，世界巡演参考官方公告与公演报道，专辑与封面来自 Apple Music 的公开页，资讯与配图取自官网 REISSUE RECORDS。抓取与校对日期：2026-12-13。</p>
+      <p>能做到“逐场确认”的场次会标「已确认」，只有一轮巡演共用曲序的会标「推定」——两者不会混在一起。发现错误，欢迎在 <a href="https://github.com/shiyi0616/yonezu-live-archive/issues/new?template=correction.yml" target="_blank" rel="noopener">GitHub Issue</a> 里说一声。</p>
+      <p>小票、收藏和年度报告都只保存在你自己的浏览器里，不会上传；换设备时可以用「导出备份 / 导入备份」带走。</p>
+      <p class="ab-note">站点的代码与设计由站长自己整理完成；封面、海报与配图的版权归各权利人，仅作非商业展示。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <nav class="foot-nav" aria-label="次级导航">
+    <a href="#/receipt">小票</a><a href="#/archive">年表</a><a href="#/works">作品</a>
+    <a href="#/tour">巡演</a><a href="#/songs">曲库</a><a href="#/compare">巡演对比</a>
+    <a href="#/report">年度报告</a><a href="#/news">资讯</a><a href="#/links">资源</a>
+    <a href="#/extra">附录</a><a href="#/about">关于</a>
+  </nav>
+  <p>米津玄師 ライブ・レシート · LIVE RECEIPT　© 2026 十一</p>
+  <p class="tiny">非官方粉丝作品，与本人、所属事务所、Sony Music 均无关系。公演与曲目信息整理自公开资料，如有疏漏欢迎勘误。生成的图片可自由保存，请勿商用。</p>
+</footer>
+
+<div id="detail" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="detail-h">
+  <div class="modal-box" id="detail-body"></div>
+</div>
+<div id="longbox" class="longbox" tabindex="-1" aria-label="小票长图预览"></div>
+
+<div id="sheet-bg" class="sheet-bg"></div>
+<aside id="sheet" class="sheet" aria-hidden="true" aria-label="小票预览">
+  <header class="sheet-h"><b>我的小票</b><button class="btn ghost sm" id="sheet-close">收起</button></header>
+  <div class="sheet-body"><img id="sheet-img" alt="小票预览"></div>
+  <div class="sheet-act">
+    <button class="btn" id="sheet-save">保存图片</button>
+    <button class="btn ghost" id="sheet-share">分享</button>
+  </div>
+</aside>
+
+<script src="data.js"></script>
+<script src="data-add.js"></script>
+<script src="data-venues.js"></script>
+<script src="receipt-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
