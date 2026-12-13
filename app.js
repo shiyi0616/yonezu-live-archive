@@ -903,6 +903,14 @@
   function boot() {
     try {
       loadState();
+      /* 给截图 / 分享预览用：?demo=1 预选几场；?tpl=stub|plain 换模板 */
+      const tpl = (location.search.match(/tpl=(receipt|stub|plain)/) || [])[1];
+      if (tpl) state.template = tpl;
+      if (location.search.indexOf('demo') >= 0 && !state.sel.size) {
+        shows.filter(s => s.kind === 'ghost').slice(0, 2)
+          .concat(shows.filter(s => s.kind === 'world').slice(0, 1))
+          .forEach(s => state.sel.add(s.id));
+      }
       bind();
       mountChapter();
       renderHome();
