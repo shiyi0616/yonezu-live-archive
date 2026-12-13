@@ -15,8 +15,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<div class="art-bg" aria-hidden="true"></div>
 <a class="skip" href="#main">跳到正文</a>
 <p id="err-note" class="err" hidden></p>
 
@@ -26,13 +28,13 @@
     <span class="bt"><b>米津玄師</b><span>LIVE RECEIPT · UNOFFICIAL</span></span>
   </a>
   <nav class="nav" aria-label="主导航">
-    <a href="#/receipt">小票</a>
-    <a href="#/archive">年表</a>
-    <a href="#/works">作品</a>
-    <a href="#/tour">巡演</a>
-    <a href="#/songs">曲库</a>
-    <a href="#/news">资讯</a>
-    <a href="#/links">更多</a>
+    <a href="#/receipt" data-no="壱">小票</a>
+    <a href="#/archive" data-no="弐">年表</a>
+    <a href="#/works" data-no="参">作品</a>
+    <a href="#/tour" data-no="肆">巡演</a>
+    <a href="#/songs" data-no="伍">曲库</a>
+    <a href="#/news" data-no="陸">资讯</a>
+    <a href="#/links" data-no="漆">更多</a>
   </nav>
 </header>
 
@@ -58,6 +60,10 @@
         <p class="latest" id="latest"></p>
       </div>
       <div class="hero-r">
+        <div class="hero-art" aria-hidden="true">
+          <span class="wire" data-art="wires" data-art-w="0"></span>
+          <span class="cat" data-art="cat" data-art-w="0"></span>
+        </div>
         <div class="doodle" aria-hidden="true">
           <svg viewBox="0 0 120 150" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
             <path d="M20 138V58c0-22 18-40 40-40s40 18 40 40v80l-13-10-13 10-14-10-13 10-14-10z"/>
@@ -75,6 +81,15 @@
     <div class="stats" id="stats"></div>
   <p class="stats-note" id="stats-note"></p>
 
+    <section class="plate" aria-label="插页">
+      <span class="plate__art" data-art="fish" data-art-w="0" aria-hidden="true"></span>
+      <div>
+        <p>一首歌听久了，记住的往往不是歌词，是当时站在哪儿、旁边是谁、灯是什么颜色。</p>
+        <cite>ABOUT THIS ARCHIVE</cite>
+      </div>
+      <span class="plate__jp" aria-hidden="true">余白 ・ 一</span>
+    </section>
+
     <section class="blk">
       <h2 class="sec-h"><span class="mono">01</span>第一次来？从这里开始</h2>
       <div class="grid3">
@@ -90,6 +105,15 @@
       <p class="more-link"><a class="btn ghost sm" href="#/archive">完整年表 →</a></p>
     </section>
 
+
+    <section class="plate" aria-label="插页">
+      <span class="plate__art" data-art="pole" data-art-w="0" aria-hidden="true"></span>
+      <div>
+        <p>他把电线杆、便利店、末班电车写进歌里；我们把去过的场馆、坐过的位置，写进这张纸里。</p>
+        <cite>TOWNS &amp; WIRES</cite>
+      </div>
+      <span class="plate__jp" aria-hidden="true">余白 ・ 二</span>
+    </section>
     <section class="blk">
       <h2 class="sec-h"><span class="mono">03</span>作品</h2>
       <p class="sec-p">六张正式专辑 + 两张早期作品 + 未收录曲，按现场被演奏的次数排。</p>
@@ -101,6 +125,15 @@
       <h2 class="sec-h"><span class="mono">04</span>最近在发生什么</h2>
       <div class="news-2" id="home-news"></div>
       <p class="more-link"><a class="btn ghost sm" href="#/news">全部资讯 →</a></p>
+    </section>
+
+    <section class="plate" aria-label="插页">
+      <span class="plate__art" data-art="moon" data-art-w="0" aria-hidden="true"></span>
+      <div>
+        <p>散场以后，城市还亮着。这张小票不用来证明什么，只是提醒你：那一晚你确实在场。</p>
+        <cite>AFTER THE SHOW</cite>
+      </div>
+      <span class="plate__jp" aria-hidden="true">余白 ・ 三</span>
     </section>
   </section>
 
@@ -207,13 +240,26 @@
       <h1>巡演与地图</h1>
       <p class="sec-p">2025 年那轮世界巡演是七城十场，也是第一次把专场开到上海与台北。点地图上的城市，能看到那一站的场次。</p>
     </div>
-    <div class="mapwrap">
-      <svg id="map" viewBox="0 0 1000 500" role="img" aria-label="巡演城市分布图"></svg>
-      <div class="map-foot">
+    <figure class="map-plate">
+      <div class="map-main">
+        <svg id="map" viewBox="0 0 1000 500" role="img" aria-label="世界巡演城市分布图"></svg>
+      </div>
+      <div class="map-side">
+        <div class="map-inset">
+          <p class="map-inset__t">国内十二场</p>
+          <svg id="jmap" viewBox="0 0 300 320" role="img" aria-label="日本国内场次分布"></svg>
+        </div>
+        <div class="map-legend">
+          <span><i class="dot world"></i>世界巡演</span>
+          <span><i class="dot home"></i>日本国内</span>
+          <span class="map-compass" aria-hidden="true">N ↑</span>
+        </div>
+      </div>
+      <figcaption class="map-foot">
         <p id="map-note" class="map-note">七城十场。点地图上的城市，只看那一站。</p>
         <button class="btn ghost sm" id="map-reset">看全部世界巡演</button>
-      </div>
-    </div>
+      </figcaption>
+    </figure>
     <div id="tour-lists"></div>
     <p class="tiny">坐标按经纬度等比投影，是坐标纸上的位置，不是等距地图；场馆容量与交通为公开资料整理，标注「约」的地方请以官方为准。</p>
   </section>
@@ -330,6 +376,10 @@
     <a href="#/extra">附录</a><a href="#/about">关于</a>
   </nav>
   <p>米津玄師 ライブ・レシート · LIVE RECEIPT　© 2026 十一</p>
+  <div class="foot__marks" aria-hidden="true">
+    <span class="foot__stamp" data-art="stamp" data-art-w="44"></span>
+    <span class="foot__paws" data-art="paws" data-art-w="120"></span>
+  </div>
   <p class="tiny">非官方粉丝作品，与本人、所属事务所、Sony Music 均无关系。公演与曲目信息整理自公开资料，如有疏漏欢迎勘误。生成的图片可自由保存，请勿商用。</p>
 </footer>
 
@@ -353,5 +403,6 @@
 <script src="data-venues.js"></script>
 <script src="receipt-core.js"></script>
 <script src="app.js"></script>
+<script src="art.js"></script>
 </body>
 </html>

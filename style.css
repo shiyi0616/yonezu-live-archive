@@ -467,7 +467,7 @@ input[type="search"]:focus, input[type="text"]:focus { border-color: var(--ink);
 
 .wrap{max-width:1120px;margin:0 auto;padding:0 28px 80px}
 .view{display:none}
-.view.on{display:block;animation:fade .25s ease}
+.view.on{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .view-h{padding:38px 0 22px;border-bottom:1px solid var(--line);margin-bottom:26px}
 .view-h h1{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:.08em;margin:6px 0 10px}

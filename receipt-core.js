@@ -119,6 +119,82 @@
         ctx.fillText(label || 'LIVE', x + d / 2, y + d - 5);
         ctx.restore();
       },
+      /* 幽灵印章：圆头、波浪下摆、两点眼 */
+      ghost(x, y, s, alpha, color) {
+        ctx.save();
+        ctx.globalAlpha = alpha == null ? .16 : alpha;
+        ctx.strokeStyle = color || C.ink;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        const w = 18 * s, h = 22 * s;
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x, y + h * .42);
+        ctx.arc(x + w / 2, y + h * .42, w / 2, Math.PI, 0, false);
+        ctx.lineTo(x + w, y + h);
+        const steps = 4, seg = w / steps;
+        for (let i = 0; i < steps; i++) {
+          const bx = x + w - i * seg;
+          ctx.quadraticCurveTo(bx - seg / 2, y + h + 2.4 * s, bx - seg, y + h);
+        }
+        ctx.stroke();
+        ctx.fillStyle = color || C.ink;
+        ctx.beginPath(); ctx.arc(x + w * .36, y + h * .46, .9 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + w * .64, y + h * .46, .9 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      },
+
+      /* 猫头：两只耳朵 + 胡须 */
+      cat(x, y, s, alpha, color) {
+        ctx.save();
+        ctx.globalAlpha = alpha == null ? .16 : alpha;
+        ctx.strokeStyle = color || C.ink;
+        ctx.lineWidth = .9;
+        const w = 16 * s, h = 13 * s;
+        ctx.beginPath();
+        ctx.moveTo(x + w * .12, y + h * .34);
+        ctx.lineTo(x + w * .2, y);
+        ctx.lineTo(x + w * .42, y + h * .22);
+        ctx.moveTo(x + w * .88, y + h * .34);
+        ctx.lineTo(x + w * .8, y);
+        ctx.lineTo(x + w * .58, y + h * .22);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2, y + h * .62, w / 2, h / 2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x - 2, y + h * .62); ctx.lineTo(x + 2.4, y + h * .58);
+        ctx.moveTo(x + w + 2, y + h * .62); ctx.lineTo(x + w - 2.4, y + h * .58);
+        ctx.stroke();
+        ctx.restore();
+      },
+
+      /* 猫脚印：一行小爪 */
+      paws(x, y, w, n, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha == null ? .18 : alpha;
+        ctx.fillStyle = C.ink;
+        const step = w / Math.max(1, n - 1);
+        for (let i = 0; i < n; i++) {
+          const cx = x + i * step, cy = y + Math.sin(i * 1.2) * .9;
+          ctx.beginPath(); ctx.ellipse(cx, cy, 1.5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx - 1.8, cy - 2.1, .6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy - 2.5, .6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 1.8, cy - 2.1, .6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      },
+
+      /* 竖排流水号 */
+      serial(x, y, text, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha == null ? .5 : alpha;
+        ctx.fillStyle = C.red;
+        ctx.font = '4.2px ui-monospace, monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        String(text).split('').forEach((ch, i) => ctx.fillText(ch, x, y + i * 5.4));
+        ctx.restore();
+      },
+
       begin(paperColor) {
         if (!cv.width) cv.width = W * S;
         cv.style.height = 'auto';
@@ -260,12 +336,15 @@
       yy += 6.2;
       P.text('THANK YOU FOR THE LIVE.', W / 2, yy, 3.8, C.grey, 'center');
       yy += 10;
+      P.ghost(M + 4, yy - 16, 1.05, .12);
+      P.serial(R - 44, yy - 30, no, .38);
       P.hanko(R - 17, yy - 3, 15);
       P.barcode(M, yy + 6, 128, 13, no);
       yy += 24;
       P.text('NAME:', M, yy, 4.4, C.grey);
       P.text(o.name || 'YONEZU FAN', M + 18, yy, 5.2, o.name ? C.ink : C.grey, 'left', '400 5.2px "Yu Mincho", serif');
       yy += 7;
+      P.paws(M, yy - 2.4, 42, 6, .2);
       P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品', R, yy, 3.6, 'rgba(21,18,14,.42)', 'right');
       P.text(o.place || '', M, yy, 3.6, 'rgba(21,18,14,.35)');
       return yy + 12;

@@ -3,6 +3,36 @@
   'use strict';
 
   const YZ = window.YZ;
+
+  /* 章节抬头：把十一卷各自的开篇牌挂上去 */
+  const CHAPTERS = {
+    'v-receipt': { no: '壱', zh: '一张小票', jp: 'ライブ・レシート', art: 'ghost', desc: '勾你去过的现场，它会自己长成一张纸。' },
+    'v-archive': { no: '弐', zh: '年表', jp: '年譜', art: 'fish', desc: '按年份排的开场记录；逐场曲序与参考曲序分开标。' },
+    'v-works': { no: '参', zh: '作品', jp: '作品集', art: 'moon', desc: '专辑、单曲、影像。封面都是他自己画的。' },
+    'v-tour': { no: '肆', zh: '巡演', jp: '巡り', art: 'wires', desc: '七城十场的那年，还有国内的十二场。' },
+    'v-songs': { no: '伍', zh: '曲库', jp: '曲目', art: 'halftone', desc: '每首歌被唱过几次、第一次和最近一次在哪。' },
+    'v-compare': { no: '陸', zh: '对比', jp: '対比', art: 'pole', desc: '把两轮巡演并排，看哪些曲固定、哪些在换。' },
+    'v-report': { no: '漆', zh: '年报', jp: '年報', art: 'moon', desc: '一年里你去过的现场，做成一张可以存的长图。' },
+    'v-news': { no: '捌', zh: '记录', jp: '記録', art: 'fish', desc: '官方公开的近况与出镜，附原文链接。' },
+    'v-extra': { no: '玖', zh: '余白', jp: '余白', art: 'cat', desc: '冷知识与术语。看不懂年表的时候来这儿。' },
+    'v-links': { no: '拾', zh: '入口', jp: '入口', art: 'wires', desc: '官方与平台，一处集中。' },
+    'v-about': { no: '末', zh: '手引き', jp: '手引き', art: 'ghost', desc: '这份档案是什么、从哪里来、该怎么读。' }
+  };
+
+  function mountChapter() {
+    Object.keys(CHAPTERS).forEach(id => {
+      const v = document.getElementById(id);
+      if (!v || v.querySelector(':scope > .chap')) return;
+      const c = CHAPTERS[id];
+      const el = document.createElement('header');
+      el.className = 'chap';
+      el.innerHTML = '<div class="chap__no">' + c.no + '<small>CHAPTER</small></div>' +
+        '<div class="chap__t"><h2>' + c.zh + '</h2><p>' + c.desc + '</p></div>' +
+        '<div class="chap__jp">' + c.jp.split('').join(' ') + '</div>' +
+        '<span class="chap__art" data-art="' + c.art + '" data-art-w="0" aria-hidden="true"></span>';
+      v.insertBefore(el, v.firstChild);
+    });
+  }
   const ADD = window.YZ_ADD || {};
   const VEN = window.YZ_VEN || {};
   const LINKS = window.YZ_LINKS || [];
@@ -429,47 +459,102 @@
     const map = new Map();
     shows.forEach(s => {
       const v = VEN[s.v] || [];
-      if (!map.has(s.city)) map.set(s.city, { city: s.city, lat: v[2], lon: v[3], shows: [] });
+      if (!map.has(s.city)) map.set(s.city, { city: s.city, lat: v[2], lon: v[3], country: v[1], shows: [] });
       map.get(s.city).shows.push(s);
     });
-    return [...map.values()].filter(p => p.lat != null);
+    return [...map.values()].filter(p => p.lat != null)
+      .map(p => Object.assign(p, { jp: p.country === '日本' }));
   }
   function renderMap() {
     const svg = $('#map');
     if (!svg) return;
+
+    /* 世界盘：只放 8 个海外/跨境城市，日本整体收进小图 */
     const X = lon => (lon + 180) / 360 * 1000;
     const Y = lat => (90 - lat) / 180 * 500;
-    let g = '';
-    for (let lon = -150; lon <= 150; lon += 60) {
-      g += '<line x1="' + X(lon) + '" y1="0" x2="' + X(lon) + '" y2="500" stroke="rgba(21,18,14,.10)"/>';
-      g += '<text x="' + (X(lon) + 4) + '" y="14" font-size="9" fill="#8a8073">' + Math.abs(lon) + '°' + (lon < 0 ? 'W' : 'E') + '</text>';
+    let g = (window.YZArt && YZArt.world) ? YZArt.world({ w: 1000 }).replace('<svg viewBox="0 0 1000 500" width="1000" aria-hidden="true">', '<g>').replace('</svg>', '</g>') : '';
+
+    /* 经纬网：像一张坐标纸 */
+    for (let lon = -150; lon <= 150; lon += 30) {
+      const strong = lon % 90 === 0;
+      g += `<line x1="${X(lon)}" y1="0" x2="${X(lon)}" y2="500" stroke="rgba(22,19,15,${strong ? .16 : .07})" stroke-dasharray="${strong ? '' : '2 6'}"/>`;
+      if (strong) g += `<text x="${X(lon) + 5}" y="15" font-size="9" fill="#8a8073" font-family="ui-monospace">${Math.abs(lon)}°${lon < 0 ? 'W' : 'E'}</text>`;
     }
     [60, 30, 0, -30].forEach(lat => {
-      g += '<line x1="0" y1="' + Y(lat) + '" x2="1000" y2="' + Y(lat) + '" stroke="rgba(21,18,14,.10)"/>';
-      g += '<text x="6" y="' + (Y(lat) - 5) + '" font-size="9" fill="#8a8073">' + Math.abs(lat) + '°' + (lat < 0 ? 'S' : 'N') + '</text>';
+      g += `<line x1="0" y1="${Y(lat)}" x2="1000" y2="${Y(lat)}" stroke="rgba(22,19,15,${lat === 0 ? .18 : .08})" stroke-dasharray="${lat === 0 ? '' : '2 6'}"/>`;
+      g += `<text x="6" y="${Y(lat) - 6}" font-size="9" fill="#8a8073" font-family="ui-monospace">${Math.abs(lat)}°${lat < 0 ? 'S' : 'N'}</text>`;
     });
-    const pts = cityPoints();
+
+    const pts = cityPoints().filter(p => !p.jp);
     const sorted = pts.slice().sort((a, b) => a.lon - b.lon);
     if (sorted.length > 1) {
       g += '<path d="' + sorted.map((p, i) => (i ? 'L' : 'M') + X(p.lon).toFixed(1) + ',' + Y(p.lat).toFixed(1)).join(' ') +
-        '" fill="none" stroke="rgba(179,53,43,.5)" stroke-width="1" stroke-dasharray="3 3"/>';
+        '" fill="none" stroke="rgba(189,58,43,.42)" stroke-width="1.1" stroke-dasharray="4 4"/>';
     }
+    /* 日本：一个聚合点，指向小图 */
+    const jpAll = cityPoints().filter(p => p.jp);
+    if (jpAll.length) {
+      const cx = X(138.5), cy = Y(36.5);
+      g += `<g class="city jp-cluster" data-city="__jp" tabindex="0" role="button" aria-label="日本国内 ${jpAll.reduce((n, p) => n + p.shows.length, 0)} 场">
+        <circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/>
+        <circle cx="${cx}" cy="${cy}" r="3.2" fill="#596b58"/>
+        <circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="rgba(89,107,88,.5)"/>
+        <text x="${cx + 11}" y="${cy + 12}" font-size="10" fill="#596b58">国内</text>
+        <text x="${cx + 11}" y="${cy + 23}" font-size="8" fill="#8a8073">${jpAll.reduce((n, p) => n + p.shows.length, 0)} 场</text>
+      </g>`;
+    }
+    /* 每个城市给一个标签方向，避免叠字 */
+    const LBL = {
+      'ロサンゼルス': [-10, -10, 'end'], 'ニューヨーク': [8, -12, 'start'],
+      'ロンドン': [-10, -12, 'end'], 'パリ': [10, 16, 'start'],
+      'ソウル': [-10, -12, 'end'], '上海': [-12, 14, 'end'], '台北': [-12, 4, 'end']
+    };
     pts.forEach((p, i) => {
-      const cx = X(p.lon), cy = Y(p.lat), above = i % 2 === 0, left = p.lon > 60;
-      g += '<g class="city" data-city="' + esc(p.city) + '" tabindex="0" role="button" aria-label="' + esc(p.city) + '，' + p.shows.length + ' 场">' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="9" fill="transparent"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="#b3352b"/>' +
-        '<text x="' + (cx + (left ? -9 : 9)) + '" y="' + (cy + (above ? -8 : 15)) + '" font-size="11" fill="#15120e" text-anchor="' + (left ? 'end' : 'start') + '">' + esc(p.city) + '</text>' +
-        '<text x="' + (cx + (left ? -9 : 9)) + '" y="' + (cy + (above ? 2 : 25)) + '" font-size="8" fill="#8a8073" text-anchor="' + (left ? 'end' : 'start') + '">' + p.shows.length + ' 场</text></g>';
+      const cx = X(p.lon), cy = Y(p.lat);
+      const lb = LBL[p.city] || [9, -6, 'start'];
+      const lx = cx + lb[0], ly = cy + lb[1], anc = lb[2];
+      g += `<g class="city" data-city="${esc(p.city)}" tabindex="0" role="button" aria-label="${esc(p.city)}，${p.shows.length} 场">
+        <circle cx="${cx}" cy="${cy}" r="10" fill="transparent"/>
+        <circle cx="${cx}" cy="${cy}" r="2.8" fill="#bd3a2b"/>
+        <text x="${lx}" y="${ly}" font-size="11" fill="#15120e" text-anchor="${anc}">${esc(p.city)}</text>
+        <text x="${lx}" y="${ly + 11}" font-size="8" fill="#8a8073" text-anchor="${anc}">${p.shows.length} 场</text>
+      </g>`;
     });
     svg.innerHTML = g;
+
+    /* 日本小图：按县散开，手工错位避免叠字 */
+    const jm = $('#jmap');
+    if (jm) {
+      const J = {
+        '北海道': [200, 42], '宮城県': [208, 150], '長野県': [150, 190], '愛知県': [132, 226],
+        '大阪府': [108, 245], '神奈川県': [178, 214], '福岡県': [64, 232]
+      };
+      let s = `<rect x="8" y="8" width="284" height="304" fill="none" stroke="rgba(22,19,15,.18)"/>`;
+      s += `<text x="18" y="28" font-size="8" fill="#8a8073" font-family="ui-monospace">JAPAN · 30°–45°N</text>`;
+      /* 岛链示意 */
+      s += `<path d="M196 60c14 24 6 52-10 74-14 20-30 40-28 62 2 20 18 34 16 52" fill="none" stroke="rgba(22,19,15,.22)" stroke-dasharray="3 4"/>`;
+      jpAll.forEach(p => {
+        const xy = J[p.city] || [150, 170];
+        s += `<g class="city" data-city="${esc(p.city)}" tabindex="0" role="button" aria-label="${esc(p.city)}，${p.shows.length} 场">
+          <circle cx="${xy[0]}" cy="${xy[1]}" r="10" fill="transparent"/>
+          <circle cx="${xy[0]}" cy="${xy[1]}" r="2.6" fill="#596b58"/>
+          <text x="${xy[0] + 9}" y="${xy[1] + 3}" font-size="10" fill="#15120e">${esc(p.city)}</text>
+          <text x="${xy[0] + 9}" y="${xy[1] + 15}" font-size="7.5" fill="#8a8073">${p.shows.length} 场</text>
+        </g>`;
+      });
+      jm.innerHTML = s;
+    }
     renderTourList(mapSel);
   }
   function renderTourList(city) {
     const box = $('#tour-lists');
     if (!box) return;
-    const list = city ? shows.filter(s => s.city === city) : shows.filter(s => s.kind === 'world');
-    if ($('#map-note')) $('#map-note').textContent = city ? city + '・' + list.length + ' 场' : '七城十场。点地图上的城市，只看那一站。';
+    let list;
+    if (city === '__jp') list = shows.filter(s => s.kind === 'ghost').sort((x, y) => (x.d < y.d ? 1 : -1));
+    else if (city) list = shows.filter(s => s.city === city);
+    else list = shows.filter(s => s.kind === 'world');
+    if ($('#map-note')) $('#map-note').textContent = city === '__jp' ? '日本国内・' + list.length + ' 场（2026 GHOST 巡演）'
+      : city ? city + '・' + list.length + ' 场' : '七城十场。点地图上的城市，只看那一站。';
     box.innerHTML = '<ol class="shows">' + list.map(s => '<li><button class="show-row" data-show="' + esc(s.id) + '">' +
       '<span class="d">' + fmt(s.d) + '（' + (s.w || '—') + '）' + (s.time || '') + '</span>' +
       '<span class="v">' + esc(s.v) + '</span><span class="c">' + esc(s.city) + '</span>' +
@@ -819,6 +904,7 @@
     try {
       loadState();
       bind();
+      mountChapter();
       renderHome();
       renderWorks();
       renderMap();
