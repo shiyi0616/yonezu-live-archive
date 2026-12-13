@@ -2202,3 +2202,102 @@ window.YZ = {
   }
  ]
 };
+
+// —— 官方资讯（REISSUE RECORDS，抓取 2026-12-13）——
+window.YZ_NEWS = [
+ {
+  "d": "2025-08-08",
+  "t": "米津玄師 2026 TOUR / GHOST",
+  "u": "https://reissuerecords.net/2025/08/08/2026-tour-ghost/",
+  "img": "img/news/2026-tour-ghost.jpg",
+  "b": "「米津玄師 2026 TOUR / GHOST」アリーナツアーを開催致します。 2026/10/6 update 「チケット公式リセール」受付中 抽選制のトレードシステムとなり各公演の１ヶ月前より、公演当日まで受付を行います。是非ご活用くだ"
+ },
+ {
+  "d": "2026-12-10",
+  "t": "「春が灯り」 ジャケット公開",
+  "u": "https://reissuerecords.net/2026/12/10/harugatomori_jkt/",
+  "img": "img/news/harugatomori_jkt.jpg",
+  "b": "米津玄師が『劇場版 薬屋のひとりごと 亡妃の秘宝』主題歌として書き下ろした「春が灯り」のジャケットが初公開となりました。米津玄師が、『薬屋のひとりごと』の主人公・猫猫を自ら描きおろしております。 12月14日(月)の「春が灯り」デジタルリリ"
+ },
+ {
+  "d": "2026-12-05",
+  "t": "「春が灯り」12月14日デジタルリリース",
+  "u": "https://reissuerecords.net/2026/12/05/harugatomori_1214/",
+  "img": "img/news/harugatomori_1214.jpg",
+  "b": "米津玄師が、『劇場版 薬屋のひとりごと 亡妃の秘宝』主題歌として書き下ろした新曲「春が灯り」を12月14日（月）にデジタルリリースすることが決定。あわせて、主題歌「春が灯り」が物語を彩る最終予告映像が公開されました。 12/10 Updat"
+ },
+ {
+  "d": "2026-11-04",
+  "t": "「Lemon」MV 10億再生突破",
+  "u": "https://reissuerecords.net/2026/11/04/%e3%80%8clemon%e3%80%8d_mv_1billion/",
+  "img": "img/news/e3-80-8clemon-e3-80-8d_mv_1billion.jpg",
+  "b": "米津玄師「Lemon」のミュージックビデオが、11月3日（火）23時08分にYouTube再生回数10億回を突破しました。2018年2月27日の公開から約8年249日。日本語の歌詞で歌われた楽曲のMVとして10億回再生に到達したのは史上初と"
+ },
+ {
+  "d": "2026-10-22",
+  "t": "KENSHI YONEZU 2026-2027 WORLD TOUR / GHOST",
+  "u": "https://reissuerecords.net/2026/10/22/kenshi-yonezu-2026-2027-world-tour-ghost/",
+  "img": "",
+  "b": "10.22Update　シンガポール追加公演決定 1/29(金)公演に続き、1/30(土)の追加公演が決定しました。 World Tour Update: Second Singapore Show Just Added - Jan 30,"
+ },
+ {
+  "d": "2026-10-06",
+  "t": "米津玄師 2026 TOUR / GHOST",
+  "u": "https://reissuerecords.net/2026/10/06/2026-tour-ghost/",
+  "img": "img/news/2026-tour-ghost.jpg",
+  "b": "「米津玄師 2026 TOUR / GHOST」アリーナツアーを開催致します。 2026/10/6 update 「チケット公式リセール」受付中 抽選制のトレードシステムとなり各公演の１ヶ月前より、公演当日まで受付を行います。是非ご活用くだ"
+ },
+ {
+  "d": "2024-11-14",
+  "t": "米津玄師 2025 TOUR / JUNK",
+  "u": "https://reissuerecords.net/2024/11/14/2025-tour-junk/",
+  "img": "img/news/2025-tour-junk.jpg",
+  "b": "「米津玄師 2025 TOUR / JUNK」の開催が決定致しました。 ワールドツアーはこちら / WORLD TOUR INFO 米津玄師 2025 TOUR / JUNK 1/ 9 (木)　宮城県 宮城セキスイハイムスーパーアリーナ 開"
+ },
+ {
+  "d": "2026-12-08",
+  "t": "「春が灯り」日本テレビ特番",
+  "u": "https://reissuerecords.net/2026/12/08/harugatomori_ntv/",
+  "img": "img/news/harugatomori_ntv.jpg",
+  "b": "米津玄師の最新曲「春が灯り」にフォーカスした単独特番『米津玄師「春が灯り」今年イチバン聴いた歌 特別版』が、12月15日（火）24時59分より日本テレビにて放送されることが決定しました。聞き手は水卜麻美アナウンサーです。本特番は、12月28"
+ },
+ {
+  "d": "2026-07-22",
+  "t": "メディア出演情報 – 夜鷹 –",
+  "u": "https://reissuerecords.net/2026/07/22/media_yodaka/",
+  "img": "img/news/media_yodaka.jpg",
+  "b": "7/22Update TV　日本テレビ「DayDay.」 WEB ■　音楽ナタリー　インタビュー 「キングダム 魂の決戦」主題歌に呼び起こした野心 欲望 https://natalie.mu/music/pp/yonezukenshi34 "
+ },
+ {
+  "d": "2026-06-26",
+  "t": "メディア出演情報 – 烏 –",
+  "u": "https://reissuerecords.net/2026/06/26/media_karasu/",
+  "img": "img/news/media_karasu.jpg",
+  "b": "6/26 Update　WEB「Billboard JAPAN」 TV ■　NHK総合「サンデースポーツ」　インタビュー 初回　5/10(日) 21:50〜22:40 NHK ONEでも配信 https://www.web.nhk/tv/a"
+ }
+];
+
+// —— MV / 影像 ——
+window.YZ_MV = [
+ {
+  "t": "IRIS OUT",
+  "sub": "劇場版『チェンソーマン レゼ篇』主題歌",
+  "d": "2025.09.15",
+  "u": "https://youtu.be/LmZD-TU96q4",
+  "img": "img/news/mv-iris-out.jpg"
+ },
+ {
+  "t": "KICK BACK",
+  "sub": "TVアニメ『チェンソーマン』OP",
+  "d": "2022.10.12",
+  "u": "https://www.youtube.com/watch?v=M2cckDmNLMI",
+  "img": "img/news/mv-kick-back.jpg"
+ },
+ {
+  "t": "KICK BACK (Frost Children Remix)",
+  "sub": "リミックス・ビジュアライザー",
+  "d": "2025.09.05",
+  "u": "https://youtu.be/LMyZmRNszHo",
+  "img": "img/news/mv-kick-back-remix.jpg"
+ }
+];

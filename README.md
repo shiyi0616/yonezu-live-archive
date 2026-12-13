@@ -16,7 +16,8 @@
 | 首页 `#home` | 点阵标题 + 手绘幽灵、纸张质感、159 场 / 19 巡 / 112 曲 / 23 会场的统计、2025 WORLD TOUR 七城时间带、专辑书架、大事记时间轴、朱印「米津 NOT FOR SALE」 |
 | 年表 `#archive` | 按年份倒序：**2026 TOUR / GHOST 12 场逐场曲序**、**2025 WORLD TOUR / JUNK 10 场（上海・台北逐曲已确认，其余城市标注「推定」）**、18 次历巡的基本セットリスト，点「セトリ」展开 |
 | 专辑 `#albums` | 9 张（含单曲合集与 VOCALOID 时期）：封面、发行日、一句话背景、代表曲；下方按专辑分组的现场演奏次数条形图 |
-| 小票 `#receipt` | 勾选 2022 场公演 → 生成小票：点阵「米津玄師」标题、NO. 编号、逐场明细、ONE-MAN / FES、SONGS HEARD / UNIQUE / REGIONS、可选歌单、TOTAL = PRICELESS、朱印与条码；可存 PNG 或分享到 X |
+| 资讯 · 影像 | 抓自官方站 REISSUE RECORDS 的 10 条近况（含官方配图，点开可跳原文）、3 支官方 YouTube MV 的封面 |
+| 小票 `#receipt` | 勾选 2022 场公演 → 生成小票：点阵「米津玄師」标题、NO. 编号、逐场明细、ONE-MAN / FES、SONGS HEARD / UNIQUE / REGIONS、歌单可切「完整 / 节选」（完整会把每场全部曲目都印上，纸会自动变长）、TOTAL = PRICELESS、朱印与条码；可存 PNG 或分享到 X |
 
 选择会存 `localStorage`，下次打开还在。
 
@@ -25,6 +26,7 @@
 - 公演与曲序：OTO SQUARE（makeitmetal.jp）「米津玄師のライブ・セトリ一覧」，抓取日 2026-12-13
 - 2025 世界巡演 10 场：USEN encore 报道；上海两场逐曲见腾讯新闻 2025-03-12 报道；台北见 setlist.fm / ELLE
 - 专辑封面与曲目：iTunes Search API（`artworkUrl100` 换 `700x700bb` 下载，仅作品介绍用途）
+- 官方资讯与 MV：`data.js` 里的 `window.YZ_NEWS` / `YZ_MV`，配图在 `img/news/`（© REISSUE RECORDS / 各版权人，仅非商业展示）
 - 更新数据只需改 `data.js`（`ghost` / `world` / `tours` / `albums` / `timeline` / `meta`），刷新即生效
 
 ## 本地跑

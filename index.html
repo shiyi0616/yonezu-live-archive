@@ -14,6 +14,7 @@
 <style>#jserr{position:fixed;left:0;bottom:0;z-index:99;background:#fff8d8;color:#a1201a;font:11px/1.4 monospace;padding:6px 8px;max-width:100%;white-space:pre-wrap}</style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><span class="wm">米津玄師</span></div>
 <script>window.onerror=function(m,s,l){var p=document.createElement('pre');p.id='jserr';p.textContent='JSERR '+m+' @'+l;document.body.appendChild(p);return false;};</script>
 
 <div class="grain"></div>
@@ -75,6 +76,14 @@
     <div class="sec-h"><span class="num">03</span><h2>他是怎么走到这里的</h2><p class="sec-p">从 Niconico 的「ハチ」到东京巨蛋。</p></div>
     <div class="line-art" id="timeline"></div>
 
+    <div class="sec-h"><span class="num">04</span><h2>官方资讯</h2>
+      <p class="sec-p">REISSUE RECORDS 官网公开的近况，附原文链接。</p></div>
+    <div class="news" id="news"></div>
+
+    <div class="sec-h"><span class="num">05</span><h2>影像</h2>
+      <p class="sec-p">官方 YouTube 公开的 MV 与影像。</p></div>
+    <div class="mvs" id="mvs"></div>
+
     <div class="note">
       <h3>关于这份档案</h3>
       <p>
@@ -129,6 +138,10 @@
         <div class="paper" id="paper"><canvas id="rc" width="640" height="1100"></canvas></div>
         <div class="rc-opts">
           <label class="chk"><input type="checkbox" id="rc-setlist" checked> 附上歌单</label>
+          <div class="seg" id="rc-mode">
+            <button class="on" data-setmode="full">完整歌单</button>
+            <button data-setmode="cut">节选</button>
+          </div>
           <label class="nm">名字<input id="rc-name" type="text" placeholder="YONEZU FAN" maxlength="16"></label>
         </div>
         <div class="rc-act">

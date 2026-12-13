@@ -36,6 +36,7 @@
     sel: new Set(),
     name: '',
     attach: true,
+    setMode: 'full',
     q: '',
     chip: 'all',
   };
@@ -45,6 +46,7 @@
     state.name = localStorage.getItem('yz.name') || '';
     if (!state.name) state.name = '';
     state.attach = localStorage.getItem('yz.attach') !== '0';
+    state.setMode = localStorage.getItem('yz.setmode') || 'full';
   } catch (e) { }
 
   if (/[?&]demo=1/.test(location.search)) {
@@ -56,6 +58,7 @@
       localStorage.setItem('yz.picks', JSON.stringify(Array.from(state.sel)));
       localStorage.setItem('yz.name', state.name);
       localStorage.setItem('yz.attach', state.attach ? '1' : '0');
+      localStorage.setItem('yz.setmode', state.setMode);
     } catch (e) { }
   };
 
@@ -121,6 +124,35 @@
       lp.innerHTML = `<span class="kicker">LATEST LIVE</span>
         <b>${esc(fmt(latest.d))}</b>　${esc(latest.v)}${latest.r ? ' · ' + esc(latest.r) : ''}
         <span class="gs">${esc(String(latest.tour).replace('米津玄師 ', ''))}</span>`;
+    }
+  }
+
+
+  /* ---------- 官方资讯 / 影像 ---------- */
+  function renderNews() {
+    const list = window.YZ_NEWS || [];
+    const el = $('#news');
+    if (el) {
+      el.innerHTML = list.map(n => `
+        <a class="nw" href="${esc(n.u)}" target="_blank" rel="noopener">
+          <div class="th">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.t)}" loading="lazy">` : '<span class="noimg">米</span>'}</div>
+          <div class="tx">
+            <div class="d">${esc(fmt(n.d))}</div>
+            <h4>${esc(n.t)}</h4>
+            <p>${esc(n.b || '')}</p>
+          </div>
+        </a>`).join('');
+    }
+    const mv = window.YZ_MV || [];
+    const el2 = $('#mvs');
+    if (el2) {
+      el2.innerHTML = mv.map(m => `
+        <a class="mv" href="${esc(m.u)}" target="_blank" rel="noopener">
+          <div class="th"><img src="${esc(m.img)}" alt="${esc(m.t)}" loading="lazy"><span class="pl">▶</span></div>
+          <h4>${esc(m.t)}</h4>
+          <div class="sub">${esc(m.sub || '')}</div>
+          <div class="d">${esc(m.d || '')}</div>
+        </a>`).join('');
     }
   }
 
@@ -459,18 +491,19 @@
       y += 2;
       rule(y, true);
       y += 10;
-      txt('SETLIST ／ セットリスト', W / 2, y, 4.8, GREY, 'center');
+      txt(state.setMode === 'cut' ? 'SETLIST ／ セットリスト（抜粋）' : 'SETLIST ／ セットリスト（全曲）', W / 2, y, 4.8, GREY, 'center');
       y += 9;
 
       picks.slice(0, 3).forEach(p => {
         txt(cut(fmt(p.d) + '　' + p.v, 34), M, y, 5.2, INK);
         y += 7;
-        (p.s || []).slice(0, 10).forEach((s, i) => {
+        const LIMIT = state.setMode === 'cut' ? 10 : 999;
+        (p.s || []).slice(0, LIMIT).forEach((s, i) => {
           txt(pad(i + 1), M + 2, y, 4.6, GREY);
           txt(cut(s, 26), M + 15, y, 5.2, 'rgba(21,18,14,.88)', 'left', '400 5.2px "Yu Mincho", serif');
           y += 6.2;
         });
-        if ((p.s || []).length > 10) {
+        if (LIMIT !== 999 && (p.s || []).length > 10) {
           txt('（ほか ' + ((p.s || []).length - 10) + ' 曲）', M + 15, y, 4.4, GREY);
           y += 6.2;
         }
@@ -526,8 +559,21 @@
   };
 
   function bind() {
+    $$('#rc-mode [data-setmode]').forEach(btn => {
+      btn.classList.toggle('on', btn.dataset.setmode === state.setMode);
+    });
+
     // 年表：展开巡演 / 展开单场
     document.addEventListener('click', e => {
+      const sm = e.target.closest('[data-setmode]');
+      if (sm) {
+        state.setMode = sm.dataset.setmode;
+        saveState();
+        $$('#rc-mode [data-setmode]').forEach(b => b.classList.toggle('on', b === sm));
+        draw();
+        return;
+      }
+
       const t = e.target.closest('[data-toggle]');
       if (t) {
         const box = document.querySelector(`.tour[data-tour="${t.dataset.toggle}"]`);
@@ -582,6 +628,7 @@
   renderHome();
   renderArchive();
   renderAlbums();
+  renderNews();
   renderPicker();
   const nameInput = $('#rc-name');
   if (nameInput) {
