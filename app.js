@@ -844,6 +844,14 @@
     route();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function boot() {
+    try { init(); }
+    catch (e) {
+      const n = document.getElementById('err-note');
+      if (n) n.hidden = false;
+      if (window.console) console.error(e);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
