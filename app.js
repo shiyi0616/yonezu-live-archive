@@ -133,7 +133,7 @@
     attach: true, setMode: 'full', name: '', message: '', template: 'receipt',
     place: '', tourLabel: '', dateLabel: '',
     year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all',
-    aq: '', sAlbum: 'all', sYear: 'all', sSort: 'plays', newsTab: 'news', newsCat: 'all'
+    aq: '', sAlbum: 'all', sYear: 'all', sSort: 'plays', sScope: 'all', sTour: 'all', newsTab: 'news', newsCat: 'all'
   };
 
   function loadState() {
@@ -159,7 +159,7 @@
   const picked = () => [...state.sel].map(id => byId.get(id)).filter(Boolean).sort((a, b) => (a.d < b.d ? -1 : 1));
 
   /* ── 路由 ── */
-  const VIEWS = { '': 'home', home: 'home', live: 'live', visual: 'visual', person: 'person', receipt: 'receipt', archive: 'archive', works: 'works', tour: 'tour', songs: 'songs', compare: 'compare', report: 'report', news: 'news', extra: 'extra', links: 'links', about: 'about' };
+  const VIEWS = { '': 'home', home: 'home', live: 'live', visual: 'visual', person: 'person', receipt: 'receipt', archive: 'archive', works: 'works', tour: 'tour', songs: 'songs', compare: 'compare', report: 'report', news: 'news', extra: 'extra', links: 'links', about: 'about', venues: 'venues' };
   const META = {
     home: ['米津玄師 现场档案｜把小票留给去过的现场', '米津玄師非官方现场档案：159 场公演、曲序、巡演地图，和一张可以保存的小票。'],
     receipt: ['我的小票｜米津玄師 现场档案', '勾选去过的公演，生成一张可以保存、分享的小票；记录只存在你的浏览器里。'],
@@ -507,7 +507,7 @@
     $('#detail-body').innerHTML =
       '<header class="dt-h"><p class="eyebrow">' + esc(s.tour) + '</p>' +
       '<h2>' + fmt(s.d) + '（' + (s.w || '—') + '）' + (s.time || '') + '</h2>' +
-      '<p class="dt-ven">' + esc(s.v) + '<span>' + esc(s.city) + (s.country ? '・' + esc(s.country) : '') + '</span></p></header>' +
+      '<p class="dt-ven"><a href="#/venues">' + esc(s.v) + '</a><span>' + esc(s.city) + (s.country ? '・' + esc(s.country) : '') + '</span></p></header>' +
       '<dl class="dt-meta">' +
       '<div><dt>曲序状态</dt><dd>' + (s.verified ? '逐场确认' : '推定（参考基本セットリスト）') + '</dd></div>' +
       '<div><dt>曲数</dt><dd>' + ((s.s || []).length + (s.e || []).length) + ' 首' +
@@ -726,12 +726,33 @@
   }
 
   /* ── 曲库 ── */
+  const SONG_TOUR_CACHE = {};
+  function songToursMap() {
+    if (SONG_TOUR_CACHE.ready) return SONG_TOUR_CACHE.map;
+    const map = {};
+    shows.forEach(s => {
+      [].concat(s.s || [], s.e || []).forEach(n => {
+        if (!map[n]) map[n] = new Set();
+        map[n].add(s.tour);
+      });
+    });
+    SONG_TOUR_CACHE.ready = 1;
+    SONG_TOUR_CACHE.map = map;
+    return map;
+  }
+  function tourOf(name, tour) {
+    const m = songToursMap()[name];
+    return !!(m && m.has(tour));
+  }
+
   function renderSongs() {
     const bar = $('#songs-filters');
     if (bar) {
       bar.innerHTML =
         '<label class="fld"><span>专辑</span><select id="s-album">' + opt('all', state.sAlbum, '全部') + (YZ.albums || []).map(a => opt(a.key, state.sAlbum, a.name)).join('') + '</select></label>' +
         selectFld('s-year', '年份', state.sYear, years) +
+        '<label class="fld"><span>巡演</span><select id="s-tour">' + opt('all', state.sTour, '全部巡演') +
+          uniq(shows.map(s => s.tour)).sort().reverse().map(t => opt(t, state.sTour, t)).join('') + '</select></label>' +
         '<label class="fld"><span>范围</span><select id="s-scope">' + opt('all', state.sScope, '全部曲目') + opt('played', state.sScope, '现场唱过') + opt('never', state.sScope, '未纳入统计') + opt('albumonly', state.sScope, '只在专辑里') + '</select></label>' +
         '<label class="fld"><span>排序</span><select id="s-sort">' + opt('plays', state.sSort, '现场次数') + opt('name', state.sSort, '名字') + opt('last', state.sSort, '最近演奏') + '</select></label>';
     }
@@ -917,6 +938,34 @@
   }
 
   /* ── 附录 / 资源 ── */
+  function renderVenues() {
+    const box = $('#ven-grid');
+    if (!box) return;
+    const all = shows;
+    const rows = Object.keys(VEN).map(name => {
+      const v = VEN[name] || [];
+      const list = all.filter(s => s.v === name);
+      return { name: name, v: v, list: list };
+    }).filter(r => r.list.length > 0)
+      .sort((x, y) => y.list.length - x.list.length || x.name.localeCompare(y.name));
+
+    box.innerHTML = rows.map(r => {
+      const v = r.v;
+      return '<article class="ven">' +
+        '<header class="ven__h"><h2>' + esc(r.name) + '</h2>' +
+        '<span class="mono">' + esc(v[0] || '') + (v[1] ? '・' + esc(v[1]) : '') + '</span></header>' +
+        '<dl class="ven__m">' +
+        (v[4] ? '<div><dt>容量（约）</dt><dd>' + Number(v[4]).toLocaleString() + ' 人</dd></div>' : '') +
+        '<div><dt>在册场次</dt><dd>' + r.list.length + ' 场</dd></div>' +
+        (v[5] ? '<div><dt>怎么去</dt><dd>' + esc(v[5]) + '</dd></div>' : '') +
+        '</dl>' +
+        (r.list.length ? '<ul class="ven__shows">' + r.list.slice(0, 6).map(s =>
+          '<li><button class="linkish" data-show="' + esc(s.id) + '">' + fmt(s.d) + '　' + esc(s.tour) + '</button></li>').join('') + '</ul>' : '') +
+        (v[6] ? '<p class="ven__link"><a class="btn ghost sm" href="' + esc(v[6]) + '" target="_blank" rel="noopener">场馆官网</a></p>' : '') +
+        '</article>';
+    }).join('');
+  }
+
   function renderExtra() {
     const t = $('#trivia-list');
     if (t) t.innerHTML = (ADD.trivia || []).map(x =>
@@ -1065,6 +1114,8 @@
       if (e.target.id === 's-album') state.sAlbum = e.target.value;
       if (e.target.id === 's-year') state.sYear = e.target.value;
       if (e.target.id === 's-sort') state.sSort = e.target.value;
+      if (e.target.id === 's-scope') state.sScope = e.target.value;
+      if (e.target.id === 's-tour') state.sTour = e.target.value;
       renderSongs();
     });
     on('#cmp-pick', 'change', e => {
@@ -1498,6 +1549,7 @@
       bindReportData();
       renderNews();
       if ((location.hash || '').indexOf('#/news/') === 0) renderPost((location.hash || '').slice(7));
+      renderVenues();
       renderExtra();
       renderLinks();
       renderVisual();
