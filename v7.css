@@ -850,3 +850,17 @@ p { margin: 0; }
 .hero .btn--shu { background: var(--shu); border-color: var(--shu); color: var(--paper3); }
 .hero .btn--shu:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 @media (min-width: 961px) { .hero h1 { white-space: nowrap; } }
+
+
+/* 窄屏：标题别被月亮/角色压住 */
+@media (max-width: 640px) {
+  .hero__copy h1 { max-width: 78vw; font-size: clamp(26px, 8.2vw, 40px) !important; letter-spacing: .05em; }
+  .hero__moon { width: 196px; height: 196px; right: -60px; top: -46px; }
+  .hero__kicker { letter-spacing: .26em; font-size: 9px; }
+  .hero__copy { max-width: 100%; }
+  .pageh h1 { max-width: calc(100% - 112px); font-size: clamp(28px, 9vw, 44px); letter-spacing: .1em; }
+  .pageh__art { right: 12px; bottom: 16px; }
+  .pageh__art img { max-width: 96px !important; }
+  .pageh__art svg { width: 74px; }
+  .pageh__no { font-size: 64px; opacity: .5; }
+}

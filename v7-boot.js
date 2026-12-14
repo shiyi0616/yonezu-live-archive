@@ -13,10 +13,21 @@
   const ROUTES = ['home', 'works', 'live', 'songs', 'characters', 'record', 'more', 'ticket', 'post'];
   const routeHash = r => r === 'home' ? '#/' : '#/' + r;
 
+  const LEGACY = {
+    archive: ['live', 'archive'], tour: ['live', 'map'], venues: ['live', 'venues'],
+    news: ['record', 'news'], visual: ['record', 'visual'], person: ['characters', null],
+    receipt: ['ticket', null], about: ['more', 'about'], compare: ['more', 'compare'], report: ['more', 'report']
+  };
+  let pendingTab = null;
   function parseHash() {
     const raw = (location.hash || '').replace(/^#\/?/, '');
     const parts = raw.split('/');
-    const name = parts[0] || 'home';
+    let name = parts[0] || 'home';
+    if (LEGACY[name]) {
+      const [r, t] = LEGACY[name];
+      if (t) pendingTab = { route: r, tab: t };
+      name = r;
+    }
     if (name === 'post') return { route: 'post', postId: decodeURIComponent(parts.slice(1).join('/') || '') };
     if (ROUTES.indexOf(name) >= 0) return { route: name, postId: null };
     return { route: 'home', postId: null };
@@ -346,6 +357,13 @@
     }
     if (window.YZArt && window.YZArt.mount) { try { window.YZArt.mount(); } catch (e) {} }
     window.addEventListener('hashchange', () => { const nv = $('.nav'); if (nv) nv.classList.remove('nav-open'); render(); });
+    if (pendingTab) {
+      const r0 = pendingTab.route, tk0 = pendingTab.tab;
+      if (r0 === 'live') state.tabs.live = tk0;
+      else if (r0 === 'record') state.tabs.record = tk0;
+      else if (r0 === 'more') state.tabs.more = tk0;
+      pendingTab = null;
+    }
     render();
     document.documentElement.setAttribute('data-ready', '1');
   }
