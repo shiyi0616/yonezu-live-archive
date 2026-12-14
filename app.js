@@ -1266,6 +1266,71 @@
       '<p class="post__src">统计范围：本站收录的 22 场逐场曲序；未收录场次不计入。</p>';
   }
 
+  function renderHomeMag() {
+    /* 今日一句：按日期轮换，不重复 */
+    const QUOTES = [
+      ['散场以后，城市还亮着。这张小票不用来证明什么，只是提醒你：那一晚你确实在场。', 'AFTER THE SHOW'],
+      ['一首歌听久了，记住的往往不是歌词，是当时站在哪儿、旁边是谁、灯是什么颜色。', 'ABOUT THIS ARCHIVE'],
+      ['他把电线杆、便利店、末班电车写进歌里；我们把去过的场馆、坐过的位置，写进这张纸里。', 'TOWNS & WIRES'],
+      ['巡演会结束，曲序会被忘掉，但那张纸还在抽屉里。', 'KEEP THE PAPER'],
+      ['不是每一场都值得纪念，但值得纪念的那几场，值得留一张纸。', 'ON KEEPING']
+    ];
+    const day = Math.floor(Date.now() / 864e5);
+    const q = QUOTES[day % QUOTES.length];
+    const qe = $('#home-quote');
+    if (qe) qe.textContent = q[0];
+
+    /* 巡演状态 */
+    const st = $('#home-status');
+    if (st) {
+      const last = (YZ.ghost || [])[0];
+      const t = (YZ.tours || []).find(x => x.id === '2026-ghost');
+      st.textContent = t ? '2026 TOUR / GHOST ・ 已收录 ' + (t.shows || 12) + ' 场' : 'ARCHIVE 2026';
+    }
+
+    /* 最新资讯三条（优先 pick） */
+    const n3 = $('#home-news3');
+    if (n3) {
+      const list = (window.YZ_NEWS || []).slice().sort((x, y) => (x.pick === y.pick ? (y.date > x.date ? 1 : -1) : (y.pick ? 1 : -1))).slice(0, 3);
+      n3.innerHTML = list.map(n => {
+        const cat = (window.YZ_NEWS_CATS || []).find(c => c.key === n.cat) || {};
+        return '<a class="nc" href="#/news/' + esc(n.id) + '">' +
+          '<span class="nc__fig">' + (n.image ? pic(n.image.replace(/\.(jpg|png)$/, ''), n.title) : '<i>米</i>') + '</span>' +
+          '<span class="nc__b"><em class="mono">' + esc(fmt(n.date)) + '</em>' +
+          '<b>' + esc(n.title) + '</b>' +
+          '<i>' + esc(n.summary || '') + '</i>' +
+          '<span class="nc__cat">' + esc(cat.label || n.cat) + '</span></span></a>';
+      }).join('');
+    }
+
+    /* 最近收录的现场 */
+    const rec = $('#home-recent');
+    if (rec) {
+      const rows = (YZ.ghost || []).slice(0, 5);
+      rec.innerHTML = rows.map(s => {
+        const api = encodeURIComponent(s.v + '｜' + s.d);
+        return '<li><a href="#/archive" data-open="' + esc(s.d + '|' + s.v) + '">' +
+          '<time class="mono">' + esc(fmt(s.d)) + '</time>' +
+          '<b>' + esc(s.v) + '</b>' +
+          '<span class="dim">' + esc(s.r) + ' · ' + ((s.s || []).length + (s.e || []).length) + ' 曲</span></a></li>';
+      }).join('');
+    }
+
+    /* 唱得最多的五首 */
+    const t5 = $('#home-songs');
+    if (t5) {
+      if (!window.__songRank) {
+        const map = new Map();
+        (YZ.albums || []).forEach(al => (al.songs || []).forEach(s => map.set(s.n, s.c || 0)));
+        window.__songRank = [...map.entries()].sort((x, y) => y[1] - x[1]).slice(0, 5);
+      }
+      t5.innerHTML = window.__songRank.map(([n, c], i) =>
+        '<li><span class="mono">' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(n) + '</b>' +
+        '<span class="bar"><i style="width:' + Math.round(c / window.__songRank[0][1] * 100) + '%"></i></span>' +
+        '<span class="mono">' + c + ' 次</span></li>').join('');
+    }
+  }
+
   function boot() {
     try {
       loadState();
@@ -1281,6 +1346,7 @@
       paintStatsLine();
       mountChapter();
       renderHome();
+      renderHomeMag();
       renderWorks();
       renderMap();
       renderArchive();

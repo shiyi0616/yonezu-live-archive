@@ -11,13 +11,13 @@
 <meta property="og:title" content="米津玄師 现场档案｜把小票留给去过的现场">
 <meta property="og:description" content="159 场公演、曲序、巡演地图，和一张可以保存的小票。">
 <meta property="og:url" content="https://shiyi0616.github.io/yonezu-live-archive/">
-<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png?v=20261214k">
+<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png?v=20261215a">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="favicon.svg?v=20261214k">
+<link rel="apple-touch-icon" href="favicon.svg?v=20261215a">
   <link rel="icon" href="img/logo/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="img/logo/favicon-180.png">
-<link rel="stylesheet" href="style.css?v=20261214k">
-<link rel="stylesheet" href="theme.css?v=20261214k">
+<link rel="stylesheet" href="style.css?v=20261215a">
+<link rel="stylesheet" href="theme.css?v=20261215a">
 </head>
 <body>
 <div class="art-bg" aria-hidden="true"></div>
@@ -92,33 +92,50 @@
       </div>
     </div>
 
+    <div class="quotebar">
+      <p class="quotebar__q" id="home-quote">—</p>
+      <span class="quotebar__s mono" id="home-status">NOW</span>
+    </div>
+
     <div class="stats" id="stats"></div>
-  <p class="stats-note" id="stats-note"></p>
+    <p class="stats-note" id="stats-note"></p>
 
-    <section class="plate" aria-label="插页">
-      <span class="plate__art" data-art="fish" data-art-w="0" aria-hidden="true"></span>
-      <div>
-        <p>一首歌听久了，记住的往往不是歌词，是当时站在哪儿、旁边是谁、灯是什么颜色。</p>
-        <cite>ABOUT THIS ARCHIVE</cite>
-      </div>
-      <span class="plate__jp" aria-hidden="true">余白 ・ 一</span>
+    <section class="blk">
+      <h2 class="sec-h"><span class="mono">01</span>最新资讯</h2>
+      <p class="sec-p">官网公开的近况：发行、巡演、电视与媒体。</p>
+      <div class="news3" id="home-news3"></div>
+      <p class="more-link"><a class="btn ghost sm" href="#/news">全部资讯 →</a></p>
     </section>
 
     <section class="blk">
-      <h2 class="sec-h"><span class="mono">01</span>第一次来？从这里开始</h2>
-      <div class="grid3">
-        <a class="card" href="#/songs"><p class="tag">先听这三首</p><h3>Lemon / KICK BACK / 地球儀</h3><p>一首是日剧主题曲，一首是动画 OP，一首是吉卜力——三条最常见的入坑路径。</p></a>
-        <a class="card" href="#/archive"><p class="tag">先看这一场</p><h3>2026.12.09 ポートメッセなごや 第1展示館</h3><p>GHOST 巡演最后一场，24 曲全记录。想理解“一场米津玄師”是什么样，从这里开始。</p></a>
-        <a class="card" href="#/extra"><p class="tag">先搞懂这几个词</p><h3>セトリ / ワンマン / 輪換曲</h3><p>演出圈的黑话，两分钟看完就不怕看不懂年表。</p></a>
-      </div>
-    </section>
-
-    <section class="blk">
-      <h2 class="sec-h"><span class="mono">02</span>他是怎么走到这里的</h2>
-      <ol class="timeline" id="home-timeline"></ol>
+      <h2 class="sec-h"><span class="mono">02</span>最近收录的现场</h2>
+      <p class="sec-p">逐场曲序按时间倒序。点进去看那晚唱了什么，或者直接收进小票。</p>
+      <ol class="recent" id="home-recent"></ol>
       <p class="more-link"><a class="btn ghost sm" href="#/archive">完整年表 →</a></p>
     </section>
 
+    <section class="band" aria-label="留言">
+      <span class="band__ghost" data-art="ghost" data-art-w="0" aria-hidden="true"></span>
+      <div class="band__in">
+        <p class="band__jp" aria-hidden="true">あの日の灯り</p>
+        <p class="band__q">「那天站在哪儿、旁边是谁、灯是什么颜色」——这些没人替你记，只能自己收着。</p>
+        <a class="btn ghost sm" href="#/receipt">去做一张小票</a>
+      </div>
+    </section>
+
+    <section class="blk">
+      <h2 class="sec-h"><span class="mono">03</span>曲库 · 唱得最多的几首</h2>
+      <p class="sec-p">数据只统计本站收录的逐场曲序（22 场），不是全部公演。</p>
+      <ol class="top5" id="home-songs"></ol>
+      <p class="more-link"><a class="btn ghost sm" href="#/songs">进曲库 →</a></p>
+    </section>
+
+    <section class="blk">
+      <h2 class="sec-h"><span class="mono">04</span>作品</h2>
+      <p class="sec-p">六张正式专辑 + 两张早期作品 + 未收录曲，按现场被演奏的次数排。</p>
+      <div class="grid-alb" id="home-albums"></div>
+      <p class="more-link"><a class="btn ghost sm" href="#/works">全部作品与影像 →</a></p>
+    </section>
 
     <section class="plate" aria-label="插页">
       <span class="plate__art" data-art="pole" data-art-w="0" aria-hidden="true"></span>
@@ -126,19 +143,23 @@
         <p>他把电线杆、便利店、末班电车写进歌里；我们把去过的场馆、坐过的位置，写进这张纸里。</p>
         <cite>TOWNS &amp; WIRES</cite>
       </div>
-      <span class="plate__jp" aria-hidden="true">余白 ・ 二</span>
-    </section>
-    <section class="blk">
-      <h2 class="sec-h"><span class="mono">03</span>作品</h2>
-      <p class="sec-p">六张正式专辑 + 两张早期作品 + 未收录曲，按现场被演奏的次数排。</p>
-      <div class="grid-alb" id="home-albums"></div>
-      <p class="more-link"><a class="btn ghost sm" href="#/works">全部作品与影像 →</a></p>
+      <span class="plate__jp" aria-hidden="true">余白 ・ 一</span>
     </section>
 
     <section class="blk">
-      <h2 class="sec-h"><span class="mono">04</span>最近在发生什么</h2>
-      <div class="news-2" id="home-news"></div>
-      <p class="more-link"><a class="btn ghost sm" href="#/news">全部资讯 →</a></p>
+      <h2 class="sec-h"><span class="mono">05</span>他是怎么走到这里的</h2>
+      <ol class="timeline" id="home-timeline"></ol>
+      <p class="more-link"><a class="btn ghost sm" href="#/person">完整时间线 →</a></p>
+    </section>
+
+    <section class="blk">
+      <h2 class="sec-h"><span class="mono">06</span>工具</h2>
+      <div class="gate gate--4">
+        <a class="gcard" href="#/receipt"><span class="gcard__t">小票</span><p>勾选去过的场次，生成一张可保存的纸。</p><span class="gcard__m">22 场可勾</span></a>
+        <a class="gcard" href="#/report"><span class="gcard__t">观演年报</span><p>一年的观演记录做成一张长图。</p><span class="gcard__m">导出 PNG</span></a>
+        <a class="gcard" href="#/compare"><span class="gcard__t">巡演对比</span><p>两轮并排，看固定曲与轮换曲。</p><span class="gcard__m">19 轮巡演</span></a>
+        <a class="gcard" href="#/links"><span class="gcard__t">资源入口</span><p>官网、音乐平台、票务与周边。</p><span class="gcard__m">外部链接</span></a>
+      </div>
     </section>
 
     <section class="plate" aria-label="插页">
@@ -147,7 +168,7 @@
         <p>散场以后，城市还亮着。这张小票不用来证明什么，只是提醒你：那一晚你确实在场。</p>
         <cite>AFTER THE SHOW</cite>
       </div>
-      <span class="plate__jp" aria-hidden="true">余白 ・ 三</span>
+      <span class="plate__jp" aria-hidden="true">余白 ・ 二</span>
     </section>
   </section>
 
@@ -507,13 +528,13 @@
   </div>
 </aside>
 
-<script src="data.js?v=20261214k"></script>
-<script src="data-add.js?v=20261214k"></script>
-<script src="data-creatives.js?v=20261214k"></script>
-  <script src="data-news.js?v=20261214k"></script>
-  <script src="data-venues.js?v=20261214k"></script>
-<script src="receipt-core.js?v=20261214k"></script>
-<script src="app.js?v=20261214k"></script>
-<script src="art.js?v=20261214k"></script>
+<script src="data.js?v=20261215a"></script>
+<script src="data-add.js?v=20261215a"></script>
+<script src="data-creatives.js?v=20261215a"></script>
+  <script src="data-news.js?v=20261215a"></script>
+  <script src="data-venues.js?v=20261215a"></script>
+<script src="receipt-core.js?v=20261215a"></script>
+<script src="app.js?v=20261215a"></script>
+<script src="art.js?v=20261215a"></script>
 </body>
 </html>
