@@ -112,7 +112,7 @@
         ctx.strokeStyle = C.red; ctx.lineWidth = 1.2;
         ctx.strokeRect(x, y, d, d);
         ctx.fillStyle = C.red;
-        ctx.font = '600 13px "Yu Mincho", serif';
+        ctx.font = '600 13px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('米', x + d / 2, y + d / 2 - 2);
         ctx.font = '4px ui-monospace, monospace';
@@ -302,7 +302,7 @@
       ];
       rows.forEach((r, i) => {
         P.text(r[0], M, yy, 5.2, i < 2 ? C.ink : C.grey);
-        P.text(r[1], M + 58, yy, 4.8, C.grey, 'left', '400 4.8px "Yu Mincho", serif');
+        P.text(r[1], M + 58, yy, 4.8, C.grey, 'left', '400 4.8px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
         P.text(r[2], R, yy, 5.4, C.ink, 'right');
         yy += 8;
       });
@@ -312,7 +312,7 @@
         yy += 9;
         st.top.slice(0, 3).forEach(([n, c], i) => {
           P.text(pad2(i + 1), M + 2, yy, 4.6, C.grey);
-          P.text(cut(n, 24), M + 14, yy, 5, 'rgba(21,18,14,.86)', 'left', '400 5px "Yu Mincho", serif');
+          P.text(cut(n, 24), M + 14, yy, 5, 'rgba(21,18,14,.86)', 'left', '400 5px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
           P.text(c + '×', R, yy, 4.6, C.grey, 'right');
           yy += 6.4;
         });
@@ -328,7 +328,7 @@
           const LIMIT = o.setMode === 'cut' ? 10 : 999;
           (p.s || []).slice(0, LIMIT).forEach((s, i) => {
             P.text(pad2(i + 1), M + 2, yy, 4.6, C.grey);
-            P.text(cut(s, 26), M + 15, yy, 5.2, 'rgba(21,18,14,.88)', 'left', '400 5.2px "Yu Mincho", serif');
+            P.text(cut(s, 26), M + 15, yy, 5.2, 'rgba(21,18,14,.88)', 'left', '400 5.2px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
             yy += 6.2;
           });
           if (LIMIT !== 999 && (p.s || []).length > 10) {
@@ -346,7 +346,7 @@
       if (o.message) {
         yy += 4; P.rule(yy, true); yy += 9;
         wrap(o.message, W - 30).forEach(line => {
-          P.text(line, M, yy, 5, 'rgba(21,18,14,.75)', 'left', '400 5px "Yu Mincho", serif');
+          P.text(line, M, yy, 5, 'rgba(21,18,14,.75)', 'left', '400 5px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
           yy += 7;
         });
       }
@@ -359,7 +359,7 @@
       const span = st.years.length ? st.years[0] + '–' + st.years[st.years.length - 1] : '—';
       P.text(picks.length + ' 公演 ／ ' + span + ' ／ 非売品', M, yy, 4.6, C.grey);
       yy += 13;
-      P.text('ありがとうございました', W / 2, yy, 5.6, C.ink, 'center', '400 5.6px "Yu Mincho", serif');
+      P.text('ありがとうございました', W / 2, yy, 5.6, C.ink, 'center', '400 5.6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
       yy += 6.2;
       P.text('THANK YOU FOR THE LIVE.', W / 2, yy, 3.8, C.grey, 'center');
       yy += 10;
@@ -369,7 +369,7 @@
       P.barcode(M, yy + 6, 128, 13, no);
       yy += 24;
       P.text('NAME:', M, yy, 4.4, C.grey);
-      P.text(o.name || 'YONEZU FAN', M + 18, yy, 5.2, o.name ? C.ink : C.grey, 'left', '400 5.2px "Yu Mincho", serif');
+      P.text(o.name || 'YONEZU FAN', M + 18, yy, 5.2, o.name ? C.ink : C.grey, 'left', '400 5.2px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
       yy += 7;
       P.paws(M, yy - 2.4, 42, 6, .2);
       P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品', R, yy, 3.6, 'rgba(21,18,14,.42)', 'right');
@@ -415,7 +415,7 @@
 
       ctx.save();
       ctx.fillStyle = C.ink;
-      ctx.font = '600 34px "Yu Mincho", serif';
+      ctx.font = '600 34px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif';
       ctx.textAlign = 'left';
       ctx.fillText('米津玄師', M - 2, y + 24);
       ctx.restore();
@@ -466,7 +466,7 @@
 
       if (o.message) {
         y += 6;
-        wrap(o.message, W - 36).forEach(line => { P.text(line, M, y, 5, 'rgba(21,18,14,.7)', 'left', '400 5px "Yu Mincho", serif'); y += 7; });
+        wrap(o.message, W - 36).forEach(line => { P.text(line, M, y, 5, 'rgba(21,18,14,.7)', 'left', '400 5px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif'); y += 7; });
       }
 
       y += 14;
@@ -474,7 +474,7 @@
       P.hanko(R - 20, y - 4, 17, 'STUB');
       y += 26;
       P.text('NAME', M, y, 4.6, C.grey);
-      P.text(o.name || 'YONEZU FAN', M + 20, y, 5.6, o.name ? C.ink : C.grey, 'left', '400 5.6px "Yu Mincho", serif');
+      P.text(o.name || 'YONEZU FAN', M + 20, y, 5.6, o.name ? C.ink : C.grey, 'left', '400 5.6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
       y += 10;
       P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品 · 请勿当作票务凭证', M, y, 3.8, 'rgba(21,18,14,.45)');
       return y + 14;
@@ -507,7 +507,7 @@
       y += 22;
       ctx.save();
       ctx.fillStyle = C.ink;
-      ctx.font = '600 30px "Yu Mincho", serif';
+      ctx.font = '600 30px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif';
       ctx.fillText('观演记录', M - 2, y + 20);
       ctx.restore();
       y += 30;
@@ -543,13 +543,13 @@
 
       if (o.message) {
         y += 8;
-        wrap(o.message, W - 44).forEach(line => { P.text(line, M, y, 5, 'rgba(21,18,14,.7)', 'left', '400 5px "Yu Mincho", serif'); y += 7; });
+        wrap(o.message, W - 44).forEach(line => { P.text(line, M, y, 5, 'rgba(21,18,14,.7)', 'left', '400 5px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif'); y += 7; });
       }
 
       y += 18;
       P.rule(y, false, 'rgba(21,18,14,.65)', M, R);
       y += 14;
-      P.text(o.name || 'YONEZU FAN', M, y, 6, o.name ? C.ink : C.grey, 'left', '400 6px "Yu Mincho", serif');
+      P.text(o.name || 'YONEZU FAN', M, y, 6, o.name ? C.ink : C.grey, 'left', '400 6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
       P.text(o.dateLabel || '', R, y, 5, C.grey, 'right');
       y += 12;
       P.text('UNOFFICIAL FAN RECORD ／ 非官方粉丝作品', M, y, 4, 'rgba(21,18,14,.45)');
