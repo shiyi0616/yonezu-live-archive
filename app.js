@@ -3,6 +3,13 @@
   'use strict';
 
   const YZ = window.YZ;
+  let IMG_CAT = null;
+  (function loadCat() {
+    const i = new Image();
+    i.onload = function () { IMG_CAT = i; if (typeof drawReport === 'function') { try { drawReport(); } catch (e) {} } };
+    i.src = 'img/logo/cat-ink.png';
+  })();
+  window.__yzReceiptCatReady = function () { try { drawAll(); } catch (e) {} };
 
   /* 章节抬头：把十一卷各自的开篇牌挂上去 */
   const CHAPTERS = {

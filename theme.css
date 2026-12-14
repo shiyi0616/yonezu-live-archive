@@ -369,7 +369,7 @@ body::before {
 .albmin i { display: block; font: 400 9px/1.4 var(--mono); color: var(--ink-3); letter-spacing: .16em; font-style: normal; }
 
 /* 首页样票：别溢出栏宽 */
-.hero-r .paper { width: 100%; max-width: 320px; overflow: visible; }
+.hero-r .paper { width: 100%; max-width: 320px; overflow: visible; position: relative; z-index: 2; }
 .hero-r .paper canvas { width: 100%; height: auto; display: block; }
 .hero-r .paper canvas { width: 100%; display: block; }
 
@@ -470,7 +470,7 @@ body::before {
 li.empty { display: flex; align-items: center; gap: 4px; }
 
 /* 404：鬼与猫并排 */
-.nf__pair { display: flex; align-items: flex-end; gap: 18px; margin: 6px 0 14px; }
+.nf__pair { display: flex; align-items: flex-end; gap: 18px; margin: 10px 0 18px; min-height: 120px; }
 .nf__cat { width: 168px; color: var(--ink); opacity: .9; }
 .nf__ghost { width: 132px; color: var(--ink-3); }
 @media (max-width: 640px) { .nf__cat { width: 128px; } }
@@ -519,3 +519,23 @@ li.empty { display: flex; align-items: center; gap: 4px; }
 .tl__y { font-size: 11px; color: var(--shu); letter-spacing: .12em; padding-top: 3px; }
 .tl__b h3 { margin: 0 0 6px; font: 400 15.5px/1.5 var(--serif); }
 .tl__b p { margin: 0; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
+
+
+/* ══ 真实线稿猫（来自官方标识，转成可着色的遮罩） ══ */
+.catmask {
+  display: inline-block; background: currentColor; vertical-align: middle;
+  -webkit-mask: url("img/logo/cat-mask.png") center / contain no-repeat;
+  mask: url("img/logo/cat-mask.png") center / contain no-repeat;
+}
+.mk--cat { width: 32px; height: 28px; padding: 3px; }
+.brand .mk--cat.catmask, .mk--cat.catmask { background: var(--ink); }
+.foot__cat.catmask { background: var(--ink-2); }
+.foot__cat { width: 30px; height: 26px; opacity: .55; }
+.hero-cat {
+  position: absolute; right: -40px; top: -62px; width: 172px; height: auto;
+  margin: 0; z-index: 4; pointer-events: none;
+}
+@media (max-width: 860px) { .hero-cat { width: 132px; top: -30px; right: -6px; } }
+.mark-cat { display: block; width: 208px; max-width: 46%; margin: 18px 0 6px; opacity: .92; }
+.cast-img { width: 46px; height: auto; flex: 0 0 46px; }
+@media (max-width: 860px) { .hero-cat { width: 132px; top: -26px; } .mark-cat { width: 150px; } }
