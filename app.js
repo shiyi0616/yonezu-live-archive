@@ -16,7 +16,10 @@
     'v-news': { no: '捌', zh: '记录', jp: '記録', art: 'fish', desc: '官方公开的近况与出镜，附原文链接。' },
     'v-extra': { no: '玖', zh: '余白', jp: '余白', art: 'cat', desc: '冷知识与术语。看不懂年表的时候来这儿。' },
     'v-links': { no: '拾', zh: '入口', jp: '入口', art: 'wires', desc: '官方与平台，一处集中。' },
-    'v-about': { no: '末', zh: '手引き', jp: '手引き', art: 'ghost', desc: '这份档案是什么、从哪里来、该怎么读。' }
+    'v-about': { no: '末', zh: '手引き', jp: '手引き', art: 'ghost', desc: '这份档案是什么、从哪里来、该怎么读。' },
+    'v-live': { no: '壱', zh: '现场', jp: 'ステージ', art: 'ghost', desc: '六件工具，围着你真正去过的那几场。' },
+    'v-visual': { no: '柒', zh: '视觉', jp: '図像', art: 'moon', desc: '封面、标识、角色与周边；版权归原权利人。' },
+    'v-person': { no: '捌', zh: '人物', jp: 'ひと', art: 'cat', desc: '从 ハチ 到 GHOST：一个人用两个名字写歌。' }
   };
 
   /* 年表 / 曲库 / 对比 / 关于 顶部共用一行统计，避免各处数字打架 */
@@ -148,7 +151,7 @@
   const picked = () => [...state.sel].map(id => byId.get(id)).filter(Boolean).sort((a, b) => (a.d < b.d ? -1 : 1));
 
   /* ── 路由 ── */
-  const VIEWS = { '': 'home', home: 'home', receipt: 'receipt', archive: 'archive', works: 'works', tour: 'tour', songs: 'songs', compare: 'compare', report: 'report', news: 'news', extra: 'extra', links: 'links', about: 'about' };
+  const VIEWS = { '': 'home', home: 'home', live: 'live', visual: 'visual', person: 'person', receipt: 'receipt', archive: 'archive', works: 'works', tour: 'tour', songs: 'songs', compare: 'compare', report: 'report', news: 'news', extra: 'extra', links: 'links', about: 'about' };
   const META = {
     home: ['米津玄師 现场档案｜把小票留给去过的现场', '米津玄師非官方现场档案：159 场公演、曲序、巡演地图，和一张可以保存的小票。'],
     receipt: ['我的小票｜米津玄師 现场档案', '勾选去过的公演，生成一张可以保存、分享的小票；记录只存在你的浏览器里。'],
@@ -1040,6 +1043,46 @@
     });
   }
 
+  /* 视觉：封面墙 + 标识角色 */
+  function renderVisual() {
+    const cv = $('#visual-covers');
+    if (cv) {
+      cv.innerHTML = (YZ.albums || []).slice().sort((a, b) => (b.total || 0) - (a.total || 0)).map(a =>
+        '<figure class="alb"><div class="cv">' + pic('img/albums/' + a.key, a.name + ' 封面') +
+        '<span class="yr">' + esc(String(a.year || '')) + '</span></div><figcaption>' +
+        '<h3>' + esc(a.name) + '</h3><p class="jp">' + esc(a.jp || '') + '</p>' +
+        '<p class="ds">' + esc(a.story || '') + '</p>' +
+        '<p class="tk">' + (a.tracks || []).slice(0, 4).map(esc).join(' / ') + '</p>' +
+        '<p class="sm"><span class="mono">' + (a.count || (a.songs || []).length) + '</span> 曲・现场 <span class="mono">' + (a.total || 0) + '</span> 次</p>' +
+        '</figcaption></figure>').join('');
+    }
+    const cre = $('#visual-cre');
+    if (cre) {
+      cre.innerHTML = (window.YZ_CREATIVES || []).map(c =>
+        '<article class="cre__item" id="' + esc(c.id) + '">' +
+        '<div class="cre__hd"><h3>' + esc(c.officialName) + '</h3>' +
+        '<p class="cre__nick">粉丝俗称：' + esc(c.nickname) + '</p></div>' +
+        '<p class="cre__meta mono">' + esc(c.type) + ' · ' + esc(c.year) + '</p>' +
+        '<p class="cre__desc">' + esc(c.desc) + '</p>' +
+        '<p class="cre__src"><a href="' + esc(c.sourceUrl) + '" target="_blank" rel="noopener">' + esc(c.sourceName) + '</a>' +
+        '<span class="cre__cr">' + esc(c.copyright) + '</span></p></article>').join('');
+    }
+  }
+
+  /* 人物：创作时间线 */
+  function renderPerson() {
+    const ol = $('#person-tl');
+    if (!ol) return;
+    const items = YZ.timeline || [];
+    ol.innerHTML = items.map(it => {
+      const y = it.y || it.year || '';
+      const t = it.title || it.t || '';
+      const d = it.b || it.desc || it.d || '';
+      return '<li class="tl__i"><span class="tl__y mono">' + esc(y) + '</span>' +
+        '<div class="tl__b"><h3>' + esc(t) + '</h3><p>' + esc(d) + '</p></div></li>';
+    }).join('');
+  }
+
   function boot() {
     try {
       loadState();
@@ -1065,6 +1108,8 @@
       renderNews();
       renderExtra();
       renderLinks();
+      renderVisual();
+      renderPerson();
       renderReceiptFilters();
       renderPicker();
       drawAll();

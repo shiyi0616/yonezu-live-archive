@@ -11,12 +11,12 @@
 <meta property="og:title" content="米津玄師 现场档案｜把小票留给去过的现场">
 <meta property="og:description" content="159 场公演、曲序、巡演地图，和一张可以保存的小票。">
 <meta property="og:url" content="https://shiyi0616.github.io/yonezu-live-archive/">
-<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png?v=20261214c">
+<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png?v=20261214e">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="favicon.svg?v=20261214b">
+<link rel="apple-touch-icon" href="favicon.svg?v=20261214e">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=20261214b">
-<link rel="stylesheet" href="theme.css?v=20261214b">
+<link rel="stylesheet" href="style.css?v=20261214e">
+<link rel="stylesheet" href="theme.css?v=20261214e">
 </head>
 <body>
 <div class="art-bg" aria-hidden="true"></div>
@@ -29,13 +29,20 @@
     <span class="bt"><b>米津玄師</b><span>LIVE RECEIPT · UNOFFICIAL</span></span>
   </a>
   <nav class="nav" aria-label="主导航">
-    <a href="#/receipt" data-no="壱">小票</a>
-    <a href="#/archive" data-no="弐">年表</a>
+    <a href="#/home" data-no="序">首页</a>
+    <a href="#/live" data-no="壱">现场</a>
     <a href="#/works" data-no="参">作品</a>
-    <a href="#/tour" data-no="肆">巡演</a>
-    <a href="#/songs" data-no="伍">曲库</a>
     <a href="#/news" data-no="陸">资讯</a>
-    <a href="#/links" data-no="漆">更多</a>
+    <a href="#/visual" data-no="柒">视觉</a>
+    <a href="#/person" data-no="捌">人物</a>
+    <details class="more">
+      <summary data-no="末">更多</summary>
+      <div class="more-list">
+        <a href="#/links">资源入口</a>
+        <a href="#/extra">冷知识与术语</a>
+        <a href="#/about">关于与勘误</a>
+      </div>
+    </details>
   </nav>
 </header>
 
@@ -334,6 +341,48 @@
     <div id="news-list"></div>
   </section>
 
+
+  <!-- 现场 hub -->
+  <section class="view" id="v-live">
+    <div class="view-h">
+      <p class="eyebrow">ON STAGE</p>
+      <h1>现场</h1>
+      <p class="sec-p">六件工具，围着你真正去过的那几场。</p>
+    </div>
+    <div class="gate">
+      <a class="gcard" href="#/receipt"><span class="gcard__t">小票</span><p>勾选你去过的场次，生成一张可以保存的小票。</p><span class="gcard__m">现在有 22 场可勾</span></a>
+      <a class="gcard" href="#/archive"><span class="gcard__t">年表</span><p>按年份与巡演排的开场记录，逐场曲序与参考曲序分开标。</p><span class="gcard__m">159 场记录</span></a>
+      <a class="gcard" href="#/tour"><span class="gcard__t">巡演</span><p>世界盘与国内图，点城市就能看那一站。</p><span class="gcard__m">19 轮巡演</span></a>
+      <a class="gcard" href="#/songs"><span class="gcard__t">曲库</span><p>每首歌被唱过几次、第一次和最近一次在哪。</p><span class="gcard__m">116 首曲目</span></a>
+      <a class="gcard" href="#/compare"><span class="gcard__t">巡演对比</span><p>两轮巡演并排，看哪些曲固定、哪些在换。</p><span class="gcard__m">固定曲／轮换曲</span></a>
+      <a class="gcard" href="#/report"><span class="gcard__t">观演年报</span><p>把一年的观演记录做成一张可以分享的长图。</p><span class="gcard__m">导出 PNG</span></a>
+    </div>
+  </section>
+
+  <!-- 视觉 -->
+  <section class="view" id="v-visual">
+    <div class="view-h">
+      <p class="eyebrow">ART &amp; CREATURES</p>
+      <h1>视觉</h1>
+      <p class="sec-p">封面、标识、角色与周边。图片版权归原权利人，仅非商业展示。</p>
+    </div>
+    <h2 class="sec-h"><span class="no">01</span>封面墙</h2>
+    <div class="grid-alb" id="visual-covers"></div>
+    <h2 class="sec-h"><span class="no">02</span>标识与角色</h2>
+    <div class="cre" id="visual-cre"></div>
+  </section>
+
+  <!-- 人物 -->
+  <section class="view" id="v-person">
+    <div class="view-h">
+      <p class="eyebrow">THE MAKER</p>
+      <h1>人物</h1>
+      <p class="sec-p">从 ハチ 到 GHOST：一个人用两个名字写歌的十六年。</p>
+    </div>
+    <div class="mark" data-art="cat" data-art-w="220" aria-hidden="true"></div>
+    <ol class="tl" id="person-tl"></ol>
+  </section>
+
   <!-- 附录 -->
   <section class="view" id="v-extra">
     <div class="view-h">
@@ -437,11 +486,12 @@
   </div>
 </aside>
 
-<script src="data.js?v=20261214b"></script>
-<script src="data-add.js?v=20261214b"></script>
-<script src="data-venues.js?v=20261214b"></script>
-<script src="receipt-core.js?v=20261214b"></script>
-<script src="app.js?v=20261214b"></script>
-<script src="art.js?v=20261214b"></script>
+<script src="data.js?v=20261214e"></script>
+<script src="data-add.js?v=20261214e"></script>
+<script src="data-creatives.js?v=20261214e"></script>
+  <script src="data-venues.js?v=20261214e"></script>
+<script src="receipt-core.js?v=20261214e"></script>
+<script src="app.js?v=20261214e"></script>
+<script src="art.js?v=20261214e"></script>
 </body>
 </html>
