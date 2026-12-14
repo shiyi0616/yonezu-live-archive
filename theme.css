@@ -550,7 +550,7 @@ li.empty { display: flex; align-items: center; gap: 4px; }
 .post__fig { margin: 0 0 24px; }
 .post__fig img { width: 100%; max-height: 440px; object-fit: cover; object-position: center 30%; display: block; border: 1px solid var(--line); background: var(--paper-3); }
 .post__lead { margin: 0 0 18px; font: 400 17px/1.95 var(--serif); color: var(--ink); }
-.post p { margin: 0 0 16px; font-size: 14.5px; line-height: 2.05; color: var(--ink-2); }
+.post p { margin: 0 0 16px; font-size: 14.5px; line-height: 2.05; color: #3b342a; }
 .post__refs { border-top: 1px dashed var(--line); padding-top: 14px; font-size: 13px !important; }
 .post__refs a { color: var(--shu); text-decoration: none; }
 .post__src { margin-top: 22px !important; font-size: 11.5px !important; color: var(--ink-3) !important; line-height: 1.9 !important; }

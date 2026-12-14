@@ -1,10 +1,4 @@
-/* ══════════════════════════════════════════════════════════════
-   data-news.js — 结构化资讯表
-   每条：id / date / cat / tags[] / title / summary / body[] /
-        sourceName / sourceUrl / image / refs{tour,album,song} /
-        pick(是否重点) / status / updated
-   先手动维护；后续用 GitHub Actions 抓官网 → 去重 → 生成待审 PR。
-   ══════════════════════════════════════════════════════════════ */
+/* data-news.js — 结构化资讯表（含 bodyText 完整原文） */
 window.YZ_NEWS = [
   {
     "id": "news-20250808-2026-tour-ghost",
@@ -28,7 +22,8 @@ window.YZ_NEWS = [
     },
     "pick": false,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "「米津玄師 2026 TOUR / GHOST」アリーナツアーを開催致します。 2026/10/6 update 「チケット公式リセール」受付中 抽選制のトレードシステムとなり各公演の１ヶ月前より、公演当日まで受付を行います。是非ご活用くだ"
   },
   {
     "id": "news-20261210-harugatomori-jkt",
@@ -53,7 +48,8 @@ window.YZ_NEWS = [
     },
     "pick": true,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "米津玄師が『劇場版 薬屋のひとりごと 亡妃の秘宝』主題歌として書き下ろした「春が灯り」のジャケットが初公開となりました。米津玄師が、『薬屋のひとりごと』の主人公・猫猫を自ら描きおろしております。 12月14日(月)の「春が灯り」デジタルリリ"
   },
   {
     "id": "news-20261205-harugatomori-1214",
@@ -77,7 +73,8 @@ window.YZ_NEWS = [
     },
     "pick": true,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "米津玄師が、『劇場版 薬屋のひとりごと 亡妃の秘宝』主題歌として書き下ろした新曲「春が灯り」を12月14日（月）にデジタルリリースすることが決定。あわせて、主題歌「春が灯り」が物語を彩る最終予告映像が公開されました。 12/10 Updat"
   },
   {
     "id": "news-20261104-lemon-mv-1b",
@@ -103,7 +100,8 @@ window.YZ_NEWS = [
     },
     "pick": true,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "米津玄師「Lemon」のミュージックビデオが、11月3日（火）23時08分にYouTube再生回数10億回を突破しました。2018年2月27日の公開から約8年249日。日本語の歌詞で歌われた楽曲のMVとして10億回再生に到達したのは史上初と"
   },
   {
     "id": "news-20261022-2026-2027-world-tour",
@@ -126,7 +124,8 @@ window.YZ_NEWS = [
     },
     "pick": false,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "10.22Update　シンガポール追加公演決定 1/29(金)公演に続き、1/30(土)の追加公演が決定しました。 World Tour Update: Second Singapore Show Just Added - Jan 30,"
   },
   {
     "id": "news-20261006-2026-tour-ghost-update",
@@ -151,7 +150,8 @@ window.YZ_NEWS = [
     },
     "pick": false,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "「米津玄師 2026 TOUR / GHOST」アリーナツアーを開催致します。 2026/10/6 update 「チケット公式リセール」受付中 抽選制のトレードシステムとなり各公演の１ヶ月前より、公演当日まで受付を行います。是非ご活用くだ"
   },
   {
     "id": "news-20241114-2025-tour-junk",
@@ -174,7 +174,8 @@ window.YZ_NEWS = [
     },
     "pick": false,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "「米津玄師 2025 TOUR / JUNK」の開催が決定致しました。 ワールドツアーはこちら / WORLD TOUR INFO 米津玄師 2025 TOUR / JUNK 1/ 9 (木)　宮城県 宮城セキスイハイムスーパーアリーナ 開"
   },
   {
     "id": "news-20261208-harugatomori-ntv",
@@ -199,7 +200,8 @@ window.YZ_NEWS = [
     },
     "pick": true,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "米津玄師の最新曲「春が灯り」にフォーカスした単独特番『米津玄師「春が灯り」今年イチバン聴いた歌 特別版』が、12月15日（火）24時59分より日本テレビにて放送されることが決定しました。聞き手は水卜麻美アナウンサーです。本特番は、12月28"
   },
   {
     "id": "news-20260722-media-yodaka",
@@ -223,7 +225,8 @@ window.YZ_NEWS = [
     },
     "pick": false,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "7/22Update TV　日本テレビ「DayDay.」 WEB ■　音楽ナタリー　インタビュー 「キングダム 魂の決戦」主題歌に呼び起こした野心 欲望 https://natalie.mu/music/pp/yonezukenshi34 "
   },
   {
     "id": "news-20260626-media-karasu",
@@ -247,7 +250,8 @@ window.YZ_NEWS = [
     },
     "pick": false,
     "status": "published",
-    "updated": "2026-12-14"
+    "updated": "2026-12-14",
+    "bodyText": "6/26 Update　WEB「Billboard JAPAN」 TV ■　NHK総合「サンデースポーツ」　インタビュー 初回　5/10(日) 21:50〜22:40 NHK ONEでも配信 https://www.web.nhk/tv/a"
   }
 ];
 

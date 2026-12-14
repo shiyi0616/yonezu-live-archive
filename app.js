@@ -1133,7 +1133,10 @@
     return out;
   }
 
+  const SONG_ALIAS = { harugatomori: '「春が灯り」', yodaka: '夜鷹', karasu: '烏', lemon: 'Lemon', kickback: 'KICK BACK' };
+
   function songNameById(id) {
+    if (SONG_ALIAS[id]) return SONG_ALIAS[id];
     let name = id;
     (YZ.albums || []).forEach(al => (al.songs || []).forEach(s => {
       const key = (s.n || '').toLowerCase().replace(/[^a-z0-9ぁ-んァ-ヶ一-龥]+/g, '-').replace(/^-|-$/g, '');
@@ -1162,7 +1165,7 @@
         const al = (YZ.albums || []).find(x => x.key === r.album);
         if (al) refs.push('<a href="#/works">专辑 · ' + esc(al.name) + '</a>');
       }
-      if (r.song) refs.push('<a href="#/songs">曲库 · ' + esc(songNameById(r.song)) + '</a>');
+      if (r.song) refs.push('<a href="#/song/' + esc(r.song) + '">曲库 · ' + esc(songNameById(r.song)) + '</a>');
     })();
 
     box.innerHTML =
@@ -1220,7 +1223,18 @@
       const key = (s.n || '').toLowerCase().replace(/[^a-z0-9ぁ-んァ-ヶ一-龥]+/g, '-').replace(/^-|-$/g, '');
       if (key === id) { found = s; album = al; }
     }));
-    if (!found) { box.innerHTML = '<p class="nf__say">没有找到这首歌。<a href="#/songs">回曲库</a></p>'; return; }
+    if (!found) {
+      const nm = SONG_ALIAS[id];
+      const rel = (window.YZ_NEWS || []).filter(n => (n.refs || {}).song === id);
+      if (!nm) { box.innerHTML = '<p class="nf__say">没有找到这首歌。<a href="#/songs">回曲库</a></p>'; return; }
+      box.innerHTML = '<p class="post__crumb"><a href="#/songs">曲库</a> · 未收录</p>' +
+        '<h1 class="song-h1">' + esc(nm) + '</h1>' +
+        '<p class="post__meta mono">这首歌还没有正式收录进专辑列表，所以没有逐场统计。</p>' +
+        '<p class="post__lead">它的相关信息可以看下面这几条。</p>' +
+        (rel.length ? rel.map(n => '<p><a href="#/news/' + esc(n.id) + '">' + esc(fmt(n.date)) + '　' + esc(n.title) + '</a></p>').join('') : '<p class="dim">暂时没有关联资讯。</p>') +
+        '<p class="post__src">如果你知道它的收录出处，欢迎在 GitHub Issue 里补一条。</p>';
+      return;
+    }
     const shows = [];
     (YZ.ghost || []).forEach(s => { if ((s.s || []).indexOf(found.n) >= 0 || (s.e || []).indexOf(found.n) >= 0) shows.push({ d: s.d, v: s.v, r: s.r, tour: '2026 TOUR / GHOST' }); });
     (YZ.world || []).forEach(s => { if ((s.s || []).indexOf(found.n) >= 0) shows.push({ d: s.d, v: s.v, r: s.r, tour: '2025 WORLD TOUR / JUNK' }); });
