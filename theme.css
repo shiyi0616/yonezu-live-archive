@@ -443,3 +443,36 @@ body::before {
 .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .stats { grid-template-columns: 1fr 1fr; } .stat { padding: 10px 0; } }
+
+
+/* ══ 猫（REISSUE 猫的致敬版）融进各处 ══ */
+.mk--cat {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border: 1.5px solid var(--shu); color: var(--shu);
+  border-radius: 3px; padding: 4px;
+}
+.mk--cat svg { width: 88%; height: auto; }
+
+/* 首页：猫蹲在小票上 */
+.hero-cat {
+  position: absolute; right: -18px; top: -46px; width: 182px; color: var(--ink);
+  opacity: .95; pointer-events: none; z-index: 4;
+}
+.hero .doodle { display: none; }   /* 首页让位给猫，幽灵留给 404 与页脚 */
+@media (max-width: 900px) { .hero-cat { display: none; } }
+
+/* 章节纹样里的猫稍微压低一点 */
+.chap__art[data-art="cat"] svg { width: 74px; }
+
+/* 空状态 */
+.empty-cat { display: inline-block; color: var(--ink-3); margin-right: 8px; vertical-align: -6px; }
+.empty-row { text-align: center; color: var(--ink-3); padding: 26px 0; }
+li.empty { display: flex; align-items: center; gap: 4px; }
+
+/* 404：鬼与猫并排 */
+.nf__pair { display: flex; align-items: flex-end; gap: 18px; margin: 6px 0 14px; }
+.nf__cat { width: 168px; color: var(--ink); opacity: .9; }
+.nf__ghost { width: 132px; color: var(--ink-3); }
+@media (max-width: 640px) { .nf__cat { width: 128px; } }
+
+.foot__cat { display: inline-block; color: var(--ink-3); margin-right: 10px; vertical-align: -3px; }

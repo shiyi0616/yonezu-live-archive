@@ -144,27 +144,38 @@
       },
 
       /* 猫头：两只耳朵 + 胡须 */
+      /* 猫：和站内那只躺着的猫同一副骨架（260×160 缩放） */
       cat(x, y, s, alpha, color) {
         ctx.save();
         ctx.globalAlpha = alpha == null ? .16 : alpha;
         ctx.strokeStyle = color || C.ink;
-        ctx.lineWidth = .9;
-        const w = 16 * s, h = 13 * s;
-        ctx.beginPath();
-        ctx.moveTo(x + w * .12, y + h * .34);
-        ctx.lineTo(x + w * .2, y);
-        ctx.lineTo(x + w * .42, y + h * .22);
-        ctx.moveTo(x + w * .88, y + h * .34);
-        ctx.lineTo(x + w * .8, y);
-        ctx.lineTo(x + w * .58, y + h * .22);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(x + w / 2, y + h * .62, w / 2, h / 2, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(x - 2, y + h * .62); ctx.lineTo(x + 2.4, y + h * .58);
-        ctx.moveTo(x + w + 2, y + h * .62); ctx.lineTo(x + w - 2.4, y + h * .58);
-        ctx.stroke();
+        ctx.lineWidth = Math.max(.55, .9 * s);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const k = (s || 1) * 0.075;   /* 260 → 19.5pt */
+        const px = (v) => x + (v - 34) * k;
+        const py = (v) => y + (v - 22) * k;
+        const path = (pts) => {
+          ctx.beginPath();
+          ctx.moveTo(px(pts[0][0]), py(pts[0][1]));
+          for (let i = 1; i < pts.length; i++) {
+            const p = pts[i];
+            if (p.length === 6) ctx.bezierCurveTo(px(p[0]), py(p[1]), px(p[2]), py(p[3]), px(p[4]), py(p[5]));
+            else ctx.lineTo(px(p[0]), py(p[1]));
+          }
+          ctx.stroke();
+        };
+        /* 头 */
+        path([[34, 74], [32, 54, 34, 36, 38, 26], [46, 32, 56, 42, 64, 50], [72, 46, 86, 44, 96, 46],
+              [106, 34, 116, 24, 122, 22], [124, 34, 124, 48, 122, 60], [126, 68, 126, 78, 122, 86],
+              [116, 98, 100, 104, 84, 102], [66, 100, 48, 92, 40, 84], [36, 80, 34, 77, 34, 74]]);
+        /* 身体 + 尾巴 */
+        path([[122, 66], [152, 46, 188, 42, 212, 58], [238, 76, 246, 110, 228, 132],
+              [216, 148, 192, 154, 172, 150], [152, 146, 138, 134, 134, 122],
+              [130, 110, 138, 102, 148, 106], [158, 110, 158, 122, 148, 126]]);
+        /* 眼睛 */
+        path([[56, 72], [61, 79, 71, 79, 76, 72]]);
+        path([[90, 70], [95, 77, 105, 77, 110, 70]]);
         ctx.restore();
       },
 
@@ -336,7 +347,8 @@
       yy += 6.2;
       P.text('THANK YOU FOR THE LIVE.', W / 2, yy, 3.8, C.grey, 'center');
       yy += 10;
-      P.ghost(M + 4, yy - 16, 1.05, .12);
+      P.cat(M + 2, yy - 15, 1.05, .14);
+      P.ghost(R - 92, yy - 30, .8, .09);
       P.serial(R - 44, yy - 30, no, .38);
       P.hanko(R - 17, yy - 3, 15);
       P.barcode(M, yy + 6, 128, 13, no);

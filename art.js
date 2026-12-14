@@ -6,6 +6,31 @@
 (function (global) {
   'use strict';
 
+  const CAT_LINES = [
+    /* 头 */
+    '<path d="M34 74C32 54 34 36 38 26c8 6 18 16 26 24 8-4 22-6 32-4 10-12 20-22 26-24 2 12 2 26 0 38 4 8 4 18 0 26-6 12-22 18-38 16-18-2-36-10-44-18-4-4-6-7-6-10Z"/>',
+    /* 身体 */
+    '<path d="M122 66c30-20 66-24 90-8 26 18 34 52 16 74-16 18-46 22-70 16-16-4-28-10-34-18"/>',
+    /* 尾巴：从身体右下绕回，收一个小圈 */
+    '<path d="M228 132c-12 16-36 22-56 18-20-4-34-16-38-28-4-12 4-20 14-16 10 4 10 16 0 20"/>',
+    /* 肚子与前爪 */
+    '<path d="M124 130c-10 10-24 13-34 7-4 4-12 4-16-2"/>',
+    /* 眼睛（闭着，弯弯的） */
+    '<path d="M56 72c5 7 15 7 20 0"/>',
+    '<path d="M90 70c5 7 15 7 20 0"/>',
+    /* 鼻子与嘴 */
+    '<path d="M80 84c3 3 7 3 10 0"/>',
+    '<path d="M84 87c0 6-5 9-10 8"/>',
+    '<path d="M84 87c0 6 5 9 10 8"/>'
+  ].join('');
+
+  const CAT_MARK = [
+    '<path d="M34 74C32 54 34 36 38 26c8 6 18 16 26 24 8-4 22-6 32-4 10-12 20-22 26-24 2 12 2 26 0 38 4 8 4 18 0 26-6 12-22 18-38 16-18-2-36-10-44-18-4-4-6-7-6-10Z"/>',
+    '<path d="M56 72c5 7 15 7 20 0"/>',
+    '<path d="M90 70c5 7 15 7 20 0"/>'
+  ].join('');
+
+
   /* 轻微手抖：把坐标抖 0.6px，让线条不那么"机器" */
   const j = (n, seed) => {
     const x = Math.sin((n + 1) * 12.9898 + (seed || 1) * 78.233) * 43758.5453;
@@ -29,23 +54,26 @@
     },
 
     /* 猫：坐姿，尾巴卷，耳朵两根线 */
-    cat(o) {
-      o = o || {};
-      const w = o.w || 120;
-      return `<svg viewBox="0 0 120 120" width="${w}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M38 40 30 22l16 8M78 40l8-18-16 8"/>
-        <path d="M34 44c0-12 11-20 26-20s26 8 26 20c0 14-4 24-4 34 0 8 3 12 3 18H35c0-6 3-10 3-18 0-10-4-20-4-34z"/>
-        <circle cx="47" cy="46" r="2.6" fill="currentColor" stroke="none"/>
-        <circle cx="73" cy="46" r="2.6" fill="currentColor" stroke="none"/>
-        <path d="M57 54v5M57 59c-2 2.4-5 2.6-7 .8M57 59c2 2.4 5 2.6 7 .8"/>
-        <path d="M92 92c8 2 12 8 10 14s-10 8-16 4"/>
-        <path d="M35 74c-6-2-10-8-10-14"/>
-        <path d="M44 72h26M44 79h26"/>
-      </svg>`;
-    },
+    /* 猫：躺着的线条猫（REISSUE 那只的致敬版）。
+     `w` 是显示宽度；小尺寸自动加粗描边，免得糊成一团 */
+  cat(o) {
+    o = o || {};
+    const w = o.w || 200;
+    const sw = o.sw || (w < 80 ? 7.5 : w < 150 ? 4.2 : 2.6);
+    const h = Math.round(w * 160 / 260);
+    return `<svg viewBox="0 0 260 160" width="${w}" height="${h}" fill="none" stroke="currentColor"
+      stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_LINES}</svg>`;
+  },
 
-    /* 电线：三条下垂的弧线 */
-    wires(o) {
+  /* 只留头 + 眼睛的极简版，给 favicon、页头小标、列表空状态用 */
+  catMark(o) {
+    o = o || {};
+    const w = o.w || 28;
+    return `<svg viewBox="30 18 100 90" width="${w}" height="${Math.round(w * 0.9)}" fill="none"
+      stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_MARK}</svg>`;
+  },
+
+  wires(o) {
       const w = (o && o.w) || 240;
       let s = '';
       for (let i = 0; i < 3; i++) {

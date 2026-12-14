@@ -108,3 +108,10 @@ cd anich\yonezu-receipt
 - 404 是「这张纸被撕掉了」：一只幽灵加一条电线。
 
 这些装饰都不参与信息传递，`aria-hidden`，关掉也不影响使用。
+
+
+## 那只猫
+
+站里的猫是 REISSUE 猫的致敬版线稿（`art.js` 里的 `CAT_LINES` / `CAT_MARK`），同一副骨架用在：favicon、页头印章、首页小票上沿、404 页、空状态、页脚、小票水印、年度报告海报和 og 图。
+
+改形状只改 `art.js` 里的常量；小尺寸会自动加粗描边（`cat()` 里按宽度切 `stroke-width`），`catMark()` 是只留头和眼睛的简化版，给 26–40px 用。

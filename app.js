@@ -164,6 +164,14 @@
     about: ['关于｜米津玄師 现场档案', '非官方粉丝作品；数据来自公开资料，欢迎勘误。']
   };
 
+  function repaintArt() {
+    if (!window.YZArt) return;
+    const now = Date.now();
+    if (repaintArt._t && now - repaintArt._t < 60) return;
+    repaintArt._t = now;
+    YZArt.mount(document);
+  }
+
   function route() {
     const raw = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
     const name = VIEWS[raw] || 'home';
@@ -691,7 +699,7 @@
         '<td class="mono">' + (s.last ? fmt(s.last) : '—') + '</td>' +
         '<td class="mono">' + ([...s.tours].map(t => t === 'ghost' ? 'GHOST' : 'WORLD').join(' / ') || '—') + '</td>' +
         '<td>' + (mv ? '<a href="' + esc(mv.u) + '" target="_blank" rel="noopener">MV</a>' : '') + '</td></tr>';
-    }).join('') || '<tr><td colspan="7">没有符合条件的歌。</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="empty-row"><span class="empty-cat" data-art="catMark" data-art-w="30" aria-hidden="true"></span>没有符合条件的歌，换个筛选试试。</td></tr>';
   }
 
   /* ── 对比 ── */
@@ -784,8 +792,21 @@
     y += 8;
     T('路线', 18, y, 6, grey); y += 10;
     uniq(list.map(s => s.city)).slice(0, 6).forEach(c => { T('· ' + c, 18, y, 6, 'rgba(21,18,14,.8)'); y += 10; });
+    /* 报告猫：和站内同一只，压在右下角 */
+    (function reportCat() {
+      if (!window.YZArt || !YZArt.cat) return;
+      const svg = YZArt.cat({ w: 92 });
+      const img = new Image();
+      const svg64 = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.split('currentColor').join(shu));
+      img.onload = function () {
+        ctx.save(); ctx.globalAlpha = .3;
+        ctx.drawImage(img, W - 108, H - 100, 92, 57);
+        ctx.restore();
+      };
+      img.src = svg64;
+    })();
     T('非官方粉丝作品 · ' + (all.length ? '来自本机小票记录' : '示例数据'), 18, H - 18, 4.5, 'rgba(21,18,14,.45)');
-    T('米津玄師 现场档案', W - 18, H - 18, 4.5, shu, 'right');
+    T('米津玄師 现场档案', W - 18, H - 26, 4.5, shu, 'right');
   }
   function reportSave() {
     const cv = $('#report-cv'), tip = $('#report-tip');
