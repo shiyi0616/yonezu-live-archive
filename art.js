@@ -112,6 +112,22 @@
     return '<svg viewBox="0 0 600 300" fill="currentColor" aria-hidden="true">' + g + '</svg>';
   };
 
+  /* 三根垂下来的电线（章节抬头用） */
+  A.wires = function (o) {
+    o = o || {};
+    const w = o.w || 90;
+    return '<svg viewBox="0 0 120 80" width="' + w + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M2 14c30 16 60 16 116 2"/><path d="M2 30c34 18 66 18 116 4"/><path d="M2 46c26 14 52 14 78 2"/>' +
+      '<circle cx="34" cy="18" r="2" fill="currentColor" stroke="none"/><circle cx="86" cy="20" r="2" fill="currentColor" stroke="none"/>' +
+      '</svg>';
+  };
+
+  /* 那只猫（用真实线稿位图，保持原样） */
+  A.cat = function (o) {
+    o = o || {};
+    return '<img src="img/logo/cat-ink.png" alt="" loading="lazy" style="width:' + (o.w || 64) + 'px;height:auto">';
+  };
+
   /* 一串猫爪 */
   A.paws = function (o) {
     o = o || {};

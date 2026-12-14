@@ -219,6 +219,24 @@
   }
 
   /* 票据编号：同一组选择 + 名字永远同一个号 */
+  const VENUE_CODE = {
+    'ポートメッセなごや 第1展示館': 'NGO',
+    '宮城 セキスイハイムスーパーアリーナ': 'SEN',
+    'マリンメッセ福岡 A館': 'FUK',
+    '大阪城ホール': 'OSA',
+    'Kアリーナ横浜': 'YOK',
+    '長野ビッグハット': 'NAG',
+    'MERCEDES-BENZ ARENA': 'SHA',
+    'TAIPEI ARENA': 'TPE',
+    'INSPIRE ARENA': 'ICN',
+    'YOUTUBE THEATER': 'LAX',
+    'RADIO CITY MUSIC HALL': 'NYC',
+    'ZENITH PARIS': 'PAR',
+    'EVENTIM APOLLO': 'LON'
+  };
+
+  function venueCode(v) { return VENUE_CODE[v] || 'LIVE'; }
+
   function receiptNo(picks, name, salt) {
     const seed = picks.map(p => p.id).sort().join('') + name + (salt || '');
     return 100000 + (seed.split('').reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) % 899999, 7));

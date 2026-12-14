@@ -189,14 +189,16 @@
       $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-album'));
       $$('.nav a').forEach(a2 => a2.setAttribute('aria-current', 'false'));
       renderAlbum(raw.slice(6));
-      window.scrollTo(0, 0);
+      if (window.YZArt && YZArt.mount) YZArt.mount();
+    window.scrollTo(0, 0);
       return;
     }
     if (raw.indexOf('song/') === 0) {
       $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-song'));
       $$('.nav a').forEach(a2 => a2.setAttribute('aria-current', 'false'));
       renderSong(raw.slice(5));
-      window.scrollTo(0, 0);
+      if (window.YZArt && YZArt.mount) YZArt.mount();
+    window.scrollTo(0, 0);
       return;
     }
     if (raw.indexOf('news/') === 0) {
@@ -205,7 +207,8 @@
       $$('.nav a').forEach(a2 => a2.setAttribute('aria-current', 'false'));
       renderPost(id);
       document.title = '资讯｜' + (NEWS.find(x => x.id === id) || {}).title + '｜ライブ・レシート';
-      window.scrollTo(0, 0);
+      if (window.YZArt && YZArt.mount) YZArt.mount();
+    window.scrollTo(0, 0);
       return;
     }
     const name = VIEWS[raw] || 'home';
@@ -438,6 +441,20 @@
   }
 
   /* ── 年表 ── */
+  const YEAR_NOTES = {
+    '2010': '第一张自主制作盘，词曲编曲封面几乎一个人做完。',
+    '2012': '用本名发行第一张专辑 diorama，同一双手换了一种活法。',
+    '2014': 'YANKEE 拿到公信榜冠军，「アイネクライネ」开始被翻唱。',
+    '2017': 'BOOTLEG 之后，他的歌出现在每条街上。',
+    '2018': 'Lemon 成为这十年被播放最多的一首日语歌。',
+    '2020': 'STRAY SHEEP 百万销量，也在 Fortnite 里办了一场演唱会。',
+    '2022': 'KICK BACK 拿到 RIAA 金唱片认证。',
+    '2023': '地球儀 写给宫崎骏，也是他名下的第 100 首作品。',
+    '2024': 'LOST CORNER：二十首，把「告别」写成了整张唱片。',
+    '2025': '第一次把专场开到上海与台北，七城十场。',
+    '2026': 'GHOST 巡演从 11 月开始，把「幽灵」做成了舞台主题。'
+  };
+
   function renderArchive() {
     const wrap = $('#archive-filters');
     if (wrap) {
@@ -465,15 +482,20 @@
     );
     const groups = new Map();
     list.forEach(s => { if (!groups.has(s.tour)) groups.set(s.tour, []); groups.get(s.tour).push(s); });
-    box.innerHTML = [...groups.entries()].map(([tour, arr]) =>
-      '<section class="tblock"><header class="tblock-h"><h2>' + esc(tour) + '</h2>' +
+    const yearNote = YEAR_NOTES;
+    box.innerHTML = [...groups.entries()].map(([tour, arr]) => {
+      const yk = String((arr[0] || {}).d || '').slice(0, 4);
+      const note = yearNote[yk];
+      return '<section class="tblock"><header class="tblock-h"><h2>' + esc(tour) + '</h2>' +
       '<span class="mono">' + arr.length + ' 场 / ' + uniq(arr.map(x => x.city)).length + ' 城</span></header>' +
+      (note ? '<p class="tblock-note"><span class="mono">' + esc(yk) + '</span>' + esc(note) + '</p>' : '') +
       '<ol class="shows">' + arr.map(s => '<li><button class="show-row" data-show="' + esc(s.id) + '">' +
         '<span class="d">' + fmt(s.d) + '（' + (s.w || '—') + '）' + (s.time || '') + '</span>' +
         '<span class="v">' + esc(s.v) + '</span><span class="c">' + esc(s.city) + '</span>' +
         '<span class="k' + (s.verified ? '' : ' est') + '">' + (s.verified ? '已确认' : '推定') + '</span>' +
         '<span class="n mono">' + ((s.s || []).length + (s.e || []).length) + ' 曲</span></button></li>').join('') +
-      '</ol></section>').join('') || '<p class="picks-empty">没有符合条件的场次。</p>';
+      '</ol></section>';
+    }).join('') || '<p class="picks-empty">没有符合条件的场次。</p>';
   }
 
   function openDetail(id) {
@@ -498,6 +520,11 @@
         : '<a href="https://reissuerecords.net/news/" target="_blank" rel="noopener">官方公告与公演报道</a>') +
       (s.verified ? '' : '・含推定') + '</dd></div></dl>' +
       (ven[6] ? '<p class="dt-link"><a class="btn ghost sm" href="' + esc(ven[6]) + '" target="_blank" rel="noopener">场馆官网</a></p>' : '') +
+      '<p class="dt-xref">' +
+      '<a href="#/archive">同年表其它场次</a>' +
+      ((window.YZ_NEWS || []).filter(n => (n.refs || {}).tour && (YZ.tours || []).some(t => t.id === n.refs.tour && t.name === s.tour)).length
+        ? '　·　<a href="#/news">相关资讯</a>' : '') +
+      '　·　<a href="#/compare">巡演对比</a></p>' +
       ((s.s || []).length ? '<h3 class="dt-sub">本编</h3><ol class="dt-set">' + (s.s || []).map((n, i) => li(n, i, '')).join('') + '</ol>' : '') +
       ((s.e || []).length ? '<h3 class="dt-sub">返场 / ENCORE</h3><ol class="dt-set">' + (s.e || []).map((n, i) => li(n, i, 'E')).join('') + '</ol>' : '') +
       '<div class="dt-act"><button class="btn" data-detail-add="' + esc(s.id) + '">' + (state.sel.has(s.id) ? '已在小票里 · 再加一次' : '加入我的小票') + '</button>' +
@@ -1366,6 +1393,85 @@
     }
   }
 
+  /* ── 全站搜索 ─────────────────────────────── */
+  let SEARCH_IDX = null, searchSel = 0;
+
+  function buildSearchIndex() {
+    if (SEARCH_IDX) return SEARCH_IDX;
+    const idx = [];
+    (YZ.ghost || []).forEach(s => idx.push({
+      k: '场次', t: fmt(s.d) + ' ' + s.v, s: (s.city || s.r) + ' · ' + s.tour, u: '#/archive',
+      q: [s.d, s.v, s.r, s.city, s.country, s.tour].join(' ')
+    }));
+    (YZ.world || []).forEach(s => idx.push({
+      k: '场次', t: fmt(s.d) + ' ' + s.v, s: s.r + ' · ' + s.tour, u: '#/archive',
+      q: [s.d, s.v, s.r, s.city, s.country, s.tour].join(' ')
+    }));
+    (YZ.albums || []).forEach(al => {
+      idx.push({ k: '专辑', t: al.name, s: String(al.year), u: '#/album/' + al.key, q: al.name + ' ' + (al.jp || '') + ' ' + al.year });
+      (al.songs || []).forEach(sg => idx.push({
+        k: '曲目', t: sg.n, s: al.name + ' · ' + (sg.c || 0) + ' 次',
+        u: '#/song/' + (sg.n || '').toLowerCase().replace(/[^a-z0-9ぁ-んァ-ヶ一-龥]+/g, '-').replace(/^-|-$/g, ''),
+        q: sg.n + ' ' + al.name
+      }));
+    });
+    (window.YZ_NEWS || []).forEach(n => idx.push({ k: '资讯', t: n.title, s: fmt(n.date), u: '#/news/' + n.id, q: n.title + ' ' + (n.summary || '') + ' ' + (n.tags || []).join(' ') }));
+    (window.YZ_CREATIVES || []).forEach(c => idx.push({ k: '角色', t: c.officialName, s: c.nickname, u: '#/visual', q: c.officialName + ' ' + c.nickname + ' ' + (c.desc || '') }));
+    (window.YZ_ADD && YZ_ADD.glossary || []).forEach(g => idx.push({ k: '术语', t: g.t, s: g.jp || '', u: '#/extra', q: g.t + ' ' + (g.d || '') }));
+    SEARCH_IDX = idx;
+    return idx;
+  }
+
+  function renderSearch(q) {
+    const box = $('#search-res');
+    if (!box) return;
+    const s = String(q || '').trim().toLowerCase();
+    if (!s) { box.innerHTML = '<p class="search__empty">随便搜点什么：Lemon、上海、2026、绒绒、セトリ…</p>'; searchSel = 0; return; }
+    const hits = buildSearchIndex().filter(x => x.q.toLowerCase().includes(s)).slice(0, 40);
+    if (!hits.length) { box.innerHTML = '<p class="search__empty">没有找到。换个词试试，或者去 <a href="#/archive">年表</a> 翻。</p>'; return; }
+    searchSel = 0;
+    box.innerHTML = hits.map((x, i) =>
+      '<a class="sres' + (i === 0 ? ' on' : '') + '" href="' + esc(x.u) + '">' +
+      '<span class="sres__k mono">' + esc(x.k) + '</span>' +
+      '<b>' + esc(x.t) + '</b><span class="sres__s">' + esc(x.s || '') + '</span></a>').join('');
+  }
+
+  function openSearch() {
+    const box = $('#search');
+    if (!box) return;
+    box.hidden = false;
+    document.body.style.overflow = 'hidden';
+    const q = $('#search-q');
+    if (q) { q.value = ''; q.focus(); }
+    renderSearch('');
+  }
+
+  function closeSearch() {
+    const box = $('#search');
+    if (box) box.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', e => {
+    const box = $('#search');
+    if (e.key === 'Escape' && box && !box.hidden) { closeSearch(); return; }
+    if ((e.key === '/' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) &&
+        box && box.hidden && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+      e.preventDefault(); openSearch(); return;
+    }
+    if (box && !box.hidden) {
+      const items = $$('.sres');
+      if (!items.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        searchSel = (searchSel + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+        items.forEach((el, i) => el.classList.toggle('on', i === searchSel));
+        items[searchSel].scrollIntoView({ block: 'nearest' });
+      }
+      if (e.key === 'Enter') { e.preventDefault(); items[searchSel].click(); closeSearch(); }
+    }
+  });
+
   function boot() {
     try {
       loadState();
@@ -1396,6 +1502,16 @@
       renderLinks();
       renderVisual();
       renderPerson();
+      if (window.YZArt && YZArt.mount) YZArt.mount();
+      on('#open-search', 'click', openSearch);
+      on('#search-close', 'click', closeSearch);
+      on('#search-q', 'input', e => renderSearch(e.target.value));
+      on('#search', 'click', e => { if (e.target.id === 'search') closeSearch(); });
+      if (location.search.indexOf('search') >= 0) {
+        openSearch();
+        const pre = new URLSearchParams(location.search).get('q');
+        if (pre && $('#search-q')) { $('#search-q').value = pre; renderSearch(pre); }
+      }
       repaintArt();
       if ((location.hash || '').indexOf('#/album/') === 0) renderAlbum((location.hash || '').slice(8));
       if ((location.hash || '').indexOf('#/song/') === 0) renderSong((location.hash || '').slice(7));

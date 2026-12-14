@@ -11,13 +11,14 @@
 <meta property="og:title" content="米津玄師 现场档案｜把小票留给去过的现场">
 <meta property="og:description" content="159 场公演、曲序、巡演地图，和一张可以保存的小票。">
 <meta property="og:url" content="https://shiyi0616.github.io/yonezu-live-archive/">
-<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png?v=20261215b">
+<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png?v=20261215d">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="favicon.svg?v=20261215b">
+<link rel="apple-touch-icon" href="favicon.svg?v=20261215d">
   <link rel="icon" href="img/logo/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="img/logo/favicon-180.png">
-<link rel="stylesheet" href="style.css?v=20261215b">
-<link rel="stylesheet" href="theme.css?v=20261215b">
+<link rel="stylesheet" href="style.css?v=20261215d">
+<link rel="stylesheet" href="theme.css?v=20261215d">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "ライブ・レシート — 米津玄師 现场档案", "alternateName": "Kenshi Yonezu Live Archive", "url": "https://shiyi0616.github.io/yonezu-live-archive/", "inLanguage": "zh-CN", "description": "米津玄師的非官方中文现场档案：小票生成、巡演年表、逐场曲序、曲库、巡演对比与年度报告。", "potentialAction": {"@type": "SearchAction", "target": "https://shiyi0616.github.io/yonezu-live-archive/#/songs?q={search_term_string}", "query-input": "required name=search_term_string"}}</script>
 </head>
 <body>
 <div class="art-bg" aria-hidden="true"></div>
@@ -36,6 +37,7 @@
     <a href="#/news" data-no="陸">资讯</a>
     <a href="#/visual" data-no="柒">视觉</a>
     <a href="#/person" data-no="捌">人物</a>
+    <button class="nav-search" id="open-search" type="button" aria-label="搜索全站（按 / 键）"><span aria-hidden="true">⌕</span></button>
     <details class="more">
       <summary data-no="末">更多</summary>
       <div class="more-list">
@@ -54,6 +56,18 @@
   <a href="#/news"><span>陸</span>资讯</a>
   <a href="#/more" class="tabbar__more"><span>末</span>更多</a>
 </nav>
+
+<div class="search" id="search" hidden>
+  <div class="search__box" role="dialog" aria-modal="true" aria-label="全站搜索">
+    <label class="search__fld">
+      <span class="mono">SEARCH</span>
+      <input id="search-q" type="search" placeholder="场次 / 曲名 / 专辑 / 资讯 / 角色" autocomplete="off">
+      <button class="search__close" id="search-close" type="button" aria-label="关闭">✕</button>
+    </label>
+    <div class="search__res" id="search-res"></div>
+    <p class="search__hint">↑↓ 选择 · Enter 打开 · Esc 关闭</p>
+  </div>
+</div>
 
 <main id="main" class="wrap">
 
@@ -537,13 +551,13 @@
   </div>
 </aside>
 
-<script src="data.js?v=20261215b"></script>
-<script src="data-add.js?v=20261215b"></script>
-<script src="data-creatives.js?v=20261215b"></script>
-  <script src="data-news.js?v=20261215b"></script>
-  <script src="data-venues.js?v=20261215b"></script>
-<script src="receipt-core.js?v=20261215b"></script>
-<script src="app.js?v=20261215b"></script>
-<script src="art.js?v=20261215b"></script>
+<script src="data.js?v=20261215d"></script>
+<script src="data-add.js?v=20261215d"></script>
+<script src="data-creatives.js?v=20261215d"></script>
+  <script src="data-news.js?v=20261215d"></script>
+  <script src="data-venues.js?v=20261215d"></script>
+<script src="receipt-core.js?v=20261215d"></script>
+<script src="app.js?v=20261215d"></script>
+<script src="art.js?v=20261215d"></script>
 </body>
 </html>
