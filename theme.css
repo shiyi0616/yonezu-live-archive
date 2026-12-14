@@ -277,36 +277,41 @@ body::before {
 .chap__art svg { width: 56px; height: auto; }
 
 
-/* ── 巡演图版：世界盘 + 国内小图 ─────────────────────────── */
+/* ── 巡演图版：世界盘 + 两张小图 ─────────────────────── */
 .map-plate {
   margin: 26px 0 8px; border: 1px solid var(--ink);
-  background: var(--paper-3); padding: 0;
-  display: grid; grid-template-columns: minmax(0, 1fr) 268px;
+  background: var(--paper-3);
   box-shadow: 9px 10px 0 rgba(22, 19, 15, .05);
 }
-.map-main { padding: 10px; border-right: 1px dashed var(--line); }
+.map-main { padding: 12px 12px 6px; }
 .map-main svg { width: 100%; height: auto; display: block; }
-.map-side { display: flex; flex-direction: column; }
-.map-inset { padding: 10px 12px 6px; }
-.map-inset__t { margin: 0 0 4px; font: 400 9px/1 var(--mono); letter-spacing: .3em; color: var(--ink-3); }
+.map-insets {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+  border-top: 1px dashed var(--line);
+}
+.map-inset { padding: 12px 14px 8px; }
+.map-inset + .map-inset { border-left: 1px dashed var(--line); }
+.map-inset__t { margin: 0 0 6px; font: 400 10.5px/1 var(--mono); letter-spacing: .24em; color: var(--ink-3); }
 .map-inset svg { width: 100%; height: auto; display: block; }
 .map-legend {
-  margin-top: auto; padding: 10px 12px; border-top: 1px dashed var(--line);
-  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-  font-size: 10.5px; color: var(--ink-3);
+  padding: 9px 14px; border-top: 1px solid var(--ink);
+  display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+  font-size: 12px; color: var(--ink-3);
 }
-.map-legend .dot { width: 7px; height: 7px; display: inline-block; margin-right: 5px; border-radius: 50%; }
+.map-legend .dot { width: 7px; height: 7px; display: inline-block; margin-right: 6px; border-radius: 50%; }
 .map-legend .dot.world { background: var(--shu); }
 .map-legend .dot.home { background: var(--moss); }
-.map-compass { margin-left: auto; font-family: var(--mono); letter-spacing: .2em; }
+.map-compass { margin-left: auto; font-family: var(--mono); letter-spacing: .16em; }
 .map-foot {
-  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; padding: 9px 12px; border-top: 1px solid var(--ink);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 9px 14px; border-top: 1px dashed var(--line);
   background: rgba(231, 220, 196, .4);
 }
-.map-foot .map-note { margin: 0; font-size: 11.5px; color: var(--ink-2); }
-@media (max-width: 900px) {
-  .map-plate { grid-template-columns: 1fr; }
+.map-foot .map-note { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .map-insets { grid-template-columns: 1fr; }
+  .map-inset + .map-inset { border-left: 0; border-top: 1px dashed var(--line); }
+}
   .map-main { border-right: 0; border-bottom: 1px dashed var(--line); }
 }
 
@@ -385,3 +390,9 @@ body::before {
 .about .ab-lead { font: 400 clamp(17px, 2.2vw, 22px)/1.85 var(--serif); letter-spacing: .04em; color: var(--ink); margin-bottom: 24px; }
 .about .ab-note { margin-top: 22px; font-size: 11px; color: var(--ink-3); }
 .about a { color: var(--shu); text-decoration: none; border-bottom: 1px solid rgba(189,58,43,.4); }
+
+/* 地图城市选中态 */
+.city { cursor: pointer; }
+.city:focus-visible { outline: 1px dashed var(--shu); outline-offset: 3px; }
+.city.is-on circle { fill: var(--shu) !important; }
+.city.is-on text { fill: var(--shu) !important; }

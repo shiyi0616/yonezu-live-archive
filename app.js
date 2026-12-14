@@ -478,11 +478,11 @@
     for (let lon = -150; lon <= 150; lon += 30) {
       const strong = lon % 90 === 0;
       g += `<line x1="${X(lon)}" y1="0" x2="${X(lon)}" y2="500" stroke="rgba(22,19,15,${strong ? .16 : .07})" stroke-dasharray="${strong ? '' : '2 6'}"/>`;
-      if (strong) g += `<text x="${X(lon) + 5}" y="15" font-size="9" fill="#8a8073" font-family="ui-monospace">${Math.abs(lon)}°${lon < 0 ? 'W' : 'E'}</text>`;
+      if (strong) g += `<text x="${X(lon) + 5}" y="15" font-size="11" fill="#8a8073" font-family="ui-monospace">${Math.abs(lon)}°${lon < 0 ? 'W' : 'E'}</text>`;
     }
     [60, 30, 0, -30].forEach(lat => {
       g += `<line x1="0" y1="${Y(lat)}" x2="1000" y2="${Y(lat)}" stroke="rgba(22,19,15,${lat === 0 ? .18 : .08})" stroke-dasharray="${lat === 0 ? '' : '2 6'}"/>`;
-      g += `<text x="6" y="${Y(lat) - 6}" font-size="9" fill="#8a8073" font-family="ui-monospace">${Math.abs(lat)}°${lat < 0 ? 'S' : 'N'}</text>`;
+      g += `<text x="6" y="${Y(lat) - 6}" font-size="11" fill="#8a8073" font-family="ui-monospace">${Math.abs(lat)}°${lat < 0 ? 'S' : 'N'}</text>`;
     });
 
     const pts = cityPoints().filter(p => !p.jp);
@@ -499,53 +499,105 @@
         <circle cx="${cx}" cy="${cy}" r="11" fill="transparent"/>
         <circle cx="${cx}" cy="${cy}" r="3.2" fill="#596b58"/>
         <circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="rgba(89,107,88,.5)"/>
-        <text x="${cx + 11}" y="${cy + 12}" font-size="10" fill="#596b58">国内</text>
-        <text x="${cx + 11}" y="${cy + 23}" font-size="8" fill="#8a8073">${jpAll.reduce((n, p) => n + p.shows.length, 0)} 场</text>
+        <text x="${cx + 13}" y="${cy + 10}" font-size="14" fill="#596b58" font-family="Yu Mincho, serif">国内</text>
+        <text x="${cx + 13}" y="${cy + 24}" font-size="10" fill="#8a8073" font-family="ui-monospace">${jpAll.reduce((n, p) => n + p.shows.length, 0)} 场</text>
       </g>`;
     }
-    /* 每个城市给一个标签方向，避免叠字 */
+    /* 每个城市手工排标签：东亚这一簇容易叠，用引线拉开 */
     const LBL = {
-      'ロサンゼルス': [-10, -10, 'end'], 'ニューヨーク': [8, -12, 'start'],
-      'ロンドン': [-10, -12, 'end'], 'パリ': [10, 16, 'start'],
-      'ソウル': [-10, -12, 'end'], '上海': [-12, 14, 'end'], '台北': [-12, 4, 'end']
+      'ロサンゼルス': [-14, 4, 'end'],
+      'ニューヨーク': [14, -6, 'start'],
+      'ロンドン': [-14, -10, 'end'],
+      'パリ': [16, 14, 'start'],
+      'ソウル': [-12, -28, 'end'],
+      '上海': [-34, 20, 'end'],
+      '台北': [-34, 4, 'end']
     };
+    const EA = ['上海', '台北', 'ソウル'];
     pts.forEach((p, i) => {
       const cx = X(p.lon), cy = Y(p.lat);
-      const lb = LBL[p.city] || [9, -6, 'start'];
+      if (EA.indexOf(p.city) >= 0) {
+        g += `<g class="city" data-city="${esc(p.city)}" tabindex="0" role="button" aria-label="${esc(p.city)}，${p.shows.length} 场">
+          <circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>
+          <circle cx="${cx}" cy="${cy}" r="3.6" fill="#bd3a2b"/>
+        </g>`;
+        return;
+      }
+      const lb = LBL[p.city] || [14, -6, 'start'];
       const lx = cx + lb[0], ly = cy + lb[1], anc = lb[2];
+      const lead = Math.abs(lb[0]) > 18 || Math.abs(lb[1]) > 18;
       g += `<g class="city" data-city="${esc(p.city)}" tabindex="0" role="button" aria-label="${esc(p.city)}，${p.shows.length} 场">
-        <circle cx="${cx}" cy="${cy}" r="10" fill="transparent"/>
-        <circle cx="${cx}" cy="${cy}" r="2.8" fill="#bd3a2b"/>
-        <text x="${lx}" y="${ly}" font-size="11" fill="#15120e" text-anchor="${anc}">${esc(p.city)}</text>
-        <text x="${lx}" y="${ly + 11}" font-size="8" fill="#8a8073" text-anchor="${anc}">${p.shows.length} 场</text>
+        <circle cx="${cx}" cy="${cy}" r="14" fill="transparent"/>
+        <circle cx="${cx}" cy="${cy}" r="3.6" fill="#bd3a2b"/>
+        <circle cx="${cx}" cy="${cy}" r="7.4" fill="none" stroke="rgba(189,58,43,.35)"/>` +
+        (lead ? `<line x1="${cx}" y1="${cy}" x2="${lx + (anc === 'end' ? 4 : -4)}" y2="${ly - 5}" stroke="rgba(22,19,15,.3)" stroke-dasharray="2 3"/>` : '') +
+        `<text x="${lx}" y="${ly}" font-size="19" fill="#15120e" text-anchor="${anc}" font-family="Yu Mincho, serif">${esc(p.city)}</text>
+        <text x="${lx}" y="${ly + 17}" font-size="12" fill="#8a8073" text-anchor="${anc}" font-family="ui-monospace">${p.shows.length} 场</text>
       </g>`;
     });
+    /* 东亚三城的虚线框，指向右侧小图 */
+    const eaBox = (() => {
+      const e = pts.filter(p => EA.indexOf(p.city) >= 0);
+      if (!e.length) return '';
+      const xs = e.map(p => X(p.lon)), ys = e.map(p => Y(p.lat));
+      const x1 = Math.min.apply(null, xs) - 26, x2 = Math.max.apply(null, xs) + 30;
+      const y1 = Math.min.apply(null, ys) - 26, y2 = Math.max.apply(null, ys) + 26;
+      return `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="none" stroke="rgba(189,58,43,.32)" stroke-dasharray="4 4"/>` +
+        `<text x="${x2 - 4}" y="${y1 - 8}" font-size="12" fill="#bd3a2b" text-anchor="end" font-family="ui-monospace">东亚 · 见下图</text>`;
+    })();
+    g = eaBox + g;
     svg.innerHTML = g;
 
-    /* 日本小图：按县散开，手工错位避免叠字 */
+    /* 东亚小图：420×210，三城拉开、标签靠左带引线 */
+    const em = $('#emap');
+    if (em) {
+      const E = { 'ソウル': [336, 56], '上海': [304, 106], '台北': [258, 168] };
+      let s = '<rect x="6" y="6" width="408" height="198" fill="none" stroke="rgba(22,19,15,.16)"/>';
+      s += '<text x="16" y="26" font-size="10" fill="#8a8073" font-family="ui-monospace">20°–42°N ・ 116°–130°E</text>';
+      pts.filter(p => EA.indexOf(p.city) >= 0).forEach(p => {
+        const xy = E[p.city] || [300, 100];
+        const lx = 150;
+        s += `<g class="city" data-city="${esc(p.city)}" tabindex="0" role="button" aria-label="${esc(p.city)}，${p.shows.length} 场">
+          <circle cx="${xy[0]}" cy="${xy[1]}" r="16" fill="transparent"/>
+          <circle cx="${xy[0]}" cy="${xy[1]}" r="4.2" fill="#bd3a2b"/>
+          <line x1="${xy[0] - 5}" y1="${xy[1]}" x2="${lx + 10}" y2="${xy[1] - 5}" stroke="rgba(189,58,43,.35)" stroke-dasharray="2 3"/>
+          <text x="${lx}" y="${xy[1]}" font-size="20" fill="#15120e" text-anchor="end" font-family="Yu Mincho, serif">${esc(p.city)}</text>
+          <text x="${lx}" y="${xy[1] + 17}" font-size="12" fill="#8a8073" text-anchor="end" font-family="ui-monospace">${p.shows.length} 场</text>
+        </g>`;
+      });
+      em.innerHTML = s;
+    }
+
+    /* 日本小图：420×210，六县散开、标签靠左 */
     const jm = $('#jmap');
     if (jm) {
       const J = {
-        '北海道': [200, 42], '宮城県': [208, 150], '長野県': [150, 190], '愛知県': [132, 226],
-        '大阪府': [108, 245], '神奈川県': [178, 214], '福岡県': [64, 232]
+        '宮城県': [330, 54], '長野県': [262, 96], '神奈川県': [318, 128],
+        '愛知県': [236, 158], '大阪府': [166, 186], '福岡県': [96, 152]
       };
-      let s = `<rect x="8" y="8" width="284" height="304" fill="none" stroke="rgba(22,19,15,.18)"/>`;
-      s += `<text x="18" y="28" font-size="8" fill="#8a8073" font-family="ui-monospace">JAPAN · 30°–45°N</text>`;
-      /* 岛链示意 */
-      s += `<path d="M196 60c14 24 6 52-10 74-14 20-30 40-28 62 2 20 18 34 16 52" fill="none" stroke="rgba(22,19,15,.22)" stroke-dasharray="3 4"/>`;
+      let s = '<rect x="6" y="6" width="408" height="198" fill="none" stroke="rgba(22,19,15,.16)"/>';
+      s += '<text x="16" y="26" font-size="10" fill="#8a8073" font-family="ui-monospace">30°–45°N ・ 130°–142°E</text>';
+      s += '<path d="M232 40c22 26 14 58-6 78-18 18-34 34-26 54 4 10 14 16 22 22" fill="none" stroke="rgba(22,19,15,.2)" stroke-dasharray="3 5"/>';
       jpAll.forEach(p => {
-        const xy = J[p.city] || [150, 170];
+        const xy = J[p.city] || [220, 120];
         s += `<g class="city" data-city="${esc(p.city)}" tabindex="0" role="button" aria-label="${esc(p.city)}，${p.shows.length} 场">
-          <circle cx="${xy[0]}" cy="${xy[1]}" r="10" fill="transparent"/>
-          <circle cx="${xy[0]}" cy="${xy[1]}" r="2.6" fill="#596b58"/>
-          <text x="${xy[0] + 9}" y="${xy[1] + 3}" font-size="10" fill="#15120e">${esc(p.city)}</text>
-          <text x="${xy[0] + 9}" y="${xy[1] + 15}" font-size="7.5" fill="#8a8073">${p.shows.length} 场</text>
+          <circle cx="${xy[0]}" cy="${xy[1]}" r="16" fill="transparent"/>
+          <circle cx="${xy[0]}" cy="${xy[1]}" r="4" fill="#596b58"/>
+          <text x="${xy[0] - 13}" y="${xy[1] + 4}" font-size="14" fill="#15120e" text-anchor="end" font-family="Yu Mincho, serif">${esc(p.city)}</text>
+          <text x="${xy[0] - 13}" y="${xy[1] + 18}" font-size="10" fill="#8a8073" text-anchor="end" font-family="ui-monospace">${p.shows.length} 场</text>
         </g>`;
       });
       jm.innerHTML = s;
     }
+
     renderTourList(mapSel);
   }
+  function markCity(city) {
+    document.querySelectorAll('.city.is-on').forEach(el => el.classList.remove('is-on'));
+    if (!city) return;
+    document.querySelectorAll('.city').forEach(el => { if (el.dataset.city === city) el.classList.add('is-on'); });
+  }
+
   function renderTourList(city) {
     const box = $('#tour-lists');
     if (!box) return;
@@ -842,16 +894,18 @@
     on('#archive-list', 'click', e => {
       const b = e.target.closest('[data-show]'); if (b) openDetail(b.dataset.show);
     });
-    on('#map', 'click', e => {
-      const g = e.target.closest('[data-city]');
-      if (g) { mapSel = mapSel === g.dataset.city ? null : g.dataset.city; renderTourList(mapSel); }
+    ['#map', '#emap', '#jmap'].forEach(sel => {
+      on(sel, 'click', e => {
+        const g = e.target.closest('[data-city]');
+        if (g) { mapSel = mapSel === g.dataset.city ? null : g.dataset.city; renderTourList(mapSel); markCity(mapSel); }
+      });
+      on(sel, 'keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const g = e.target.closest('[data-city]');
+        if (g) { e.preventDefault(); mapSel = mapSel === g.dataset.city ? null : g.dataset.city; renderTourList(mapSel); markCity(mapSel); }
+      });
     });
-    on('#map', 'keydown', e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      const g = e.target.closest('[data-city]');
-      if (g) { e.preventDefault(); mapSel = mapSel === g.dataset.city ? null : g.dataset.city; renderTourList(mapSel); }
-    });
-    on('#map-reset', 'click', () => { mapSel = null; renderTourList(null); });
+    on('#map-reset', 'click', () => { mapSel = null; renderTourList(null); markCity(null); });
     on('#tour-lists', 'click', e => { const b = e.target.closest('[data-show]'); if (b) openDetail(b.dataset.show); });
 
     on('#detail', 'click', e => {

@@ -244,16 +244,20 @@
       <div class="map-main">
         <svg id="map" viewBox="0 0 1000 500" role="img" aria-label="世界巡演城市分布图"></svg>
       </div>
-      <div class="map-side">
+      <div class="map-insets">
         <div class="map-inset">
-          <p class="map-inset__t">国内十二场</p>
-          <svg id="jmap" viewBox="0 0 300 320" role="img" aria-label="日本国内场次分布"></svg>
+          <p class="map-inset__t">东亚三城 ・ EAST ASIA</p>
+          <svg id="emap" viewBox="0 0 420 210" role="img" aria-label="上海、台北、首尔三场分布"></svg>
         </div>
-        <div class="map-legend">
-          <span><i class="dot world"></i>世界巡演</span>
-          <span><i class="dot home"></i>日本国内</span>
-          <span class="map-compass" aria-hidden="true">N ↑</span>
+        <div class="map-inset">
+          <p class="map-inset__t">国内十二场 ・ JAPAN</p>
+          <svg id="jmap" viewBox="0 0 420 210" role="img" aria-label="日本国内场次分布"></svg>
         </div>
+      </div>
+      <div class="map-legend">
+        <span><i class="dot world"></i>世界巡演（8 城 10 场）</span>
+        <span><i class="dot home"></i>日本国内（6 县 12 场）</span>
+        <span class="map-compass" aria-hidden="true">N ↑ ・ 等经纬投影</span>
       </div>
       <figcaption class="map-foot">
         <p id="map-note" class="map-note">七城十场。点地图上的城市，只看那一站。</p>

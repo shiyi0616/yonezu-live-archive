@@ -9,6 +9,7 @@ window.YZ_VEN = {
   '大阪城ホール': ['大阪府', '日本', 34.69, 135.53, 16000, 'JR 大阪環状線 大阪城公園駅 徒歩5分', 'https://www.osaka-jo-hall.jp/'],
   'Kアリーナ横浜': ['神奈川県', '日本', 35.46, 139.63, 20000, 'JR 桜木町駅 徒歩10分', 'https://k-arena.com/'],
   '長野ビッグハット': ['長野県', '日本', 36.63, 138.19, 8000, 'JR 長野駅 バス10分', 'https://www.big-hat.or.jp/'],
+  'MERCEDES-BENZ ARENA': ['上海', '中国', 31.18, 121.79, 18000, '地铁2号线 奔驰文化中心', 'https://www.mercedes-benzarena.com/'],
   'MERECES-BENZ ARENA': ['上海', '中国', 31.18, 121.79, 18000, '地铁2号线 奔驰文化中心', 'https://www.mercedes-benzarena.com/'],
   'TAIPEI ARENA': ['台北', '台湾', 25.05, 121.29, 15000, '台北捷运 台北小巨蛋站', 'https://www.taipeiarena.com.tw/'],
   'INSPIRE ARENA': ['仁川', '韩国', 37.44, 126.65, 15000, '仁川地铁 国际业务地区站'],
