@@ -1,0 +1,59 @@
+name: 数据勘误
+description: 场次、曲序、日期、场馆或链接有误？在这里说明，附上来源最好。
+title: "[勘误] "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢帮忙核对。**曲序、日期、场馆**这类信息请尽量附上来源（官方公告、公演报道、现场记录），方便比对后再改。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 哪一类
+      options:
+        - 公演日期 / 开场时间
+        - 场馆 / 城市
+        - 曲序（曲目或顺序）
+        - 曲序状态（已确认 / 推定）
+        - 巡演信息（名称、场次数）
+        - 歌曲信息（所属专辑、MV 链接）
+        - 资讯 / 资源链接
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: 页面与位置
+      description: 例如「年表 → 2026 TOUR / GHOST → 2026.12.09」，或直接贴页面链接。
+      placeholder: "#/archive → 2026.12.09 ポートメッセなごや"
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 现在写的是什么
+      placeholder: 例如「23 首（正篇 19 + 返场 4）」
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: 应该是什么
+      placeholder: 例如「正篇 20 首，多了 1 首 ENCORE 前的过渡曲」
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 来源链接
+      description: 官方公告、公演报道、セトリ记录等；没有来源也可以提交，会标为「待核实」。
+      placeholder: "https://"
+  - type: checkboxes
+    id: check
+    attributes:
+      label: 确认
+      options:
+        - label: 我不是在提交歌词或要求转载歌词。
+          required: true
