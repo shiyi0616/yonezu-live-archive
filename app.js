@@ -133,7 +133,7 @@
     attach: true, setMode: 'full', name: '', message: '', template: 'receipt',
     place: '', tourLabel: '', dateLabel: '',
     year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all',
-    aq: '', sAlbum: 'all', sYear: 'all', sSort: 'plays', newsTab: 'news'
+    aq: '', sAlbum: 'all', sYear: 'all', sSort: 'plays', newsTab: 'news', newsCat: 'all'
   };
 
   function loadState() {
@@ -862,18 +862,31 @@
       '<button class="chip' + (state.newsTab === k ? ' on' : '') + '" data-news="' + k + '">' + l + '</button>').join('');
     const list = $('#news-list');
     if (!list) return;
+    const catBox = $('#news-cats');
+    if (catBox) {
+      catBox.innerHTML = NEWS_CATS.map(c =>
+        '<button class="chip' + (state.newsCat === c.key ? ' on' : '') + '" data-cat="' + c.key + '">' + esc(c.label) +
+        '<span class="chip__n">' + (c.key === 'all' ? NEWS.length : NEWS.filter(n => n.cat === c.key).length) + '</span></button>').join('');
+    }
     if (state.newsTab === 'media') {
       list.innerHTML = '<ol class="media-list">' + (ADD.media || []).map(m =>
         '<li><time class="mono">' + esc(m.d) + '</time><span class="tag">' + esc(m.k) + '</span>' +
         '<a href="' + esc(m.u) + '" target="_blank" rel="noopener">' + esc(m.t) + '</a><p>' + esc(m.dsc || '') + '</p></li>').join('') + '</ol>';
       return;
     }
-    list.innerHTML = NEWS.map(n =>
-      '<article class="nw"><div class="nb">' + (n.image ? pic(n.image.replace(/\.(jpg|png)$/, ''), n.title) : '') + '</div>' +
-      '<div class="nx"><time class="mono">' + esc(fmt(n.d)) + '</time>' +
-      '<h3><a href="#/news/' + esc(n.id) + '">' + esc(n.title) + '</a></h3>' +
-      '<p>' + esc(n.summary || '') + '</p>' +
-      '<p class="nw__meta">' + (n.tags || []).map(t => '#' + esc(t)).join(' ') + '</p></div></article>').join('');
+    const rows = NEWS.filter(n => state.newsCat === 'all' || n.cat === state.newsCat);
+    list.innerHTML = rows.map(n => {
+      const catLabel = (NEWS_CATS.find(c => c.key === n.cat) || {}).label || n.cat;
+      return '<article class="nwx">' +
+        '<a class="nwx__fig" href="#/news/' + esc(n.id) + '">' +
+        (n.image ? pic(n.image.replace(/\.(jpg|png)$/, ''), n.title) : '<span class="nwx__ph">米</span>') + '</a>' +
+        '<div class="nwx__b">' +
+        '<p class="nwx__top"><time class="mono">' + esc(fmt(n.date)) + '</time><span class="tag">' + esc(catLabel) + '</span></p>' +
+        '<h3><a href="#/news/' + esc(n.id) + '">' + esc(n.title) + '</a></h3>' +
+        '<p class="nwx__s">' + esc(n.summary || '') + '</p>' +
+        '<p class="nwx__tags">' + (n.tags || []).map(t => '#' + esc(t)).join('　') + '</p>' +
+        '</div></article>';
+    }).join('') || '<p class="nf__say">这个分类下还没有条目。</p>';
   }
 
   /* ── 附录 / 资源 ── */

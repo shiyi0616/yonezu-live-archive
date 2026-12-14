@@ -612,3 +612,23 @@ li.empty { display: flex; align-items: center; gap: 4px; }
   .steps { grid-template-columns: 1fr !important; }
   .steps > * { border-left: 0 !important; border-top: 1px solid var(--line); padding-left: 0 !important; }
 }
+
+.chips--sub { margin-top: 6px; }
+.chips--sub .chip { font-size: 11.5px; padding: 4px 10px; }
+.chip__n { margin-left: 6px; opacity: .6; font-family: var(--mono); font-size: 10px; }
+
+
+/* ══ 资讯列表（新结构）══ */
+.nwx { display: grid; grid-template-columns: 188px minmax(0, 1fr); gap: 22px; padding: 20px 0; border-top: 1px dashed var(--line); }
+.nwx__fig { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--paper-3); border: 1px solid var(--line); }
+.nwx__fig img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.nwx:hover .nwx__fig img { transform: scale(1.03); }
+.nwx__ph { display: grid; place-items: center; height: 100%; font: 400 30px/1 var(--serif); color: rgba(21,18,14,.22); }
+.nwx__b { min-width: 0; }
+.nwx__top { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 10.5px; color: var(--ink-3); }
+.nwx__b h3 { margin: 0 0 8px; font: 400 17px/1.6 var(--serif); letter-spacing: .03em; }
+.nwx__b h3 a { color: var(--ink); text-decoration: none; }
+.nwx__b h3 a:hover { color: var(--shu); }
+.nwx__s { margin: 0 0 8px; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
+.nwx__tags { margin: 0; font-size: 10.5px; color: var(--shu); letter-spacing: .04em; }
+@media (max-width: 720px) { .nwx { grid-template-columns: 1fr; gap: 12px; } }
