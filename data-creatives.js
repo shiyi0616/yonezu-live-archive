@@ -6,6 +6,7 @@
 window.YZ_CREATIVES = [
   {
     id: 'cre-ghost',
+    motif: 'ghost',
     officialName: 'とんがりくん',
     nickname: '卑微君 / 幽灵',
     type: 'character',
@@ -17,6 +18,7 @@ window.YZ_CREATIVES = [
   },
   {
     id: 'cre-cat',
+    motif: 'catimg',
     officialName: 'リイシューねこちゃん',
     nickname: '绒绒',
     type: 'character',
@@ -28,6 +30,7 @@ window.YZ_CREATIVES = [
   },
   {
     id: 'cre-teeth',
+    motif: 'moon',
     officialName: 'ティースくん',
     nickname: '牙齿君',
     type: 'character',
@@ -39,6 +42,7 @@ window.YZ_CREATIVES = [
   },
   {
     id: 'cre-allstars',
+    motif: 'paws',
     officialName: 'リイシューオールスターズ',
     nickname: '全员集合',
     type: 'series',
@@ -50,6 +54,7 @@ window.YZ_CREATIVES = [
   },
   {
     id: 'cre-kaijuu',
+    motif: 'fish',
     officialName: 'かいじゅうずかん',
     nickname: '怪兽图鉴',
     type: 'series',
@@ -61,6 +66,7 @@ window.YZ_CREATIVES = [
   },
   {
     id: 'cre-logo-reissue',
+    motif: 'stamp',
     officialName: 'REISSUE RECORDS 标识',
     nickname: '厂牌标识',
     type: 'logo',
@@ -72,6 +78,7 @@ window.YZ_CREATIVES = [
   },
   {
     id: 'cre-logo-hachi',
+    motif: 'wires',
     officialName: 'ハチ',
     nickname: 'ハチ名义',
     type: 'logo',

@@ -1105,6 +1105,9 @@
     if (cre) {
       cre.innerHTML = (window.YZ_CREATIVES || []).map(c =>
         '<article class="cre__item" id="' + esc(c.id) + '">' +
+        '<div class="cre__fig" aria-hidden="true">' +
+        (c.motif === 'catimg' ? '<img src="img/logo/cat-ink.png" alt="">' : '<span data-art="' + esc(c.motif) + '" data-art-w="0"></span>') +
+        '</div>' +
         '<div class="cre__hd"><h3>' + esc(c.officialName) + '</h3>' +
         '<p class="cre__nick">粉丝俗称：' + esc(c.nickname) + '</p></div>' +
         '<p class="cre__meta mono">' + esc(c.type) + ' · ' + esc(c.year) + '</p>' +
@@ -1331,6 +1334,38 @@
     }
   }
 
+  const SINGLES = [
+    { n: 'BOW AND ARROW', c: 17, last: '2026-12-09', note: '2026 巡演中反复出现的一首，跟着 GHOST 走完整个夏天。' },
+    { n: 'Plazma', c: 14, last: '2025-04-06', note: '世界巡演与 GHOST 都唱过，常放在返场。' },
+    { n: 'IRIS OUT', c: 12, last: '2026-12-09', note: '剧场版《チェンソーマン レゼ篇》主题歌，2025 年发行。' },
+    { n: 'JANE DOE', c: 12, last: '2026-12-09', note: 'GHOST 巡演固定曲之一。' },
+    { n: '1991', c: 12, last: '2026-12-09', note: '早期作品，现场少见，GHOST 里被重新拿出来。' },
+    { n: '春が灯り', c: 0, last: '', note: '2026 年 12 月的新曲，剧场版《薬屋のひとりごと》主题歌；现场尚未收录。' }
+  ];
+
+  const CREDITS = [
+    { t: 'まちがいさがし', by: '菅田将暉', y: '2019', role: '作词・作曲', src: 'https://reissuerecords.net/' },
+    { t: 'カイト', by: '嵐', y: '2020', role: '作词・作曲', src: 'https://reissuerecords.net/' }
+  ];
+
+  function renderSingles() {
+    const ol = $('#works-singles');
+    if (ol) {
+      ol.innerHTML = SINGLES.map(s =>
+        '<li><span class="mono dim">' + (s.c ? s.c + ' 次' : '未收录') + '</span>' +
+        '<b>' + esc(s.n) + '</b>' +
+        '<span class="mono dim">' + (s.last ? '最近 ' + esc(fmt(s.last)) : '') + '</span>' +
+        '<p>' + esc(s.note) + '</p></li>').join('');
+    }
+    const cr = $('#works-credits');
+    if (cr) {
+      cr.innerHTML = CREDITS.map(c =>
+        '<li><b>' + esc(c.t) + '</b><span class="dim">' + esc(c.by) + ' · ' + esc(c.y) + '</span>' +
+        '<span class="mono dim">' + esc(c.role) + '</span></li>').join('') +
+        '<li class="credits__todo"><b>…</b><span class="dim">其余提供曲与合作仍在核对，欢迎在 Issue 里补来源。</span></li>';
+    }
+  }
+
   function boot() {
     try {
       loadState();
@@ -1348,6 +1383,7 @@
       renderHome();
       renderHomeMag();
       renderWorks();
+      renderSingles();
       renderMap();
       renderArchive();
       renderSongs();
@@ -1360,6 +1396,7 @@
       renderLinks();
       renderVisual();
       renderPerson();
+      repaintArt();
       if ((location.hash || '').indexOf('#/album/') === 0) renderAlbum((location.hash || '').slice(8));
       if ((location.hash || '').indexOf('#/song/') === 0) renderSong((location.hash || '').slice(7));
       renderReceiptFilters();

@@ -691,3 +691,24 @@ li.empty { display: flex; align-items: center; gap: 4px; }
   .band__jp { font-size: 20px; }
   .band__q { font-size: 16px; }
 }
+
+
+/* ══ 单曲 / 提供曲 ══ */
+.singles, .credits { list-style: none; margin: 8px 0 0; padding: 0; }
+.singles li { display: grid; grid-template-columns: 74px 1fr 96px; gap: 12px; align-items: baseline;
+  padding: 12px 0; border-top: 1px dashed var(--line); }
+.singles li b { font: 400 15px/1.5 var(--serif); }
+.singles li p { grid-column: 2 / -1; margin: 4px 0 0; font-size: 12px; line-height: 1.85; color: var(--ink-2); }
+.singles .dim, .credits .dim { font-size: 11px; color: var(--ink-3); }
+.credits li { display: grid; grid-template-columns: 1fr auto 92px; gap: 12px; padding: 11px 0;
+  border-top: 1px dashed var(--line); font-size: 13px; }
+.credits__todo { opacity: .75; }
+.credits__todo b { font-family: var(--mono); }
+
+/* 角色图鉴配图 */
+.cre__fig { height: 96px; display: flex; align-items: center; justify-content: flex-start;
+  color: var(--ink); opacity: .55; margin-bottom: 10px; }
+.cre__fig img { height: 84px; width: auto; display: block; }
+.cre__fig svg { height: 84px; width: auto; }
+.cre__fig [data-art] { display: block; }
+.cre__fig [data-art] svg { height: 84px; width: auto; }
