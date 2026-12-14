@@ -280,6 +280,7 @@
       <ol class="songtop" id="songs-top"></ol>
     </div>
     <h2 class="sec-h"><span class="mono">02</span>全部曲目</h2>
+    <p class="tiny songs-note">「现场」一栏只数本站收录的逐场曲序（目前 22 场）。标「未统计」的歌，是在这 22 场里没出现过，并不等于没唱过——早期巡演大多只收「基本セットリスト」，还没逐场纳入。</p>
     <div class="filters" id="songs-filters"></div>
     <div class="tablewrap">
       <table class="songs">
@@ -313,6 +314,11 @@
         <label class="fld"><span>年份</span><select id="report-year"></select></label>
         <button class="btn" id="report-save">保存长图</button>
         <p class="tip" id="report-tip" role="status" aria-live="polite"></p>
+        <p class="tiny" id="report-count">已选 0 场</p>
+        <div class="rep-data">
+          <button class="btn ghost sm" id="report-json" type="button">导出备份</button>
+          <button class="btn ghost sm" id="report-clear" type="button">清空本机记录</button>
+        </div>
         <p class="tiny">报告只在本机生成，不会上传任何记录。</p>
       </div>
       <div class="rep-cv"><canvas id="report-cv" width="600" height="860" aria-label="年度报告长图"></canvas></div>
@@ -361,20 +367,42 @@
       <h1>关于这份档案</h1>
     </div>
     <div class="about">
-      <p class="ab-lead">想把看过的现场、听过的歌和去过的城市，整理成一张可以保存的小票。</p>
-      <p>这是一个非官方粉丝作品，与米津玄師本人、所属事务所和唱片公司都没有关系。这里不放完整歌词，不卖票，也不代表任何官方口径。</p>
-      <p>数据来自公开资料：曲序与场次整理自 OTO SQUARE（makeitmetal.jp）的セトリ一覧，世界巡演参考官方公告与公演报道，专辑与封面来自 Apple Music 的公开页，资讯与配图取自官网 REISSUE RECORDS。抓取与校对日期：2026-12-13。</p>
-      <p>能做到“逐场确认”的场次会标「已确认」，只有一轮巡演共用曲序的会标「推定」——两者不会混在一起。发现错误，欢迎在 <a href="https://github.com/shiyi0616/yonezu-live-archive/issues/new?template=correction.yml" target="_blank" rel="noopener">GitHub Issue</a> 里说一声。</p>
-      <p>小票、收藏和年度报告都只保存在你自己的浏览器里，不会上传；换设备时可以用「导出备份 / 导入备份」带走。</p>
-      <div class="ab-cast">
-        <p class="ab-cast__t">住在这儿的三只</p>
-        <ul>
-          <li><span class="cast" data-art="ghost" data-art-w="56" aria-hidden="true"></span><b>卑微君</b><i>页头那只藏在电线后面的幽灵，负责在 404 出来带你回去。</i></li>
-          <li><span class="cast" data-art="cat" data-art-w="56" aria-hidden="true"></span><b>绒绒</b><i>蹲在小票上的猫。原型是米津自己画的那只 REISSUE 猫。</i></li>
-          <li><span class="cast" data-art="fish" data-art-w="56" aria-hidden="true"></span><b>一条鱼</b><i>游在插页里。没什么用，只是觉得该有一条鱼。</i></li>
+      <section class="ab-sec">
+        <h2>这是什么</h2>
+        <p class="ab-lead">想把看过的现场、听过的歌和去过的城市，整理成一张可以保存的小票。</p>
+        <p>这里是米津玄師的非官方现场档案：2010 年的自主制作盘到 2026 TOUR / GHOST，公开可查的巡演、场次与曲序都收进来。勾选你去过的现场，右边会自己长出一张小票。</p>
+      </section>
+
+      <section class="ab-sec">
+        <h2>怎么用</h2>
+        <ul class="ab-list">
+          <li><b>小票</b>：按年份、城市、场馆筛出你听过的场次，勾起来，选模板、写名字和留言，存成图片或直接分享。</li>
+          <li><b>年表 / 曲库</b>：点任意一场看完整曲序；在曲库里查一首歌被唱过几次、第一次和最近一次在哪。</li>
+          <li><b>巡演 / 对比</b>：地图上点城市看那一站；两轮巡演并排，看固定曲和轮换曲差在哪。</li>
+          <li><b>年度报告</b>：把这一年听过的现场做成一张长图。</li>
         </ul>
-      </div>
-      <p class="ab-note">站点的代码与设计由站长自己整理完成；封面、海报与配图的版权归各权利人，仅作非商业展示。</p>
+      </section>
+
+      <section class="ab-sec">
+        <h2>数据与版权</h2>
+        <p>场次与曲序整理自 <a href="https://makeitmetal.jp/" target="_blank" rel="noopener">OTO SQUARE</a> 的セトリ一覧，世界巡演参考官方公告与公演报道；专辑与封面取自 Apple Music 公开页；资讯与配图来自官网 <a href="https://reissuerecords.net/" target="_blank" rel="noopener">REISSUE RECORDS</a>。校对日期 2026-12-13。</p>
+        <p>能逐场核到的场次标「已确认」，只有一轮巡演共用曲序的标「推定」，两者不混用；曲库里的场次数只统计已收录逐场曲序的那 22 场。这里不放完整歌词，不卖票，也不代表任何官方口径；封面与配图的版权归各权利人，仅作非商业展示。</p>
+        <div class="ab-cast">
+          <p class="ab-cast__t">住在这儿的三只</p>
+          <ul>
+            <li><span class="cast" data-art="ghost" data-art-w="56" aria-hidden="true"></span><b>卑微君</b><i>页头那只藏在电线后面的幽灵，负责在 404 出来带你回去。</i></li>
+            <li><span class="cast" data-art="cat" data-art-w="56" aria-hidden="true"></span><b>绒绒</b><i>蹲在小票上的猫。原型是米津自己画的那只 REISSUE 猫。</i></li>
+            <li><span class="cast" data-art="fish" data-art-w="56" aria-hidden="true"></span><b>一条鱼</b><i>游在插页里。没什么用，只是觉得该有一条鱼。</i></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="ab-sec">
+        <h2>联系与勘误</h2>
+        <p>发现日期、场馆或曲序有误，欢迎到 <a href="https://github.com/shiyi0616/yonezu-live-archive/issues/new?template=correction.yml" target="_blank" rel="noopener">GitHub Issue</a> 说一声，附上来源链接最好；仓库在 <a href="https://github.com/shiyi0616/yonezu-live-archive" target="_blank" rel="noopener">shiyi0616/yonezu-live-archive</a>。</p>
+        <p>小票、收藏和年度报告只保存在你自己的浏览器里，不会上传；换设备时用「导出备份 / 导入备份」带走。</p>
+        <p class="ab-note">非官方粉丝作品，与米津玄師本人、所属事务所、Sony Music 均无关系。</p>
+      </section>
     </div>
   </section>
 

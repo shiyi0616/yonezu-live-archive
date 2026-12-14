@@ -19,6 +19,23 @@
     'v-about': { no: '末', zh: '手引き', jp: '手引き', art: 'ghost', desc: '这份档案是什么、从哪里来、该怎么读。' }
   };
 
+  /* 年表 / 曲库 / 对比 / 关于 顶部共用一行统计，避免各处数字打架 */
+  function paintStatsLine() {
+    const S = statsAll();
+    const txt = '收录 ' + S.totalShows + ' 场 · ' + S.tours + ' 轮巡演/活动 · ' + S.setlistShows +
+      ' 场逐场曲序 · ' + S.songs + ' 首曲目 · ' + S.venues + ' 个场馆';
+    ['archive', 'songs', 'compare', 'about', 'tour'].forEach(k => {
+      const view = $('#v-' + k);
+      if (!view || view.querySelector('.view-stats')) return;
+      const p = document.createElement('p');
+      p.className = 'view-stats';
+      p.textContent = txt;
+      const chap = view.querySelector('.chap');
+      if (chap && chap.nextSibling) view.insertBefore(p, chap.nextSibling);
+      else view.insertBefore(p, view.firstChild);
+    });
+  }
+
   function mountChapter() {
     Object.keys(CHAPTERS).forEach(id => {
       const v = document.getElementById(id);
@@ -180,12 +197,18 @@
     if (el) el.innerHTML = '最近收录 <b>' + fmt(latest.d) + '</b>　' + esc(latest.v) + '・' + esc(latest.city) + '　<a class="chip" href="#/archive">' + esc(latest.tour) + '</a>';
     const st = $('#stats');
     if (st) {
-      const allTours = (YZ.tours || []).length + 1;
-      st.innerHTML = [[shows.length, '逐场记录'], [allTours, '巡演'], [songMap.size, '曲'], [venueList.length, '场馆']]
-        .map(([n, l]) => '<div class="stat"><b>' + n + '</b><span>' + l + '</span></div>').join('');
+      const S = statsAll();
+      st.innerHTML = [
+        [S.totalShows, '场公演', '收录的全部场次'],
+        [S.tours, '轮巡演 / 活动', '含世界巡演、单独公演'],
+        [S.setlistShows, '场逐场曲序', '有较完整曲序的场次'],
+        [S.songs, '首收录曲目', '曲库里能查到的歌'],
+        [S.venues, '个场馆', '同一场馆只算一次']
+      ].map(([n, l, d]) => '<div class="stat"><b>' + n + '</b><em>' + l + '</em><i>' + d + '</i></div>').join('');
       const note = $('#stats-note');
-      if (note) note.innerHTML = '到 2026.12 为止公开可查的公演共 ' + tourShows() + ' 场：其中 ' + shows.length +
-        ' 场有逐场曲序（2026 GHOST 与 2025 WORLD TOUR），其余按巡演收录“基本セットリスト”，标为参考。';
+      if (note) note.innerHTML = '到 ' + ((YZ.meta && YZ.meta.updated) || '2026.12') + ' 为止，公开可查的公演共 ' + S.totalShows +
+        ' 场；其中 ' + S.setlistShows + ' 场有逐场曲序（2026 GHOST 与 2025 WORLD TOUR），其余按巡演收录「基本セットリスト」，标为参考。曲库里的「场次」也只统计这 ' +
+        S.setlistShows + ' 场。';
     }
     const tl = $('#home-timeline');
     if (tl) tl.innerHTML = (YZ.timeline || []).slice(0, 6).map(t =>
@@ -204,6 +227,23 @@
       const picks = shows.filter(s => s.kind === 'ghost').slice(0, 2);
       window.YZReceipt.draw(cv, { picks, template: 'stub', attach: false, name: 'YONEZU FAN', place: '上海・台北・東京' });
     }
+  }
+
+  /* 全站唯一的一套统计口径：首页、关于、年表、曲库、对比都从这里取 */
+  function statsAll() {
+    const tourN = (YZ.tours || []).length + ((YZ.ghost || []).length ? 1 : 0);
+    const encore = shows.reduce((n, s) => n + (s.e || []).length, 0);
+    const main = shows.reduce((n, s) => n + (s.s || []).length, 0);
+    return {
+      totalShows: tourShows(),
+      tours: tourN,
+      setlistShows: shows.length,
+      songs: songMap.size,
+      venues: venueList.length,
+      cities: cities.length,
+      mainSongs: main,
+      encoreSongs: encore
+    };
   }
 
   function tourShows() { return (YZ.tours || []).reduce((s, t) => s + (t.shows || 0), 0) + (YZ.ghost || []).length - 14; }
@@ -406,7 +446,9 @@
       '<p class="dt-ven">' + esc(s.v) + '<span>' + esc(s.city) + (s.country ? '・' + esc(s.country) : '') + '</span></p></header>' +
       '<dl class="dt-meta">' +
       '<div><dt>曲序状态</dt><dd>' + (s.verified ? '逐场确认' : '推定（参考基本セットリスト）') + '</dd></div>' +
-      '<div><dt>曲数</dt><dd>' + (s.s || []).length + ' 曲' + ((s.e || []).length ? ' ＋ 返场 ' + (s.e || []).length + ' 曲' : '') + '</dd></div>' +
+      '<div><dt>曲数</dt><dd>' + ((s.s || []).length + (s.e || []).length) + ' 首' +
+        ((s.e || []).length ? '（正篇 ' + (s.s || []).length + ' ＋ 返场 ' + (s.e || []).length + '）' : '（正篇）') + '</dd></div>' +
+      '<div><dt>数据更新</dt><dd>' + ((YZ.meta && YZ.meta.updated) || '2026-12-13') + '</dd></div>' +
       (ven[4] ? '<div><dt>容量（约）</dt><dd>' + Number(ven[4]).toLocaleString() + ' 人</dd></div>' : '') +
       (ven[5] ? '<div><dt>交通</dt><dd>' + esc(ven[5]) + '</dd></div>' : '') +
       '<div><dt>来源</dt><dd>' + (s.kind === 'ghost'
@@ -621,6 +663,7 @@
       bar.innerHTML =
         '<label class="fld"><span>专辑</span><select id="s-album">' + opt('all', state.sAlbum, '全部') + (YZ.albums || []).map(a => opt(a.key, state.sAlbum, a.name)).join('') + '</select></label>' +
         selectFld('s-year', '年份', state.sYear, years) +
+        '<label class="fld"><span>范围</span><select id="s-scope">' + opt('all', state.sScope, '全部曲目') + opt('played', state.sScope, '现场唱过') + opt('never', state.sScope, '未纳入统计') + opt('albumonly', state.sScope, '只在专辑里') + '</select></label>' +
         '<label class="fld"><span>排序</span><select id="s-sort">' + opt('plays', state.sSort, '现场次数') + opt('name', state.sSort, '名字') + opt('last', state.sSort, '最近演奏') + '</select></label>';
     }
     const top = $('#songs-top');
@@ -630,7 +673,10 @@
     if (!body) return;
     const rows = songs.filter(s =>
       (state.sAlbum === 'all' || s.albums.has(state.sAlbum)) &&
-      (state.sYear === 'all' || yearOf(s.first) === state.sYear || yearOf(s.last) === state.sYear)
+      (state.sYear === 'all' || yearOf(s.first) === state.sYear || yearOf(s.last) === state.sYear) &&
+      (state.sScope === 'played' ? s.plays > 0 :
+        state.sScope === 'never' ? s.plays === 0 :
+          state.sScope === 'albumonly' ? s.albums.size > 0 : true)
     ).sort((a, b) => state.sSort === 'name' ? a.name.localeCompare(b.name)
       : state.sSort === 'last' ? String(b.last).localeCompare(a.last)
         : b.plays - a.plays);
@@ -640,7 +686,7 @@
       const names = [...s.albums].map(k => (YZ.albums.find(a => a.key === k) || {}).name).filter(Boolean);
       return '<tr><td class="nm">' + esc(s.name) + '</td>' +
         '<td class="al">' + (names.length ? names.map(esc).join(' / ') : '未收录') + '</td>' +
-        '<td class="mono">' + s.plays + '</td>' +
+        '<td class="mono' + (s.plays ? '' : ' is-zero') + '">' + (s.plays ? s.plays : '未统计') + '</td>' +
         '<td class="mono">' + (s.first ? fmt(s.first) : '—') + '</td>' +
         '<td class="mono">' + (s.last ? fmt(s.last) : '—') + '</td>' +
         '<td class="mono">' + ([...s.tours].map(t => t === 'ghost' ? 'GHOST' : 'WORLD').join(' / ') || '—') + '</td>' +
@@ -954,6 +1000,25 @@
     window.addEventListener('hashchange', route);
   }
 
+  function bindReportData() {
+    const cnt = $('#report-count');
+    if (cnt) cnt.textContent = '已选 ' + state.sel.size + ' 场 · 收藏 ' + state.fav.size + ' 场';
+    on('#report-json', 'click', () => {
+      const blob = new Blob([exportJSON()], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'yonezu-live-archive-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click(); URL.revokeObjectURL(a.href);
+      const tip = $('#report-tip'); if (tip) tip.textContent = '备份已下载，换设备时用「导入备份」带回来。';
+    });
+    on('#report-clear', 'click', () => {
+      if (!confirm('清空这台设备上的勾选与收藏？导出的图片不受影响。')) return;
+      state.sel.clear(); state.fav.clear(); saveState();
+      renderPicker(); drawAll(); drawReport && drawReport(); bindReportData();
+      const tip = $('#report-tip'); if (tip) tip.textContent = '已清空。';
+    });
+  }
+
   function boot() {
     try {
       loadState();
@@ -966,6 +1031,7 @@
           .forEach(s => state.sel.add(s.id));
       }
       bind();
+      paintStatsLine();
       mountChapter();
       renderHome();
       renderWorks();
@@ -974,6 +1040,7 @@
       renderSongs();
       renderCompare();
       renderReportIntro();
+      bindReportData();
       renderNews();
       renderExtra();
       renderLinks();

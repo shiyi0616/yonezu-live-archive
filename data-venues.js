@@ -26,9 +26,9 @@ window.YZ_LINKS = [
   { id: 'x', group: '社交', name: 'X（Twitter）', desc: '本人与团队的短讯', url: 'https://x.com/hachi_08' },
   { id: 'ig', group: '社交', name: 'Instagram', desc: '视觉与幕后', url: 'https://www.instagram.com/hachi_08/' },
   { id: 'apple', group: '音乐', name: 'Apple Music', desc: '专辑与单曲（本站封面来源）', url: 'https://music.apple.com/jp/artist/1089794602' },
-  { id: 'spotify', group: '音乐', name: 'Spotify', desc: '流媒体', url: 'https://open.spotify.com/artist/5KtC0tTnWcUnlR4t6B1c6D' },
+  { id: 'spotify', group: '音乐', name: 'Spotify', desc: '流媒体', url: 'https://open.spotify.com/search/%E7%B1%B3%E6%B4%A5%E7%8E%84%E5%B8%AB' },
   { id: 'netease', group: '音乐', name: '网易云音乐', desc: '中文用户常用入口', url: 'https://music.163.com/#/artist?id=12365' },
   { id: 'ticket', group: '票务', name: '官方票务（チケット）', desc: '巡演抽选与一般贩售入口，随巡演更新', url: 'https://reissuerecords.net/news/' },
-  { id: 'store', group: '周边', name: '官方商店', desc: 'CD、周边与巡演商品', url: 'https://store.reissuerecords.net/' },
+  { id: 'store', group: '周边', name: '官方商店', desc: 'CD、周边与巡演商品', url: 'https://reissuerecords.net/goods/' },
   { id: 'issue', group: '本站', name: '勘误与新场次', desc: '发现曲序、日期、场馆或链接有误，从这里提 Issue', url: 'https://github.com/shiyi0616/yonezu-live-archive/issues/new?template=correction.yml' }
 ];

@@ -272,7 +272,7 @@ body::before {
 
 
 /* 有了章节抬头，旧的视图小标题就退场 */
-.chap + .view-h, .chap + .v-h, .chap + .page-h { display: none; }
+.chap ~ .view-h, .chap ~ .v-h, .chap ~ .page-h { display: none; }
 .chap__art { justify-self: center; align-self: center; color: var(--ink); opacity: .3; line-height: 0; }
 .chap__art svg { width: 56px; height: auto; }
 
@@ -396,3 +396,44 @@ body::before {
 .city:focus-visible { outline: 1px dashed var(--shu); outline-offset: 3px; }
 .city.is-on circle { fill: var(--shu) !important; }
 .city.is-on text { fill: var(--shu) !important; }
+
+
+/* 统一统计行 */
+.view-stats {
+  margin: 10px 0 0; font: 400 11.5px/1.6 var(--mono); letter-spacing: .06em;
+  color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 8px;
+}
+.songs-note { max-width: 760px; margin: 4px 0 14px; }
+.songs td.is-zero { color: var(--ink-3); font-size: 10.5px; }
+.stat b { display: block; font: 400 clamp(26px, 3.4vw, 38px)/1 var(--serif); }
+.stat em { display: block; margin-top: 6px; font-style: normal; font-size: 11px; letter-spacing: .16em; color: var(--ink-3); }
+.stat i { display: block; margin-top: 4px; font-style: normal; font-size: 10.5px; color: var(--ink-3); line-height: 1.5; }
+
+
+/* 关于：四段 */
+.about .ab-sec { margin: 0 0 30px; padding-bottom: 22px; border-bottom: 1px dashed var(--line); }
+.about .ab-sec:last-child { border-bottom: 0; }
+.about .ab-sec h2 {
+  margin: 0 0 12px; font: 400 15px/1.2 var(--serif); letter-spacing: .16em; color: var(--ink);
+  display: flex; align-items: center; gap: 10px;
+}
+.about .ab-sec h2::before { content: ""; width: 18px; height: 1px; background: var(--shu); display: inline-block; }
+.about .ab-list { margin: 0; padding: 0; list-style: none; }
+.about .ab-list li { position: relative; padding-left: 16px; margin: 0 0 10px; font-size: 12.5px; line-height: 1.95; color: var(--ink-2); }
+.about .ab-list li::before { content: ""; position: absolute; left: 0; top: 11px; width: 6px; height: 1px; background: var(--ink-3); }
+.about .ab-list b { color: var(--ink); font-weight: 400; margin-right: 6px; letter-spacing: .06em; }
+
+
+/* 窄屏：表格横向滚，不硬挤成竖排 */
+@media (max-width: 860px) {
+  .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tablewrap table { min-width: 680px; }
+  .tablewrap .songs th:first-child, .tablewrap .songs td:first-child {
+    position: sticky; left: 0; background: var(--paper); z-index: 2;
+  }
+  .filters { gap: 8px 10px; }
+  .filters .fld { flex: 1 1 44%; }
+}
+
+.rep-data { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.rep-data .btn { font-size: 11.5px; padding: 7px 12px; }
