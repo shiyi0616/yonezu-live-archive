@@ -1,0 +1,354 @@
+/* ═══════════════════════════════════════════════════════════
+   v7 boot — render, routing, events
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  const V7 = window.V7;
+  const { $, $$, esc, state, META, art, toast, closeModal, closeSearch, openSearch, renderSearch, searchGo, BY_ID } = V7;
+  const P = V7.page, A = V7.after || {};
+  window.addEventListener('error', function (e) {
+    document.documentElement.setAttribute('data-err', (e.message || 'err') + ' @' + (e.lineno || 0));
+  });
+
+  const ROUTES = ['home', 'works', 'live', 'songs', 'characters', 'record', 'more', 'ticket', 'post'];
+  const routeHash = r => r === 'home' ? '#/' : '#/' + r;
+
+  function parseHash() {
+    const raw = (location.hash || '').replace(/^#\/?/, '');
+    const parts = raw.split('/');
+    const name = parts[0] || 'home';
+    if (name === 'post') return { route: 'post', postId: decodeURIComponent(parts.slice(1).join('/') || '') };
+    if (ROUTES.indexOf(name) >= 0) return { route: name, postId: null };
+    return { route: 'home', postId: null };
+  }
+
+  function setMeta(r, post) {
+    let t, d;
+    if (r === 'post' && post) {
+      t = post.title + '｜米津玄師 非公式ファンアーカイブ';
+      d = (post.summary || '').slice(0, 120) || META.post[1];
+    } else {
+      const m = META[r] || META.home;
+      t = m[0]; d = m[1];
+    }
+    document.title = t;
+    const md = $('#meta-desc'); if (md) md.setAttribute('content', d);
+    const ogt = $('#og-title'); if (ogt) ogt.setAttribute('content', t);
+    const ogd = $('#og-desc'); if (ogd) ogd.setAttribute('content', d);
+    const ogu = $('#og-url'); if (ogu) ogu.setAttribute('content', location.href);
+    const can = $('#canon'); if (can) can.setAttribute('href', location.href);
+  }
+
+  function markNav(r) {
+    $$('[data-nav]').forEach(a => {
+      const k = a.getAttribute('data-nav');
+      const cur = (k === '' && r === 'home') || (k && k === r) || (r === 'post' && k === 'record');
+      if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+
+  function render(opts) {
+    opts = opts || {};
+    const info = parseHash();
+    state.route = info.route;
+    state.postId = info.postId;
+    const fn = P[info.route] || P.home;
+    const view = $('#view');
+    if (!view) return;
+    view.innerHTML = fn();
+    view.setAttribute('data-route', info.route);
+    markNav(info.route);
+    if (info.route === 'post') setMeta('post', V7.NEWS.find(n => n.id === state.postId));
+    else setMeta(info.route);
+    document.body.className = 'route-' + info.route + (info.route === 'ticket' ? ' tkpage-on' : '');
+    if (!opts.keepScroll) window.scrollTo(0, 0);
+    // reveal / after hooks
+    try {
+      if (A[info.route]) A[info.route]();
+      if (V7.P && V7.P.repaint) V7.P.repaint();
+    } catch (e) { console.warn('after', e); }
+  }
+  V7.render = render;
+  V7.go = function (name, keep) { if (name === 'home') location.hash = '#/'; else location.hash = '#/' + name; if (parseHash().route === name) render({ keepScroll: keep }); };
+
+  /* ── delegated actions ── */
+  document.addEventListener('click', e => {
+    const star = e.target.closest('[data-fav]');
+    if (star) {
+      e.preventDefault(); e.stopPropagation();
+      const id = star.getAttribute('data-fav');
+      if (state.fav.has(id)) state.fav.delete(id); else state.fav.add(id);
+      V7.persistFav();
+      star.classList.toggle('on', state.fav.has(id));
+      star.textContent = state.fav.has(id) ? '★' : '☆';
+      star.setAttribute('aria-pressed', state.fav.has(id) ? 'true' : 'false');
+      if (state.tk.tab === 'fav') V7.tkRender();
+      return;
+    }
+    const seg = e.target.closest('button[data-seg]');
+    if (seg && seg.dataset.val) {
+      const k = seg.getAttribute('data-seg'), v = seg.getAttribute('data-val');
+      if (state.rc[k] !== undefined) {
+        state.rc[k] = v; V7.persistRc();
+        $$('button[data-seg="' + k + '"]').forEach(b => b.setAttribute('aria-pressed', b === seg ? 'true' : 'false'));
+        V7.tkDraw && V7.tkDraw();
+      }
+      return;
+    }
+    const el = e.target.closest('[data-act]');
+    if (!el) {
+      if (e.target.id === 'ov') closeModal();
+      if (e.target.id === 'search') closeSearch();
+      if (e.target.id === 'search') closeSearch();
+      if (e.target.id === 'longbox') e.target.classList.remove('on');
+      return;
+    }
+    const act = el.getAttribute('data-act');
+    const key = el.getAttribute('data-key');
+    const id = el.getAttribute('data-id');
+    switch (act) {
+      case 'show': V7.openShow(id); break;
+      case 'song': V7.openSong(el.getAttribute('data-name') || id); break;
+      case 'album': V7.openAlbum(key); break;
+      case 'char': V7.openChar(id); break;
+      case 'city': V7.openCity(el.getAttribute('data-city')); break;
+      case 'post': location.hash = '#/post/' + encodeURIComponent(id); break;
+      case 'close-modal': closeModal(); break;
+      case 'close-search': closeSearch(); break;
+      case 'pick': {
+        const on = V7.togglePick(id);
+        el.textContent = on ? '✓ 已加入小票' : '加入我的小票';
+        if (state.route === 'ticket' && V7.tkRender) V7.tkRender();
+        toast(on ? '已加入小票' : '已从小票移除');
+        break;
+      }
+      case 'tab': {
+        const g = el.getAttribute('data-group') || 'live';
+        state.tabs[g] = key;
+        render({ keepScroll: true });
+        break;
+      }
+      case 'news-cat': state.news.cat = key; render({ keepScroll: true }); break;
+      case 'search-open': openSearch(); break;
+      case 'burger': {
+        const nv = $('.nav');
+        if (nv) nv.classList.toggle('nav-open');
+        break;
+      }
+      case 'tk-tab': state.tk.tab = key; V7.tkRender(); break;
+      case 'tk-add-filtered': {
+        const list = V7.tkFilter();
+        list.forEach(s => state.sel.add(s.id));
+        V7.persistSel();
+        V7.tkRender();
+        toast('已把筛选出的 ' + list.length + ' 场加入小票');
+        break;
+      }
+      case 'tk-clear': state.sel.clear(); V7.persistSel(); V7.tkRender(); break;
+      case 'tk-open': {
+        const right = $('#tk-right');
+        if (right) right.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      }
+      case 'close-long': { const b = $('#longbox'); if (b) b.classList.remove('on'); break; }
+      case 'more-songs': state.songs.limit += 40; { const t = $('#song-table'); if (t) t.innerHTML = V7.songTable(); } break;
+      case 'shuffle-triv': {
+        const g = $('#triv-grid'); if (!g) break;
+        const kids = Array.from(g.children);
+        kids.sort(() => Math.random() - .5).forEach(k => g.appendChild(k));
+        break;
+      }
+      case 'backup-export': V7.backupExport(); break;
+      case 'backup-import': V7.backupImport(); break;
+      case 'local-clear': V7.localClear(); break;
+      case 'go-album': state.songs.album = key; state.songs.limit = 40; closeModal(); break;
+      default: break;
+    }
+  });
+
+  /* search item click */
+  document.addEventListener('click', e => {
+    const it = e.target.closest('.search__item');
+    if (it) {
+      e.preventDefault();
+      searchGo(Number(it.getAttribute('data-idx') || 0));
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeSearch(); closeModal();
+      const lb = $('#longbox'); if (lb) lb.classList.remove('on');
+      const nv = $('.nav'); if (nv) nv.classList.remove('nav-open');
+      return;
+    }
+    if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName || '')) {
+      e.preventDefault(); openSearch(); return;
+    }
+    const sc = $('#search');
+    if (sc && sc.classList.contains('on')) {
+      const items = $$('.search__item', sc);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        let i = items.findIndex(x => x.classList.contains('on'));
+        if (i < 0) i = 0;
+        i = e.key === 'ArrowDown' ? Math.min(items.length - 1, i + 1) : Math.max(0, i - 1);
+        items.forEach((x, k) => x.classList.toggle('on', k === i));
+        items[i] && items[i].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        const on = sc.querySelector('.search__item.on');
+        if (on) { e.preventDefault(); searchGo(Number(on.getAttribute('data-idx') || 0)); }
+      }
+    }
+    const g = e.target.closest && e.target.closest('g.hit');
+    if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  });
+
+  /* change */
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.matches('[data-flt]')) {
+      const k = t.getAttribute('data-flt');
+      state.live[k] = t.value;
+      const box = $('#live-list'); if (box) box.innerHTML = V7.archiveHTML();
+      return;
+    }
+    if (t.matches('[data-sflt]')) {
+      const k = t.getAttribute('data-sflt');
+      state.songs[k] = t.value; state.songs.limit = 40;
+      const box = $('#song-table'); if (box) box.innerHTML = V7.songTable();
+      return;
+    }
+    if (t.matches('[data-tk]')) {
+      state.tk[t.getAttribute('data-tk')] = t.value;
+      V7.tkRender();
+      return;
+    }
+    if (t.matches('[data-sel]')) {
+      const id = t.getAttribute('data-sel');
+      if (t.checked) state.sel.add(id); else state.sel.delete(id);
+      V7.persistSel();
+      V7.tkRender();
+      return;
+    }
+    if (t.id === 'rc-attach') {
+      state.rc.attach = t.checked; V7.persistRc(); V7.tkDraw && V7.tkDraw(); return;
+    }
+    if (t.matches('[data-cmp]')) {
+      const k = t.getAttribute('data-cmp');
+      if (t.checked) { if (state.cmp.length >= 3) { t.checked = false; toast('最多放三轮在一起比'); return; } state.cmp.push(k); }
+      else state.cmp = state.cmp.filter(x => x !== k);
+      render({ keepScroll: true });
+      return;
+    }
+    if (t.id === 'rep-year') {
+      state.reportYear = t.value;
+      const cv = $('#rep-canvas');
+      if (cv) { const s = V7.reportSet(); V7.drawReport(cv, s.y, s.picks, s.fallback); }
+      return;
+    }
+    if (t.id === 'rep-save') { /* no-op */ }
+  });
+
+  /* input */
+  document.addEventListener('input', e => {
+    const t = e.target;
+    if (t.matches('[data-sflt]')) {
+      state.songs[t.getAttribute('data-sflt')] = t.value; state.songs.limit = 40;
+      const box = $('#song-table'); if (box) box.innerHTML = V7.songTable();
+      return;
+    }
+    if (t.matches('[data-flt]') && t.type === 'search') {
+      state.live.q = t.value;
+      const box = $('#live-list'); if (box) box.innerHTML = V7.archiveHTML();
+      return;
+    }
+    if (t.id === 'news-q') {
+      state.news.q = t.value;
+      const box = $('#news-list'); if (box) box.innerHTML = V7.newsListHTML();
+      return;
+    }
+    if (t.id === 'rc-name' || t.id === 'rc-msg' || t.id === 'rc-place' || t.id === 'rc-tour' || t.id === 'rc-date') {
+      const map = { 'rc-name': 'name', 'rc-msg': 'message', 'rc-place': 'place', 'rc-tour': 'tour', 'rc-date': 'dateLabel' };
+      state.rc[map[t.id]] = t.value.trim(); V7.persistRc(); V7.tkDraw && V7.tkDraw();
+      return;
+    }
+    if (t.matches('[data-tk]') && t.type === 'search') {
+      state.tk.q = t.value; V7.tkRender();
+      return;
+    }
+    if (t.id === 'search-q') { renderSearch(t.value); return; }
+  });
+
+  /* ticket buttons */
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    if (t.id === 'rc-save') {
+      e.preventDefault();
+      const cv = $('#rc-canvas'); if (!cv) return;
+      V7.canvasBlob(cv).then(b => { if (b) { V7.downloadBlob(b, 'yonezu-live-receipt.png'); toast('小票已保存'); } else toast('这张图没生成出来，再试一次'); });
+    } else if (t.id === 'rc-copy') {
+      e.preventDefault();
+      const cv = $('#rc-canvas'); if (!cv) return;
+      V7.canvasBlob(cv).then(async b => {
+        try {
+          if (navigator.clipboard && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); toast('图片已复制，去粘贴吧'); }
+          else { V7.downloadBlob(b, 'yonezu-live-receipt.png'); toast('这个浏览器不支持复制图片，已改为下载'); }
+        } catch (err) { V7.downloadBlob(b, 'yonezu-live-receipt.png'); toast('复制失败，已改为下载图片'); }
+      });
+    } else if (t.id === 'rc-share') {
+      e.preventDefault();
+      const cv = $('#rc-canvas'); if (!cv) return;
+      V7.canvasBlob(cv).then(async b => {
+        const file = new File([b], 'yonezu-live-receipt.png', { type: 'image/png' });
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '米津玄師 小票', text: '我做了一张米津玄師的观演小票' }); }
+          else if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+            window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent('我做了一张米津玄師的观演小票'), '_blank', 'noopener');
+            toast('图片已复制，粘贴到 X 的发帖框里就能带上图');
+          } else { V7.downloadBlob(b, 'yonezu-live-receipt.png'); toast('这个浏览器不支持直接分享，已改为下载'); }
+        } catch (err) { toast('这次没分享出去，可以改用「保存图片」'); }
+      });
+    } else if (t.id === 'rc-long') {
+      e.preventDefault(); V7.longPreview();
+    } else if (t.id === 'rep-save') {
+      e.preventDefault();
+      const cv = $('#rep-canvas'); if (!cv) return;
+      V7.canvasBlob(cv).then(b => { V7.downloadBlob(b, 'yonezu-live-report.png'); toast('年报长图已保存'); });
+    } else if (t.id === 'enter') {
+      e.preventDefault();
+      const c = $('#curtain'); if (c) c.classList.add('off');
+      try { sessionStorage.setItem('yz7.entered', '1'); } catch (err) {}
+    }
+  });
+
+  /* ── boot ── */
+  function boot() {
+    // curtain
+    const cur = $('#curtain');
+    if (cur) {
+      let seen = false; try { seen = sessionStorage.getItem('yz7.entered') === '1'; } catch (e) {}
+      const nc = /[?&]nc=1/.test(location.search);
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const t = $('#curtain-title');
+      if (t) t.innerHTML = '<span>ライブ</span><span>・</span><span>レシート</span>';
+      if (seen || nc || reduced) cur.classList.add('off');
+      else if (location.hash && location.hash !== '#/') cur.classList.add('off');
+    }
+    const sp = new URLSearchParams(location.search), tk = sp.get('tab');
+    if (tk) {
+      const r0 = (location.hash || '').replace(/^#\/?/, '').split('/')[0] || 'home';
+      if (r0 === 'live') state.tabs.live = tk;
+      else if (r0 === 'record') state.tabs.record = tk;
+      else if (r0 === 'more') state.tabs.more = tk;
+    }
+    if (window.YZArt && window.YZArt.mount) { try { window.YZArt.mount(); } catch (e) {} }
+    window.addEventListener('hashchange', () => { const nv = $('.nav'); if (nv) nv.classList.remove('nav-open'); render(); });
+    render();
+    document.documentElement.setAttribute('data-ready', '1');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

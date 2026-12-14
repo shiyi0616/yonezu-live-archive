@@ -205,7 +205,7 @@
       },
 
       begin(paperColor) {
-        if (!cv.width) cv.width = W * S;
+        if (cv.width !== W * S) cv.width = W * S;
         cv.style.height = 'auto';
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, cv.width, cv.height);

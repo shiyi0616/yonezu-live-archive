@@ -1,48 +1,53 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>这张纸找不到了｜米津玄師 ライブ・レシート</title>
-<meta name="description" content="404：这张纸被撕掉了。回到米津玄師的现场档案首页，或者去年表里翻一翻。">
+<meta name="description" content="404：这一页不在。回到米津玄師 非公式现场档案首页，或者去现场年表翻一翻。">
+<meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="v7.css?v=20261215b">
+<style>
+  .nf{padding:14vh 0 8vh;min-height:70vh}
+  .nf__pair{display:flex;align-items:flex-end;gap:18px;margin-bottom:18px}
+  .nf__pair img{width:150px;height:auto;display:block}
+  .nf__pair svg{width:84px;height:auto}
+  .nf__no{font:400 11px/1 var(--mono);letter-spacing:.28em;color:var(--shu);margin:0 0 12px}
+  .nf h1{font:400 clamp(34px,5vw,58px)/1.2 var(--serif);margin:0 0 14px;letter-spacing:.06em}
+  .nf__say{font-size:13px;line-height:1.9;color:var(--ink2);margin:0 0 6px;max-width:520px}
+  .nf__say--small{font-size:12px;color:var(--ink3)}
+  .nf__actions{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+  .nf__home{text-decoration:none;color:var(--ink);font:400 20px/1 var(--serif);letter-spacing:.14em;display:inline-block;margin-bottom:22px}
+</style>
 </head>
-<body class="notfound">
+<body class="route-home">
 <div class="art-bg" aria-hidden="true">
-  <span class="art-bg__grain"></span>
-  <span class="art-bg__pole" data-art="pole" data-art-w="220"></span>
-  <span class="art-bg__rain" data-art="rain" data-art-w="1200"></span>
+  <span data-art="moon" data-art-w="300"></span>
+  <span data-art="dust" data-art-n="34"></span>
 </div>
-
-<header class="top">
-  <a class="brand" href="./" aria-label="回到首页">
-    <span class="mk mk--cat catmask" aria-hidden="true"></span>
-    <span class="bt"><b>米津玄師</b><span>LIVE RECEIPT · UNOFFICIAL</span></span>
+<header class="hdr"><div class="hdr__in wrap">
+  <a class="brand" href="./" aria-label="首页">
+    <span class="brand__mk" aria-hidden="true">米</span>
+    <span><span class="brand__name">米津玄師</span><span class="brand__en">LIVE RECEIPT · UNOFFICIAL</span></span>
   </a>
-  <nav class="nav" aria-label="主导航">
-    <a href="./">小票</a><a href="./#/archive">年表</a><a href="./#/works">作品</a>
-    <a href="./#/tour">巡演</a><a href="./#/songs">曲库</a><a href="./#/about">关于</a>
-  </nav>
-</header>
-
-<main class="wrap nf" id="main">
+</div></header>
+<main class="wrap nf" id="view">
   <div class="nf__pair" aria-hidden="true">
-    <img class="nf__cat" src="img/logo/cat-ink.png" alt="" aria-hidden="true">
+    <img src="img/logo/cat-ink.png" alt="">
+    <span data-art="ghost" data-art-w="84"></span>
   </div>
-  <p class="nf__no">NO.<b>404</b>｜NOT FOUND</p>
+  <p class="nf__no">NO.404 ｜ NOT FOUND</p>
   <h1>这张纸被撕掉了</h1>
   <p class="nf__say">你要找的那一页不在。可能是链接写错了，也可能是这一页还在写。</p>
-  <p class="nf__say nf__say--small">顺着电线走回去，或者从年表重新翻。</p>
+  <p class="nf__say nf__say--small">顺着电线走回去，或者从现场年表重新翻。</p>
   <p class="nf__actions">
-    <a class="btn solid" href="./">回到首页</a>
-    <a class="btn ghost" href="./#/archive">去年表</a>
-    <a class="btn ghost" href="./#/links">去入口</a>
+    <a class="btn btn--dark" href="./">回到首页</a>
+    <a class="btn btn--ghost" href="./#/live">去现场年表</a>
+    <a class="btn btn--ghost" href="./#/more">翻附录</a>
   </p>
-  <p class="nf__foot">非官方粉丝作品，与米津玄師本人、所属事务所、Sony Music 无关。</p>
 </main>
-
-<script src="art.js" defer></script>
+<script src="art.js?v=20261215b"></script>
+<script>if (window.YZArt && window.YZArt.mount) window.YZArt.mount();</script>
 </body>
 </html>

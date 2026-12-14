@@ -18,7 +18,7 @@ window.YZ_CREATIVES = [
   },
   {
     id: 'cre-cat',
-    motif: 'catimg',
+    motif: 'cat',
     officialName: 'リイシューねこちゃん',
     nickname: '绒绒',
     type: 'character',
@@ -30,7 +30,7 @@ window.YZ_CREATIVES = [
   },
   {
     id: 'cre-teeth',
-    motif: 'moon',
+    motif: 'teeth',
     officialName: 'ティースくん',
     nickname: '牙齿君',
     type: 'character',

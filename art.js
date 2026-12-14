@@ -154,6 +154,18 @@
       '</svg>';
   };
 
+  /* ティースくん（牙齿君）：一颗长着两条腿的小臼齿 */
+  A.teeth = function (o) {
+    o = o || {};
+    const w = o.w || 120;
+    return '<svg viewBox="0 0 120 150" width="' + w + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M28 30c0-10 14-16 32-16s32 6 32 16c0 14-6 22-6 40 0 12 6 18 2 34-3 12-12 8-16-4l-6-20c-2-6-10-6-12 0l-6 20c-4 12-13 16-16 4-4-16 2-22 2-34 0-18-6-26-6-40z"/>' +
+      '<path d="M40 46c3-4 9-4 12 0M68 46c3-4 9-4 12 0"/>' +
+      '<path d="M52 62c4 4 12 4 16 0"/>' +
+      '<path d="M46 112l-8 22M74 112l8 22"/>' +
+      '</svg>';
+  };
+
   A.mount = mount;
   global.YZArt = A;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);

@@ -1,0 +1,231 @@
+/* ═══════════════════════════════════════════════════════════
+   ライブ・レシート v7 — core
+   ═══════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+  const YZ = window.YZ || {};
+  const ADD = window.YZ_ADD || {};
+  const VEN = window.YZ_VEN || {};
+  const LINKS = window.YZ_LINKS || [];
+  const NEWS = (window.YZ_NEWS || []).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const MVS = window.YZ_MV || [];
+  const CRE = window.YZ_CREATIVES || [];
+  const LAND = window.YZ_LAND || '';
+  const GHOST_SHOWS = (YZ.ghost || []).map((x, i) => Object.assign({}, x, { id: 'g' + i, kind: 'ghost', city: x.r, country: '日本', status: '已确认', verified: true }));
+  const WORLD_SHOWS = (YZ.world || []).map((x, i) => Object.assign({}, x, { id: 'w' + i, kind: 'world', city: x.city, country: String(x.r || '').split('・')[0], status: x.verified ? '已确认' : '推定' }));
+  const SHOWS = GHOST_SHOWS.concat(WORLD_SHOWS).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+  const BY_ID = new Map(SHOWS.map(s => [s.id, s]));
+  const ALBUMS = YZ.albums || [];
+  const TOURS = YZ.tours || [];
+  const GHOST_NAME = '米津玄師 2026 TOUR / GHOST';
+  const WORLD_NAME = 'KENSHI YONEZU 2025 WORLD TOUR / JUNK';
+
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const fmt = d => String(d || '').replace(/-/g, '.');
+  const yr = d => String(d || '').slice(0, 4);
+  const uniq = a => Array.from(new Set(a));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  const art = (n, o) => {
+    const A = window.YZArt;
+    if (!A || typeof A[n] !== 'function') return '';
+    try { return A[n](o || {}); } catch (e) { return ''; }
+  };
+  const toast = (msg) => {
+    const el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('on'), 2400);
+  };
+
+  /* ── 数据派生 ── */
+  const songBy = new Map();
+  ALBUMS.forEach(a => (a.songs || []).forEach(t => {
+    let o = songBy.get(t.n);
+    if (!o) { o = { name: t.n, plays: t.c || 0, last: t.last || '', albums: [] }; songBy.set(t.n, o); }
+    else {
+      o.plays = Math.max(o.plays, t.c || 0);
+      if (t.last && t.last > o.last) o.last = t.last;
+    }
+    if (o.albums.indexOf(a.name) < 0) o.albums.push(a.name);
+  }));
+  const SONGS = Array.from(songBy.values()).sort((a, b) => b.plays - a.plays || a.name.localeCompare(b.name));
+  const SONG_SHOWS = new Map();
+  SHOWS.forEach(s => uniq([...(s.s || []), ...(s.e || [])]).forEach(n => {
+    if (!SONG_SHOWS.has(n)) SONG_SHOWS.set(n, []);
+    SONG_SHOWS.get(n).push(s);
+  }));
+  const TOUR_BY_NAME = new Map();
+  [GHOST_SHOWS].forEach(list => {
+    const t = { id: 'ghost', name: GHOST_NAME, jp: '2026 TOUR / GHOST', year: '2026', yearStart: 2026, yearEnd: 2026,
+      from: list.reduce((a, s) => (a && a < s.d) ? a : s.d, ''), to: list.reduce((a, s) => (a && a > s.d) ? a : s.d, ''),
+      shows: list, ref: false, note: '' };
+    TOUR_BY_NAME.set(t.name, t);
+  });
+  {
+    const list = WORLD_SHOWS.slice().sort((a, b) => a.d < b.d ? -1 : 1);
+    const t = { id: 'world', name: WORLD_NAME, jp: '2025 WORLD TOUR / JUNK', year: '2025', yearStart: 2025, yearEnd: 2025,
+      from: list[0] && list[0].d, to: list[list.length - 1] && list[list.length - 1].d, shows: list, ref: false, note: '7 都市 10 公演' };
+    TOUR_BY_NAME.set(t.name, t);
+  }
+  const REF_TOURS = TOURS.filter(t => t.name !== WORLD_NAME && t.name !== '米津玄師 2025 WORLD TOUR / JUNK').map(t => {
+    const y1 = parseInt(yr(t.from), 10) || 0, y2 = parseInt(yr(t.to), 10) || y1;
+    return Object.assign({}, t, { year: String(y1 || y2), yearStart: y1, yearEnd: y2, ref: true, shows: [] });
+  });
+  const ALL_TOURS = [TOUR_BY_NAME.get(GHOST_NAME), TOUR_BY_NAME.get(WORLD_NAME)].filter(Boolean).concat(REF_TOURS)
+    .sort((a, b) => (b.yearStart - a.yearStart) || (b.from < a.from ? -1 : 1));
+
+  const stats = {
+    shows: (YZ.meta && YZ.meta.showsTotal) || 159,
+    tours: ALL_TOURS.length,
+    rec: SHOWS.length,
+    songs: SONGS.length,
+    venues: uniq(SHOWS.map(s => s.v)).length
+  };
+  const YEARS = uniq(
+    SHOWS.map(s => yr(s.d)).concat(TOURS.map(t => yr(t.from)), TOURS.map(t => yr(t.to))),
+  ).filter(Boolean).sort().reverse();
+
+  const CITY_COORD = {};
+  Object.keys(ADD.cities || {}).forEach(k => { CITY_COORD[k] = ADD.cities[k]; });
+
+  /* ── state ── */
+  const state = {
+    sel: new Set(store.get('yz7.sel', [])),
+    fav: new Set(store.get('yz7.fav', [])),
+    rc: store.get('yz7.rc', null) || { template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '' },
+    tabs: { live: 'archive', record: 'news', more: 'compare' },
+    live: { q: '', year: 'all', tour: 'all', city: 'all', status: 'all' },
+    tk: { q: '', year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all' },
+    songs: { album: 'all', sort: 'plays', q: '', limit: 40 },
+    news: { cat: 'all', q: '' },
+    cmp: ['ghost', 'world'],
+    reportYear: null,
+    city: null,
+    route: 'home',
+    postId: null
+  };
+  const persistSel = () => store.set('yz7.sel', Array.from(state.sel));
+  const persistFav = () => store.set('yz7.fav', Array.from(state.fav));
+  const persistRc = () => store.set('yz7.rc', state.rc);
+
+  /* ── overlay / modal ── */
+  let lastFocus = null;
+  function openModal(html, label) {
+    const ov = $('#ov');
+    if (!ov) return;
+    lastFocus = document.activeElement;
+    ov.innerHTML = '<div class="ov__box" role="dialog" aria-modal="true" aria-label="' + esc(label || '详情') + '">' +
+      '<button class="ov__x" data-act="close-modal" aria-label="关闭">✕</button><div class="ov__b">' + html + '</div></div>';
+    ov.classList.add('on');
+    document.body.style.overflow = 'hidden';
+    const x = ov.querySelector('.ov__x');
+    if (x) x.focus();
+  }
+  function closeModal() {
+    const ov = $('#ov');
+    if (!ov) return;
+    ov.classList.remove('on');
+    ov.innerHTML = '';
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+
+  /* ── search ── */
+  let searchItems = null, searchSel = -1;
+  function buildSearchIndex() {
+    const items = [];
+    SHOWS.forEach(s => items.push({ k: '场次', t: fmt(s.d) + ' ' + s.v, s: (s.city || '') + ' · ' + s.tour, u: '#/live', q: [s.d, s.v, s.city, s.country, s.tour].join(' '), act: 'show', id: s.id }));
+    SONGS.forEach(n => items.push({ k: '曲目', t: n.name, s: n.albums.join(' / ') + ' · ' + n.plays + ' 回', u: '#/songs', q: n.name + ' ' + n.albums.join(' ') + ' ' + n.plays, act: 'song', id: n.name }));
+    ALBUMS.forEach(a => items.push({ k: '作品', t: a.name, s: a.jp + ' · ' + a.year, u: '#/works', q: [a.name, a.jp, a.key, a.year, a.story].join(' '), act: 'album', id: a.key }));
+    NEWS.forEach(n => items.push({ k: '记录', t: n.title, s: fmt(n.date) + ' · ' + (n.cat || ''), u: '#/record', q: [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' '), act: 'post', id: n.id }));
+    CRE.forEach(c => items.push({ k: '角色', t: c.officialName, s: c.nickname + ' · ' + c.year, u: '#/characters', q: [c.officialName, c.nickname, c.desc].join(' '), act: 'char', id: c.id }));
+    Object.keys(VEN).forEach(v => items.push({ k: '会场', t: v, s: VEN[v][0] + ' · ' + VEN[v][1], u: '#/live', q: [v, VEN[v][0], VEN[v][1]].join(' '), act: 'venue', id: v }));
+    return items;
+  }
+  function openSearch(pre) {
+    const el = $('#search');
+    if (!el) return;
+    el.classList.add('on');
+    document.body.style.overflow = 'hidden';
+    const inp = $('#search-q');
+    if (inp) { inp.value = pre || ''; inp.focus(); renderSearch(inp.value); }
+  }
+  function closeSearch() {
+    const el = $('#search');
+    if (!el) return;
+    el.classList.remove('on');
+    document.body.style.overflow = '';
+  }
+  function renderSearch(q) {
+    if (!searchItems) searchItems = buildSearchIndex();
+    const box = $('#search-res');
+    if (!box) return;
+    const t = String(q || '').trim().toLowerCase();
+    let list;
+    if (!t) {
+      list = searchItems.filter(i => i.k === '场次').slice(0, 4)
+        .concat(searchItems.filter(i => i.k === '曲目').slice(0, 3))
+        .concat(searchItems.filter(i => i.k === '作品').slice(0, 3));
+      box.innerHTML = '<div class="search__hint" style="border:0">随便搜点什么 · 场合 / 曲名 / 专辑 / 资讯 / 角色</div>' +
+        list.map((i, idx) => searchRow(i, idx)).join('');
+      searchSel = list.length ? 0 : -1;
+      return;
+    }
+    list = searchItems.filter(i => i.q.toLowerCase().includes(t)).slice(0, 30);
+    searchSel = list.length ? 0 : -1;
+    box.innerHTML = list.length ? list.map((i, idx) => searchRow(i, idx)).join('') : '<div class="empty">没有找到。换个词试试，或者去年表翻翻。</div>';
+  }
+  function searchRow(i, idx) {
+    return '<div class="search__item' + (idx === 0 ? ' on' : '') + '" data-act="search-go" data-idx="' + idx + '" role="option">' +
+      '<i>' + esc(i.k) + '</i><span>' + esc(i.t) + '</span><em>' + esc(i.s || '') + '</em></div>';
+  }
+  function searchGo(idx) {
+    if (!searchItems) searchItems = buildSearchIndex();
+    const box = $('#search-res');
+    const items = box ? $$('.search__item', box) : [];
+    const t = String($('#search-q') && $('#search-q').value || '').trim().toLowerCase();
+    let list = t ? searchItems.filter(i => i.q.toLowerCase().includes(t)).slice(0, 30)
+      : searchItems.filter(i => i.k === '场次').slice(0, 4).concat(searchItems.filter(i => i.k === '曲目').slice(0, 3), searchItems.filter(i => i.k === '作品').slice(0, 3));
+    const it = list[idx];
+    if (!it) return;
+    closeSearch();
+    doAct(it);
+  }
+  function doAct(it) {
+    const A = window.V7 || {};
+    if (it.act === 'show') { if (A.openShow) A.openShow(it.id); }
+    else if (it.act === 'song') { if (A.openSong) A.openSong(it.id); }
+    else if (it.act === 'album') { if (A.openAlbum) A.openAlbum(it.id); }
+    else if (it.act === 'post') { location.hash = '#/post/' + encodeURIComponent(it.id); }
+    else if (it.act === 'char') { if (A.openChar) A.openChar(it.id); }
+    else if (it.act === 'venue') { location.hash = '#/live'; state.tabs.live = 'venues'; if (A.go) A.go(); }
+  }
+
+  /* ── 路由 ── */
+  const NAV = [
+    ['', '扉', 'HOME'], ['works', '作品', 'WORKS'], ['live', '現場', 'LIVE'], ['songs', '歌', 'SONGS'],
+    ['characters', 'キャラ', 'CHARACTERS'], ['record', '記録', 'RECORD'], ['ticket', '小票', 'RECEIPT'], ['more', 'その他', 'MORE']
+  ];
+  const DOCK = [['', '扉', 'HOME'], ['works', '作品', 'WORKS'], ['live', '現場', 'LIVE'], ['ticket', '小票', 'RECEIPT'], ['more', 'その他', 'MORE']];
+  const META = {
+    home: ['ライブ・レシート｜米津玄師 非公式ファンアーカイブ', '把听过的歌、去过的城市、站在身边的人，收进一张能存下来的纸里。米津玄師 现场年表、曲库、地图、角色与小票工房。'],
+    works: ['作品｜米津玄師 非公式ファンアーカイブ', '专辑、单曲、影像与提供曲。封面都是他自己画的。'],
+    live: ['現場｜米津玄師 非公式ファンアーカイブ', '按年份翻开的演出记录：逐场曲序、基本セットリスト（参考）、场馆与地图。'],
+    songs: ['歌｜米津玄師 非公式ファンアーカイブ', '每一首歌被唱过几次、最近一次在哪。现场曲库。'],
+    characters: ['キャラクター｜米津玄師 非公式ファンアーカイブ', 'とんがりくん、リイシューねこちゃん、ティースくん……住在这个档案里的小家伙们。'],
+    record: ['記録｜米津玄師 非公式ファンアーカイブ', '官方资讯、视觉档案与官方链接，逐条附原文与抓取日期。'],
+    ticket: ['小票工房｜米津玄師 非公式ファンアーカイブ', '勾选你去过的现场，生成一张属于自己的小票。数据只存在这台设备上。'],
+    more: ['その他｜米津玄師 非公式ファンアーカイブ', '巡演对比、观演年报、附录与关于这份档案。'],
+    post: ['記事｜米津玄師 非公式ファンアーカイブ', '官方资讯原文与出处。']
+  };
+  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, MVS, CRE, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
+    $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, searchGo, doAct, NAV, DOCK, META };
+  V7.openChar = V7.openChar || function () {};
+})();
