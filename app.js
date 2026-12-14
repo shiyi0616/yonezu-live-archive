@@ -133,7 +133,7 @@
     attach: true, setMode: 'full', name: '', message: '', template: 'receipt',
     place: '', tourLabel: '', dateLabel: '',
     year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all',
-    aq: '', sAlbum: 'all', sYear: 'all', sSort: 'plays', sScope: 'all', sTour: 'all', newsTab: 'news', newsCat: 'all'
+    aq: '', sAlbum: 'all', sYear: 'all', sSort: 'plays', sScope: 'all', sTour: 'all', newsTab: 'news', newsCat: 'all', newsTag: '', vSort: 'plays'
   };
 
   function loadState() {
@@ -546,7 +546,7 @@
     if (grid) {
       grid.innerHTML = (YZ.albums || []).slice().sort((a, b) => (b.total || 0) - (a.total || 0)).map(a =>
         '<figure class="alb"><div class="cv">' + pic('img/albums/' + a.key, a.name + ' 封面') +
-        '<span class="yr">' + esc(String(a.year || '')) + '</span></div><figcaption>' +
+        '<span class="yr">' + esc(String(a.year || '')) + '</span></a><figcaption>' +
         '<h3>' + esc(a.name) + '</h3><p class="jp">' + esc(a.jp || '') + '</p>' +
         '<p class="ds">' + esc(a.story || '') + '</p>' +
         '<p class="tk">' + (a.tracks || []).map(esc).join(' / ') + '</p>' +
@@ -922,7 +922,8 @@
         '<a href="' + esc(m.u) + '" target="_blank" rel="noopener">' + esc(m.t) + '</a><p>' + esc(m.dsc || '') + '</p></li>').join('') + '</ol>';
       return;
     }
-    const rows = NEWS.filter(n => state.newsCat === 'all' || n.cat === state.newsCat);
+    const rows = NEWS.filter(n => (state.newsCat === 'all' || n.cat === state.newsCat) &&
+      (!state.newsTag || (n.tags || []).indexOf(state.newsTag) >= 0));
     list.innerHTML = rows.map(n => {
       const catLabel = (NEWS_CATS.find(c => c.key === n.cat) || {}).label || n.cat;
       return '<article class="nwx">' +
@@ -932,7 +933,8 @@
         '<p class="nwx__top"><time class="mono">' + esc(fmt(n.date)) + '</time><span class="tag">' + esc(catLabel) + '</span></p>' +
         '<h3><a href="#/news/' + esc(n.id) + '">' + esc(n.title) + '</a></h3>' +
         '<p class="nwx__s">' + esc(n.summary || '') + '</p>' +
-        '<p class="nwx__tags">' + (n.tags || []).map(t => '#' + esc(t)).join('　') + '</p>' +
+        '<p class="nwx__tags">' + (n.tags || []).map(t =>
+          '<button class="tagbtn" data-tag="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</p>' +
         '</div></article>';
     }).join('') || '<p class="nf__say">这个分类下还没有条目。</p>';
   }
@@ -1128,7 +1130,24 @@
     on('#report-save', 'click', reportSave);
     on('#news-tabs', 'click', e => {
       const b = e.target.closest('[data-news]'); if (!b) return;
-      state.newsTab = b.dataset.news; renderNews();
+      state.newsTab = b.dataset.news; state.newsTag = ''; renderNews();
+    });
+    on('#news-cats', 'click', e => {
+      const b = e.target.closest('[data-cat]'); if (!b) return;
+      state.newsCat = b.dataset.cat; state.newsTag = ''; renderNews();
+    });
+    on('#news-list', 'click', e => {
+      const t = e.target.closest('[data-tag]'); if (!t) return;
+      e.preventDefault();
+      state.newsTag = state.newsTag === t.dataset.tag ? '' : t.dataset.tag;
+      state.newsCat = 'all';
+      renderNews();
+      const tip = $('#news-filter-tip');
+      if (tip) tip.textContent = state.newsTag ? '正在看标签 #' + state.newsTag + '（再点一次取消）' : '';
+    });
+    on('#visual-sort', 'click', e => {
+      const b = e.target.closest('[data-vsort]'); if (!b) return;
+      state.vSort = b.dataset.vsort; renderVisual();
     });
     on('#trivia-shuffle', 'click', () => {
       const list = $$('.triv');
@@ -1170,15 +1189,24 @@
   function renderVisual() {
     const cv = $('#visual-covers');
     if (cv) {
-      cv.innerHTML = (YZ.albums || []).slice().sort((a, b) => (b.total || 0) - (a.total || 0)).map(a =>
-        '<figure class="alb"><div class="cv">' + pic('img/albums/' + a.key, a.name + ' 封面') +
-        '<span class="yr">' + esc(String(a.year || '')) + '</span></div><figcaption>' +
+      const ab = (YZ.albums || []).slice();
+      if (state.vSort === 'year') ab.sort((x, y) => String(y.year).localeCompare(String(x.year)));
+      else ab.sort((x, y) => (y.total || 0) - (x.total || 0));
+      cv.innerHTML = ab.map(a =>
+        '<figure class="alb"><a class="cv" href="#/album/' + esc(a.key) + '">' + pic('img/albums/' + a.key, a.name + ' 封面') +
+        '<span class="yr">' + esc(String(a.year || '')) + '</span></a><figcaption>' +
         '<h3>' + esc(a.name) + '</h3><p class="jp">' + esc(a.jp || '') + '</p>' +
         '<p class="ds">' + esc(a.story || '') + '</p>' +
         '<p class="tk">' + (a.tracks || []).slice(0, 4).map(esc).join(' / ') + '</p>' +
         '<p class="sm"><span class="mono">' + (a.count || (a.songs || []).length) + '</span> 曲・现场 <span class="mono">' + (a.total || 0) + '</span> 次</p>' +
         '</figcaption></figure>').join('');
     }
+    const vb = $('#visual-sort');
+    if (vb) {
+      vb.innerHTML = [['plays', '按现场次数'], ['year', '按年代']].map(([k, l]) =>
+        '<button class="chip' + (state.vSort === k ? ' on' : '') + '" data-vsort="' + k + '">' + l + '</button>').join('');
+    }
+
     const cre = $('#visual-cre');
     if (cre) {
       cre.innerHTML = (window.YZ_CREATIVES || []).map(c =>

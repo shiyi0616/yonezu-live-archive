@@ -779,3 +779,15 @@ li.empty { display: flex; align-items: center; gap: 4px; }
 .dt-ven a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(178,56,44,.35); }
 .ven-note { margin-top: 14px; }
 @media (max-width: 780px) { .ven-grid { grid-template-columns: 1fr; } }
+
+
+/* 资讯标签可点 */
+.nwx__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.tagbtn { background: none; border: 0; padding: 0; font: inherit; font-size: 11px;
+  color: var(--ink-3); cursor: pointer; }
+.tagbtn:hover { color: var(--shu); text-decoration: underline; }
+#news-filter-tip:empty { display: none; }
+/* 视觉：封面卡可点 */
+.alb a.cv { display: block; }
+.alb a.cv:hover img { opacity: .92; }
+.alb a.cv:focus-visible { outline: 2px solid var(--shu); outline-offset: 3px; }
