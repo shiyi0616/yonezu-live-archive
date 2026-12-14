@@ -455,7 +455,7 @@ body::before {
 
 /* 首页：猫蹲在小票上 */
 .hero-cat {
-  position: absolute; right: -6px; top: -34px; width: 176px; color: var(--ink);
+  position: absolute; right: -2px; top: -40px; width: 152px; color: var(--ink);
   opacity: .95; pointer-events: none; z-index: 4;
 }
 .hero .doodle { display: none; }   /* 首页让位给猫，幽灵留给 404 与页脚 */
