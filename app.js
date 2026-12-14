@@ -65,6 +65,7 @@
   const LINKS = window.YZ_LINKS || [];
   const MVS = window.YZ_MV || [];
   const NEWS = window.YZ_NEWS || [];
+  const NEWS_CATS = window.YZ_NEWS_CATS || [];
   if (!YZ) return;
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -184,6 +185,29 @@
 
   function route() {
     const raw = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
+    if (raw.indexOf('album/') === 0) {
+      $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-album'));
+      $$('.nav a').forEach(a2 => a2.setAttribute('aria-current', 'false'));
+      renderAlbum(raw.slice(6));
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (raw.indexOf('song/') === 0) {
+      $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-song'));
+      $$('.nav a').forEach(a2 => a2.setAttribute('aria-current', 'false'));
+      renderSong(raw.slice(5));
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (raw.indexOf('news/') === 0) {
+      const id = raw.slice(5);
+      $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-post'));
+      $$('.nav a').forEach(a2 => a2.setAttribute('aria-current', 'false'));
+      renderPost(id);
+      document.title = '资讯｜' + (NEWS.find(x => x.id === id) || {}).title + '｜ライブ・レシート';
+      window.scrollTo(0, 0);
+      return;
+    }
     const name = VIEWS[raw] || 'home';
     $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + name));
     $$('.nav a').forEach(a => {
@@ -845,10 +869,11 @@
       return;
     }
     list.innerHTML = NEWS.map(n =>
-      '<article class="nw"><div class="nb">' + (n.img ? pic(n.img.replace(/\.(jpg|png)$/, ''), n.t) : '') + '</div>' +
+      '<article class="nw"><div class="nb">' + (n.image ? pic(n.image.replace(/\.(jpg|png)$/, ''), n.title) : '') + '</div>' +
       '<div class="nx"><time class="mono">' + esc(fmt(n.d)) + '</time>' +
-      '<h3><a href="' + esc(n.u) + '" target="_blank" rel="noopener">' + esc(n.t) + '</a></h3>' +
-      '<p>' + esc(n.b || '') + '</p></div></article>').join('');
+      '<h3><a href="#/news/' + esc(n.id) + '">' + esc(n.title) + '</a></h3>' +
+      '<p>' + esc(n.summary || '') + '</p>' +
+      '<p class="nw__meta">' + (n.tags || []).map(t => '#' + esc(t)).join(' ') + '</p></div></article>').join('');
   }
 
   /* ── 附录 / 资源 ── */
@@ -1090,6 +1115,130 @@
     }).join('');
   }
 
+  /* 资讯详情 */
+  function splitBody(text) {
+    const t = String(text || '').replace(/\r/g, '').trim();
+    if (!t) return [];
+    const parts = t.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    const out = [];
+    parts.forEach(p => {
+      const seg = p.split(/(?<=[。！？])\s*/).filter(Boolean);
+      let buf = '';
+      seg.forEach(s => {
+        if ((buf + s).length > 120) { if (buf) out.push(buf); buf = s; }
+        else buf += s;
+      });
+      if (buf) out.push(buf);
+    });
+    return out;
+  }
+
+  function songNameById(id) {
+    let name = id;
+    (YZ.albums || []).forEach(al => (al.songs || []).forEach(s => {
+      const key = (s.n || '').toLowerCase().replace(/[^a-z0-9ぁ-んァ-ヶ一-龥]+/g, '-').replace(/^-|-$/g, '');
+      if (key === id) name = s.n;
+    }));
+    return name;
+  }
+
+  function renderPost(id) {
+    const box = $('#post-body');
+    if (!box) return;
+    const n = NEWS.find(x => x.id === id);
+    if (!n) {
+      box.innerHTML = '<p class="nf__say">这条资讯没有找到。可能链接过期了，<a href="#/news">回资讯列表</a>。</p>';
+      return;
+    }
+    const cat = (NEWS_CATS.find(c => c.key === n.cat) || {}).label || n.cat;
+    const refs = [];
+    (function () {
+      const r = n.refs || {};
+      if (r.tour) {
+        const t = (YZ.tours || []).find(x => x.id === r.tour);
+        if (t) refs.push('<a href="#/tour">巡演 · ' + esc(t.name) + '</a>');
+      }
+      if (r.album) {
+        const al = (YZ.albums || []).find(x => x.key === r.album);
+        if (al) refs.push('<a href="#/works">专辑 · ' + esc(al.name) + '</a>');
+      }
+      if (r.song) refs.push('<a href="#/songs">曲库 · ' + esc(songNameById(r.song)) + '</a>');
+    })();
+
+    box.innerHTML =
+      '<p class="post__crumb"><a href="#/news">资讯</a> · ' + esc(cat) + '</p>' +
+      '<h1>' + esc(n.title) + '</h1>' +
+      '<p class="post__meta mono">' + esc(fmt(n.date)) + '　' + esc(cat) +
+      (n.tags || []).map(t => '　#' + esc(t)).join('') + '</p>' +
+      (n.image ? '<figure class="post__fig">' + pic(n.image.replace(/\.(jpg|png)$/, ''), n.title) + '</figure>' : '') +
+      '<p class="post__lead">' + esc(n.summary || '') + '</p>' +
+      (n.bodyText ? splitBody(n.bodyText) : (n.body || [])).map(p => '<p>' + esc(p) + '</p>').join('') +
+      (refs.length ? '<p class="post__refs">相关：' + refs.join('　·　') + '</p>' : '') +
+      '<p class="post__src">来源：<a href="' + esc(n.sourceUrl) + '" target="_blank" rel="noopener">' + esc(n.sourceName) + '</a>' +
+      '　｜　抓取 / 校对：' + esc(n.updated || '') + '　｜　状态：已发布</p>' +
+      '<p class="post__back"><a href="#/news">← 回资讯列表</a></p>';
+  }
+
+  /* 专辑详情 */
+  function renderAlbum(key) {
+    const box = $('#album-body');
+    if (!box) return;
+    const al = (YZ.albums || []).find(x => x.key === key);
+    if (!al) { box.innerHTML = '<p class="nf__say">没有找到这张专辑。<a href="#/works">回作品</a></p>'; return; }
+    const mvs = (window.YZ_MV || []).filter(m => (m.t || '').toLowerCase().indexOf(String(al.name).toLowerCase()) >= 0);
+    const news = (window.YZ_NEWS || []).filter(n => (n.refs || {}).album === key);
+    const songs = (al.songs || []).slice().sort((x, y) => (y.c || 0) - (x.c || 0));
+    document.title = esc(al.name) + '｜作品｜ライブ・レシート';
+    box.innerHTML =
+      '<p class="post__crumb"><a href="#/works">作品</a> · 专辑</p>' +
+      '<div class="alb-detail">' +
+      '<figure class="alb-detail__cv">' + pic('img/albums/' + al.key, al.name + ' 封面') + '</figure>' +
+      '<div class="alb-detail__meta">' +
+      '<h1>' + esc(al.name) + '</h1><p class="jp">' + esc(al.jp || '') + '</p>' +
+      '<p class="mono">' + esc(String(al.year)) + '　' + esc(al.date || '') + '　' + (al.count || 0) + ' 曲</p>' +
+      '<p class="post__lead">' + esc(al.story || '') + '</p>' +
+      '<p class="mono">收录曲里被现场演奏最多的是：' + esc(songs.slice(0, 3).map(s => s.n + '（' + (s.c || 0) + ' 次）').join('、') || '—') + '</p>' +
+      '</div></div>' +
+      '<h2 class="sec-h"><span class="no">01</span>曲目 · 现场次数</h2>' +
+      '<ol class="trk">' + (al.songs || []).map((s, i) =>
+        '<li><span class="mono">' + String(i + 1).padStart(2, '0') + '</span><b>' + esc(s.n) + '</b>' +
+        '<span class="mono">' + (s.c || 0) + ' 次</span><span class="mono dim">最近 ' + esc(s.last || '—') + '</span></li>').join('') + '</ol>' +
+      (mvs.length ? '<h2 class="sec-h"><span class="no">02</span>影像</h2><div class="mvs">' + mvs.map(m =>
+        '<a class="mv" href="' + esc(m.u) + '" target="_blank" rel="noopener">' + pic(m.img.replace(/\.(jpg|png)$/, ''), m.t) +
+        '<span class="mv__t">' + esc(m.t) + '</span></a>').join('') + '</div>' : '') +
+      (news.length ? '<h2 class="sec-h"><span class="no">03</span>相关资讯</h2><div class="news-rel">' + news.map(n =>
+        '<a href="#/news/' + esc(n.id) + '"><time class="mono">' + esc(fmt(n.date)) + '</time>' + esc(n.title) + '</a>').join('') + '</div>' : '');
+  }
+
+  /* 歌曲详情 */
+  function renderSong(id) {
+    const box = $('#song-body');
+    if (!box) return;
+    const name = id;
+    let found = null, album = null;
+    (YZ.albums || []).forEach(al => (al.songs || []).forEach(s => {
+      const key = (s.n || '').toLowerCase().replace(/[^a-z0-9ぁ-んァ-ヶ一-龥]+/g, '-').replace(/^-|-$/g, '');
+      if (key === id) { found = s; album = al; }
+    }));
+    if (!found) { box.innerHTML = '<p class="nf__say">没有找到这首歌。<a href="#/songs">回曲库</a></p>'; return; }
+    const shows = [];
+    (YZ.ghost || []).forEach(s => { if ((s.s || []).indexOf(found.n) >= 0 || (s.e || []).indexOf(found.n) >= 0) shows.push({ d: s.d, v: s.v, r: s.r, tour: '2026 TOUR / GHOST' }); });
+    (YZ.world || []).forEach(s => { if ((s.s || []).indexOf(found.n) >= 0) shows.push({ d: s.d, v: s.v, r: s.r, tour: '2025 WORLD TOUR / JUNK' }); });
+    shows.sort((x, y) => (x.d < y.d ? 1 : -1));
+    const mv = (window.YZ_MV || []).find(m => (m.t || '').toLowerCase() === String(found.n).toLowerCase());
+    document.title = esc(found.n) + '｜曲库｜ライブ・レシート';
+    box.innerHTML =
+      '<p class="post__crumb"><a href="#/songs">曲库</a> · ' + esc(album.name) + '</p>' +
+      '<h1 class="song-h1">' + esc(found.n) + '</h1>' +
+      '<p class="post__meta mono">' + esc(album.name) + ' · ' + esc(String(album.year)) + '　现场 ' + (found.c || 0) + ' 次' +
+      '　最近 ' + esc(found.last || '—') + '</p>' +
+      (mv ? '<p class="post__refs"><a href="' + esc(mv.u) + '" target="_blank" rel="noopener">官方 MV ↗</a></p>' : '') +
+      '<h2 class="sec-h"><span class="no">01</span>现场记录 · ' + shows.length + ' 场</h2>' +
+      '<ol class="shows-mini">' + shows.map(s =>
+        '<li><span class="mono">' + esc(fmt(s.d)) + '</span>' + esc(s.v) + '<span class="dim">' + esc(s.r) + ' · ' + esc(s.tour) + '</span></li>').join('') + '</ol>' +
+      '<p class="post__src">统计范围：本站收录的 22 场逐场曲序；未收录场次不计入。</p>';
+  }
+
   function boot() {
     try {
       loadState();
@@ -1113,10 +1262,13 @@
       renderReportIntro();
       bindReportData();
       renderNews();
+      if ((location.hash || '').indexOf('#/news/') === 0) renderPost((location.hash || '').slice(7));
       renderExtra();
       renderLinks();
       renderVisual();
       renderPerson();
+      if ((location.hash || '').indexOf('#/album/') === 0) renderAlbum((location.hash || '').slice(8));
+      if ((location.hash || '').indexOf('#/song/') === 0) renderSong((location.hash || '').slice(7));
       renderReceiptFilters();
       renderPicker();
       drawAll();

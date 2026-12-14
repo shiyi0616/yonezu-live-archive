@@ -11,13 +11,13 @@
 <meta property="og:title" content="米津玄師 现场档案｜把小票留给去过的现场">
 <meta property="og:description" content="159 场公演、曲序、巡演地图，和一张可以保存的小票。">
 <meta property="og:url" content="https://shiyi0616.github.io/yonezu-live-archive/">
-<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png?v=20261214g">
+<meta property="og:image" content="https://shiyi0616.github.io/yonezu-live-archive/og.png?v=20261214i">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="apple-touch-icon" href="favicon.svg?v=20261214g">
+<link rel="apple-touch-icon" href="favicon.svg?v=20261214i">
   <link rel="icon" href="img/logo/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="img/logo/favicon-180.png">
-<link rel="stylesheet" href="style.css?v=20261214g">
-<link rel="stylesheet" href="theme.css?v=20261214g">
+<link rel="stylesheet" href="style.css?v=20261214i">
+<link rel="stylesheet" href="theme.css?v=20261214i">
 </head>
 <body>
 <div class="art-bg" aria-hidden="true"></div>
@@ -46,6 +46,14 @@
     </details>
   </nav>
 </header>
+
+<nav class="tabbar" aria-label="底部导航">
+  <a href="#/home"><span>首</span>首页</a>
+  <a href="#/live"><span>壱</span>现场</a>
+  <a href="#/works"><span>参</span>作品</a>
+  <a href="#/news"><span>陸</span>资讯</a>
+  <a href="#/more" class="tabbar__more"><span>末</span>更多</a>
+</nav>
 
 <main id="main" class="wrap">
 
@@ -384,6 +392,15 @@
     <ol class="tl" id="person-tl"></ol>
   </section>
 
+
+  <!-- 资讯详情 -->
+  <section class="view" id="v-post">
+    <article class="post" id="post-body"></article>
+  </section>
+
+  <section class="view" id="v-album"><article class="post" id="album-body"></article></section>
+  <section class="view" id="v-song"><article class="post" id="song-body"></article></section>
+
   <!-- 附录 -->
   <section class="view" id="v-extra">
     <div class="view-h">
@@ -456,14 +473,16 @@
 
 </main>
 
-<footer class="foot">
+<footer class="foot" id="foot">
   <nav class="foot-nav" aria-label="次级导航">
     <a href="#/receipt">小票</a><a href="#/archive">年表</a><a href="#/works">作品</a>
     <a href="#/tour">巡演</a><a href="#/songs">曲库</a><a href="#/compare">巡演对比</a>
     <a href="#/report">年度报告</a><a href="#/news">资讯</a><a href="#/links">资源</a>
     <a href="#/extra">附录</a><a href="#/about">关于</a>
   </nav>
-  <p>米津玄師 ライブ・レシート · LIVE RECEIPT　© 2026 十一</p>
+  <p class="foot__line">米津玄師 ライブ・レシート · LIVE RECEIPT　© 2026 十一</p>
+  <p class="foot__legal">非官方粉丝档案，与米津玄師本人、所属事务所、Sony Music 及 REISSUE RECORDS、官方商店均无隶属关系。封面、Logo、角色形象、资讯配图的版权归原权利人所有，这里只作非商业展示。</p>
+  <p class="foot__legal">资料来源：OTO SQUARE（セトリ）· REISSUE RECORDS（官方资讯与视觉）· Apple Music（专辑与封面）· 各媒体公开报道。发现错漏欢迎在 <a href="https://github.com/shiyi0616/yonezu-live-archive/issues" target="_blank" rel="noopener">GitHub Issue</a> 里说一声，或直接看 <a href="https://github.com/shiyi0616/yonezu-live-archive" target="_blank" rel="noopener">仓库</a>。</p>
   <div class="foot__marks" aria-hidden="true">
     <span class="foot__cat catmask" aria-hidden="true"></span>
     <span class="foot__stamp" data-art="stamp" data-art-w="44"></span>
@@ -487,12 +506,13 @@
   </div>
 </aside>
 
-<script src="data.js?v=20261214g"></script>
-<script src="data-add.js?v=20261214g"></script>
-<script src="data-creatives.js?v=20261214g"></script>
-  <script src="data-venues.js?v=20261214g"></script>
-<script src="receipt-core.js?v=20261214g"></script>
-<script src="app.js?v=20261214g"></script>
-<script src="art.js?v=20261214g"></script>
+<script src="data.js?v=20261214i"></script>
+<script src="data-add.js?v=20261214i"></script>
+<script src="data-creatives.js?v=20261214i"></script>
+  <script src="data-news.js?v=20261214i"></script>
+  <script src="data-venues.js?v=20261214i"></script>
+<script src="receipt-core.js?v=20261214i"></script>
+<script src="app.js?v=20261214i"></script>
+<script src="art.js?v=20261214i"></script>
 </body>
 </html>

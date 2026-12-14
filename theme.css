@@ -539,3 +539,76 @@ li.empty { display: flex; align-items: center; gap: 4px; }
 .mark-cat { display: block; width: 208px; max-width: 46%; margin: 18px 0 6px; opacity: .92; }
 .cast-img { width: 46px; height: auto; flex: 0 0 46px; }
 @media (max-width: 860px) { .hero-cat { width: 132px; top: -26px; } .mark-cat { width: 150px; } }
+
+
+/* ══ 资讯详情 ══ */
+.post { max-width: 760px; padding: 6px 0 40px; }
+.post__crumb { margin: 0 0 10px; font-size: 11px; letter-spacing: .12em; color: var(--ink-3); }
+.post__crumb a { color: var(--shu); text-decoration: none; }
+.post h1 { margin: 0 0 12px; font: 400 clamp(24px, 3.4vw, 34px)/1.5 var(--serif); letter-spacing: .03em; }
+.post__meta { margin: 0 0 22px; font-size: 11px; color: var(--ink-3); letter-spacing: .08em; }
+.post__fig { margin: 0 0 24px; }
+.post__fig img { width: 100%; max-height: 440px; object-fit: cover; object-position: center 30%; display: block; border: 1px solid var(--line); background: var(--paper-3); }
+.post__lead { margin: 0 0 18px; font: 400 17px/1.95 var(--serif); color: var(--ink); }
+.post p { margin: 0 0 16px; font-size: 14.5px; line-height: 2.05; color: var(--ink-2); }
+.post__refs { border-top: 1px dashed var(--line); padding-top: 14px; font-size: 13px !important; }
+.post__refs a { color: var(--shu); text-decoration: none; }
+.post__src { margin-top: 22px !important; font-size: 11.5px !important; color: var(--ink-3) !important; line-height: 1.9 !important; }
+.post__src a { color: var(--shu); }
+.post__back { margin-top: 26px !important; font-size: 12px !important; }
+.post__back a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); }
+.nw__meta { margin: 6px 0 0 !important; font-size: 10.5px !important; color: var(--shu) !important; letter-spacing: .06em; }
+
+
+/* ══ 专辑 / 歌曲详情 ══ */
+.alb-detail { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: start; margin: 8px 0 10px; }
+.alb-detail__cv { margin: 0; border: 1px solid var(--line); background: var(--paper-3); padding: 8px; }
+.alb-detail__cv img { width: 100%; height: auto; display: block; }
+.alb-detail__meta h1 { margin: 0 0 4px; font: 400 30px/1.35 var(--serif); letter-spacing: .04em; }
+.alb-detail__meta .jp { margin: 0 0 10px; font-size: 12px; color: var(--ink-3); letter-spacing: .1em; }
+.alb-detail__meta .post__lead { margin: 12px 0 12px; }
+.trk { list-style: none; margin: 8px 0 0; padding: 0; }
+.trk li { display: grid; grid-template-columns: 34px 1fr 76px 110px; gap: 10px; align-items: baseline;
+  padding: 9px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+.trk li b { font-weight: 500; }
+.trk .dim, .shows-mini .dim { color: var(--ink-3); }
+.shows-mini { list-style: none; margin: 8px 0 0; padding: 0; }
+.shows-mini li { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; padding: 8px 0;
+  border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--ink-2); }
+.song-h1 { font: 400 clamp(26px, 4vw, 40px)/1.4 var(--serif); letter-spacing: .04em; margin: 0 0 8px; }
+.news-rel a { display: block; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--ink-2); text-decoration: none; }
+.news-rel a:hover { color: var(--shu); }
+@media (max-width: 760px) { .alb-detail { grid-template-columns: 1fr; } .trk li { grid-template-columns: 28px 1fr 64px; } .trk li .dim { display: none; } }
+
+/* ══ 移动端底部 Tab ══ */
+.tabbar { display: none; }
+@media (max-width: 720px) {
+  .tabbar {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: rgba(244, 239, 226, .96); backdrop-filter: blur(6px);
+    border-top: 1px solid var(--line); padding: 4px 0 6px;
+  }
+  .tabbar a {
+    display: grid; justify-items: center; gap: 2px; padding: 4px 0;
+    font-size: 10.5px; color: var(--ink-3); text-decoration: none; letter-spacing: .06em;
+  }
+  .tabbar a span { font-family: var(--serif); font-size: 13px; color: var(--shu); opacity: .75; }
+  .tabbar a[aria-current="page"] { color: var(--ink); }
+  .tabbar a[aria-current="page"] span { opacity: 1; }
+  body { padding-bottom: 62px; }
+  .nav { display: none; }
+  .top { padding: 10px 0 8px; }
+}
+
+
+/* 页脚：版权与来源 */
+.foot__legal { max-width: 860px; margin: 6px 0 0; font-size: 11px; line-height: 1.95; color: var(--ink-3); }
+.foot__legal a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); }
+.foot__line { margin: 10px 0 0; }
+
+/* 窄屏：三张步骤卡改成竖排 */
+@media (max-width: 720px) {
+  .steps { grid-template-columns: 1fr !important; }
+  .steps > * { border-left: 0 !important; border-top: 1px solid var(--line); padding-left: 0 !important; }
+}
