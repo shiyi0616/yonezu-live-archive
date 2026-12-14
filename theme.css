@@ -804,3 +804,18 @@ b, strong { font-weight: 400; }
 .band__q b { font-weight: 400; color: var(--paper); }
 .quotebar b { font-weight: 400; color: inherit; }
 .hero h1, .view-h h1, .chap__t, .sec-h, .tblock-h h2, .post__h h1 { font-weight: 400; letter-spacing: inherit; }
+
+
+/* 没有封面时：纸面 + 米字，保持卡片高度一致 */
+.alb .cv, .albmin .cv { width: 100%; aspect-ratio: 1 / 1; }
+.alb.imgfail .cv, .albmin.imgfail .cv {
+  position: relative; display: block;
+  background:
+    repeating-linear-gradient(0deg, rgba(21,18,14,.05) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(21,18,14,.05) 0 1px, transparent 1px 5px),
+    var(--paper-2);
+}
+.alb.imgfail .cv::before, .albmin.imgfail .cv::before {
+  content: "米"; position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--serif); font-size: 30px; color: rgba(21,18,14,.28);
+}

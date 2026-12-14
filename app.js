@@ -546,7 +546,7 @@
     if (grid) {
       grid.innerHTML = (YZ.albums || []).slice().sort((a, b) => (b.total || 0) - (a.total || 0)).map(a =>
         '<figure class="alb"><div class="cv">' + pic('img/albums/' + a.key, a.name + ' 封面') +
-        '<span class="yr">' + esc(String(a.year || '')) + '</span></a><figcaption>' +
+        '<span class="yr">' + esc(String(a.year || '')) + '</span></div><figcaption>' +
         '<h3>' + esc(a.name) + '</h3><p class="jp">' + esc(a.jp || '') + '</p>' +
         '<p class="ds">' + esc(a.story || '') + '</p>' +
         '<p class="tk">' + (a.tracks || []).map(esc).join(' / ') + '</p>' +
