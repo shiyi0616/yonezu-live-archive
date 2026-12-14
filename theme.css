@@ -437,3 +437,9 @@ body::before {
 
 .rep-data { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
 .rep-data .btn { font-size: 11.5px; padding: 7px 12px; }
+
+
+/* 首页五个统计：一行放得下 */
+.stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .stats { grid-template-columns: 1fr 1fr; } .stat { padding: 10px 0; } }
