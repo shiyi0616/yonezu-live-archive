@@ -864,3 +864,85 @@ p { margin: 0; }
   .pageh__art svg { width: 74px; }
   .pageh__no { font-size: 64px; opacity: .5; }
 }
+
+
+/* ══ v7 mobile pass ══ */
+html { overflow-x: hidden; }
+.chars { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.charc { min-width: 0; }
+.charc__a { min-width: 0; overflow: hidden; }
+.charc__a svg, .charc__a img { max-width: 100%; height: auto; max-height: 96px; width: auto; }
+.hero__in, .teaser, .tk, .tk__left, .tk__right { min-width: 0; }
+
+@media (max-width: 640px) {
+  body { font-size: 14px; line-height: 1.9; }
+  .hero__in { height: 100%; min-height: 0; }
+  .hero__wire { left: -20%; right: -20%; }
+
+  /* 触摸目标 ≥ 40px */
+  .btn, .chip, .tabs button, .fld select, .fld input { min-height: 40px; }
+  .btn--xs { min-height: 36px; padding: 8px 12px; }
+  .chip { padding: 8px 13px; }
+  .fld select, .fld input { padding-top: 10px; padding-bottom: 10px; font-size: 14px; }
+  .fld > span { font-size: 10px; }
+  .tabs { gap: 18px; padding-bottom: 2px; }
+  .tabs button { padding: 10px 0; font-size: 13.5px; }
+  .hdr__ic, .burger { width: 40px; height: 40px; }
+
+  /* 拍扁多余空白 */
+  .pageh { padding: 38px 0 26px; }
+  .sec { padding: 38px 0 34px; }
+  .sec__head { gap: 8px; margin-bottom: 18px; }
+  .sec__no { font-size: 52px; top: -6px; }
+  .hero__in { padding: 30px 0 46px; }
+  .hero h1 { margin: 14px 0 10px; }
+  .hero__paper { width: 236px; }
+  .hero__art { height: 330px; }
+  .marq { padding: 10px 0; }
+  .stats .stat b { font-size: 26px; }
+
+  /* 小票页：筛选两列、预览卡片贴边 */
+  .flt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .flt .fld { min-width: 0; }
+  .flt .fld--grow { grid-column: 1 / -1; }
+  .flt select, .flt input { width: 100%; max-width: 100%; }
+  .tk { padding: 18px 0 40px; gap: 18px; }
+  .tk__right .rcpanel { padding: 14px; }
+  .tk__fields { gap: 8px; }
+  .tk__btns .btn { flex: 1 1 46%; }
+  .pk { padding: 10px 2px; gap: 8px; }
+  .pk__d { font-size: 12.5px; }
+  .pk small { font-size: 11px; }
+
+  /* 列表行：日期/地点/歌名别挤成一列 */
+  .showrow { grid-template-columns: minmax(0, 1fr) auto; }
+  .nrow__t { font-size: 17px; }
+  .songrow { font-size: 13px; }
+  .albcard p { font-size: 12px; }
+  .room h3 { font-size: 19px; }
+  .room p { font-size: 12.5px; }
+  .ftr__in { gap: 18px; }
+  .ov__b { max-height: 88vh; overflow-y: auto; }
+}
+
+@media (max-width: 400px) {
+  .flt { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hero__paper { width: 214px; }
+  .hero__cat { width: 100px; }
+  .hero h1 { font-size: clamp(24px, 7.6vw, 34px) !important; }
+}
+
+
+/* 小票页窄屏：文案避开猫图、日期列不换行 */
+@media (max-width: 640px) {
+  .pageh__p { max-width: calc(100% - 104px); }
+  .pageh__art img { max-width: 92px !important; }
+  .pk { grid-template-columns: 20px 118px minmax(0, 1fr) 22px; gap: 8px; padding: 10px 2px; }
+  .pk__d { white-space: nowrap; font: 400 10.5px/1.5 var(--mono); }
+  .pk__d small { font-size: 9.5px; }
+  .pk__t small { font-size: 10px; line-height: 1.55; }
+  .pk__star { font-size: 16px; padding: 4px; }
+  .tk__right { margin-top: 2px; }
+  .rcpanel { padding: 12px; }
+  .tk__btns .btn { min-height: 40px; }
+}
