@@ -117,8 +117,20 @@
   }
 
   /* ───────── home ───────── */
+
+  function newsImg(n, sizes) {
+    if (!n || !n.image) return '';
+    const src = esc(n.image);
+    if (Array.isArray(n.resp) && n.resp.length) {
+      const base = esc(String(n.image).replace(/\.jpg$/, ''));
+      const cand = n.resp.map(w => base + '-' + w + '.webp ' + w + 'w').join(',');
+      return '<img src="' + src + '" srcset="' + cand + '" sizes="' + esc(sizes) + '" alt="" loading="lazy" decoding="async"' + imgFail + '>';
+    }
+    return '<img src="' + src + '" alt="" loading="lazy" decoding="async"' + imgFail + '>';
+  }
+
   function newsCard(n) { return  '<a class="ncard" href="#/post/' + encodeURIComponent(n.id) + '">' +
-      '<div class="ncard__img' + (n.image ? '' : ' noimg') + '">' + (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy"' + imgFail + '>' : '') + '</div>' +
+      '<div class="ncard__img' + (n.image ? '' : ' noimg') + '">' + (n.image ? newsImg(n, '(max-width:640px) 92vw, (max-width:1100px) 46vw, 360px') : '') + '</div>' +
       '<div class="ncard__b"><div class="ncard__d"><span>' + fmt(n.date) + '</span><span class="tag">' + esc(catName(n.cat)) + '</span></div>' +
       '<h3>' + esc(n.title) + '</h3><p>' + esc(n.summary || '') + '</p>' +
       '<div class="ncard__tags">' + (n.tags || []).map(t => '#' + esc(t)).join(' ') + '</div></div></a>'; }
@@ -522,5 +534,5 @@ return '' +
   }
 
   /* expose */
-  Object.assign(V7, { openShow, openAlbum, openSong, openChar, openCity, togglePick, catName, archiveHTML, songTable, opt, optAll, coverSrc, imgFail, mvFor, setlistHTML, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES, liveFiltered });
+  Object.assign(V7, { openShow, openAlbum, openSong, openChar, openCity, togglePick, catName, archiveHTML, songTable, opt, optAll, coverSrc, imgFail, mvFor, setlistHTML, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES, liveFiltered, newsImg });
 })();

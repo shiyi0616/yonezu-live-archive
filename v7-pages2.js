@@ -64,7 +64,7 @@
 
   function newsRow(n) {
     return '<button class="nrow" data-act="post" data-id="' + esc(n.id) + '">' +
-      '<div class="nrow__im' + (n.image ? '' : ' noimg') + '">' + (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy"' + imgFail + '>' : '') + '</div>' +
+      '<div class="nrow__im' + (n.image ? '' : ' noimg') + '">' + (n.image ? (V7.newsImg ? V7.newsImg(n, '(max-width:640px) 120px, 190px') : '<img src="' + esc(n.image) + '" alt="" loading="lazy"' + imgFail + '>') : '') + '</div>' +
       '<div class="nrow__b"><div class="nrow__d"><span>' + fmt(n.date) + '</span><span class="tag">' + esc(CAT_NAME[n.cat] || n.cat || '') + '</span>' +
       (n.status && n.status !== 'published' && n.status !== '已发布' ? '<span class="tag">' + esc(n.status) + '</span>' : '') + '</div>' +
       '<h3>' + esc(n.title) + '</h3><p>' + esc(n.summary || '') + '</p>' +
@@ -74,7 +74,7 @@
   function newsListHTML() {
     const f = state.news, q = (f.q || '').trim().toLowerCase();
     let list = NEWS.filter(n => (f.cat === 'all' || n.cat === f.cat) &&
-      (!q || [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' ').toLowerCase().includes(q)));
+      (!q || [n.title, n.summary, (n.tags || []).join(' ')].join(' ').toLowerCase().includes(q)));
     if (!list.length) return '<div class="empty"><div class="art" aria-hidden="true">' + art('ghost', { w: 84 }) + '</div>这个分类下还没有条目。</div>';
     return list.map(newsRow).join('');
   }
@@ -140,7 +140,8 @@
   P.post = function () {
     const n = NEWS.find(x => x.id === state.postId);
     if (!n) return '<div class="wrap empty" style="padding:60px 0">这篇记录不在档案里。<a href="#/record" style="color:var(--shu)">回到记录 →</a></div>';
-    const paras = (n.body && n.body.length ? n.body : String(n.bodyText || '').split(/\n+/)).filter(Boolean);
+    const bodyStr = (n.body && n.body.length ? n.body.join('\n\n') : (n.bodyText || (window.YZ_NEWS_BODY && window.YZ_NEWS_BODY[n.id]) || ''));
+    const paras = bodyStr.split(/\n+/).filter(Boolean);
     const rel = [];
     const refs = Array.isArray(n.refs) ? n.refs : Object.keys(n.refs || {}).map(k => ({ type: k, value: String(n.refs[k]), label: String(n.refs[k]) }));
     refs.forEach(r => {
@@ -155,7 +156,7 @@
       '<h1>' + esc(n.title) + '</h1>' +
       '<div class="artp__m"><span>' + fmt(n.date) + '</span><span>' + esc(CAT_NAME[n.cat] || n.cat || '') + '</span><span>' + esc(n.sourceName || '') + '</span><span>状态：' + esc(n.status === 'published' ? '已发布' : (n.status || '已发布')) + '</span></div>' +
       (n.image ? '<figure class="artp__img"><img src="' + esc(n.image) + '" alt="" loading="lazy"></figure>' : '') +
-      '<div class="artp__body">' + paras.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>' +
+      '<div class="artp__body">' + (paras.length ? paras.map(p => '<p>' + esc(p) + '</p>').join('') : '<p class="note">正在加载原文…</p>') + '</div>' +
       '<div class="artp__tags">' + (n.tags || []).map(t => '<span>#' + esc(t) + '</span>').join('') + '</div>' +
       (rel.length ? '<div class="artp__rel">' + rel.join('') + '</div>' : '') +
       '<div class="artp__src">来源：' + (n.sourceUrl ? '<a href="' + esc(n.sourceUrl) + '" target="_blank" rel="noopener">' + esc(n.sourceName || '官方原文') + ' ↗</a>' : esc(n.sourceName || '—')) +
