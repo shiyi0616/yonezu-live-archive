@@ -19,6 +19,7 @@
     receipt: ['ticket', null], about: ['more', 'about'], compare: ['more', 'compare'], report: ['more', 'report']
   };
   let pendingTab = null;
+  let pendingNewsCat = null;
   function parseHash() {
     const raw = (location.hash || '').replace(/^#\/?/, '');
     const parts = raw.split('/');
@@ -29,6 +30,7 @@
       name = r;
     }
     if (name === 'post') return { route: 'post', postId: decodeURIComponent(parts.slice(1).join('/') || '') };
+    if (name === 'record' && parts[1] && ['release', 'tour', 'media', 'interview', 'goods'].indexOf(parts[1]) >= 0) { pendingNewsCat = parts[1]; return { route: 'record', postId: null }; }
     if (ROUTES.indexOf(name) >= 0) return { route: name, postId: null };
     return { route: 'home', postId: null };
   }
@@ -62,6 +64,7 @@
     opts = opts || {};
     const info = parseHash();
     state.route = info.route;
+    if (pendingNewsCat) { state.news.cat = pendingNewsCat; state.tabs.record = 'news'; pendingNewsCat = null; }
     state.postId = info.postId;
     const fn = P[info.route] || P.home;
     const view = $('#view');

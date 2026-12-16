@@ -8,7 +8,8 @@
   const VEN = window.YZ_VEN || {};
   const LINKS = window.YZ_LINKS || [];
   const NEWS = (window.YZ_NEWS || []).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const MVS = window.YZ_MV || [];
+  const MVS = (window.YZ_MV || []).slice();
+  (window.YZ_MV_NEWS_ADDED || []).forEach(m => { if (!MVS.some(x => x.u === m.u || x.t === m.t)) MVS.push(m); });
   const CRE = window.YZ_CREATIVES || [];
   const LAND = window.YZ_LAND || '';
   const GHOST_SHOWS = (YZ.ghost || []).map((x, i) => Object.assign({}, x, { id: 'g' + i, kind: 'ghost', city: x.r, country: '日本', status: '已确认', verified: true }));

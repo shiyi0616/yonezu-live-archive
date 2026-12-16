@@ -123,7 +123,7 @@
         '<div class="chips" role="group" aria-label="资讯分类">' + cats.map(([k, l]) => '<button class="chip' + (state.news.cat === k ? ' on' : '') + '" data-act="news-cat" data-key="' + k + '" aria-pressed="' + (state.news.cat === k) + '">' + l + ' <span>' + (k === 'all' ? NEWS.length : NEWS.filter(n => n.cat === k).length) + '</span></button>').join('') + '</div>' +
         '<div class="flt" style="margin-top:12px"><label class="fld fld--grow"><span>搜索</span><input type="search" id="news-q" value="' + esc(state.news.q) + '" placeholder="标题 / 摘要 / 标签"></label></div>' +
         '<div id="news-list">' + newsListHTML() + '</div>' +
-        '<p class="note" style="margin-top:18px">资讯来自官网 REISSUE RECORDS 的公开条目，逐条附原文与抓取日期。抓取 / 校对：2026-12-14。</p>' +
+        '<p class="note" style="margin-top:18px">资讯来自官网 REISSUE RECORDS 的公开条目，逐条附原文与抓取日期。抓取 / 校对：2026-12-16。</p>' +
         '</div></section>';
     }
     return '<header class="pageh"><div class="wrap pageh__in">' +
@@ -142,14 +142,15 @@
     if (!n) return '<div class="wrap empty" style="padding:60px 0">这篇记录不在档案里。<a href="#/record" style="color:var(--shu)">回到记录 →</a></div>';
     const paras = (n.body && n.body.length ? n.body : String(n.bodyText || '').split(/\n+/)).filter(Boolean);
     const rel = [];
-    (n.refs || []).forEach(r => {
+    const refs = Array.isArray(n.refs) ? n.refs : Object.keys(n.refs || {}).map(k => ({ type: k, value: String(n.refs[k]), label: String(n.refs[k]) }));
+    refs.forEach(r => {
       if (r.type === 'song' && SONGS.some(s => s.name === r.label || s.name === r.value)) rel.push('<a href="#/songs" data-act="song" data-name="' + esc(r.value || r.label) + '">曲目 · ' + esc(r.label || r.value) + '</a>');
       else if (r.type === 'album') rel.push('<a href="#/works" data-act="album" data-key="' + esc(r.value || r.label) + '">作品 · ' + esc(r.label) + '</a>');
       else if (r.type === 'tour') rel.push('<a href="#/live">巡演 · ' + esc(r.label) + '</a>');
       else if (r.type === 'venue') rel.push('<a href="#/live">会場 · ' + esc(r.label) + '</a>');
       else if (r.label || r.value) rel.push('<span style="font:400 11px/1 var(--sans);color:var(--ink3);padding:8px 12px;border:1px dashed var(--line2)">相关 · ' + esc(r.label || r.value) + '</span>');
     });
-    return '<article class="artp"><div class="wrap"><div class="artp__b">' +
+    return '<article class="artp paper"><div class="wrap"><div class="artp__b">' +
       '<div class="pageh__jp">RECORD / 記録</div>' +
       '<h1>' + esc(n.title) + '</h1>' +
       '<div class="artp__m"><span>' + fmt(n.date) + '</span><span>' + esc(CAT_NAME[n.cat] || n.cat || '') + '</span><span>' + esc(n.sourceName || '') + '</span><span>状态：' + esc(n.status === 'published' ? '已发布' : (n.status || '已发布')) + '</span></div>' +
@@ -158,7 +159,7 @@
       '<div class="artp__tags">' + (n.tags || []).map(t => '<span>#' + esc(t) + '</span>').join('') + '</div>' +
       (rel.length ? '<div class="artp__rel">' + rel.join('') + '</div>' : '') +
       '<div class="artp__src">来源：' + (n.sourceUrl ? '<a href="' + esc(n.sourceUrl) + '" target="_blank" rel="noopener">' + esc(n.sourceName || '官方原文') + ' ↗</a>' : esc(n.sourceName || '—')) +
-      '　抓取 / 校对：' + esc(n.updated || '2026-12-14') + '<br>非官方粉丝档案；原文版权归权利人所有。</div>' +
+      '　抓取 / 校对：' + esc(n.updated || '2026-12-16') + '<br>非官方粉丝档案；原文版权归权利人所有。</div>' +
       '<div style="margin-top:20px"><a class="btn btn--sm btn--ghost" href="#/record">← 回记录列表</a></div>' +
       '</div></div></article>';
   };
