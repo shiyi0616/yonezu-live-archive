@@ -5,7 +5,7 @@
   'use strict';
   const V7 = window.V7;
   const P = V7.page, A = V7.after;
-  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, MVS, CRE, LINKS, ADD, ALL_TOURS, TOUR_BY_NAME, GHOST_SHOWS, WORLD_SHOWS, stats, store, persistSel, persistRc, persistFav, opt, coverSrc, imgFail, openShow, openAlbum, openSong, openChar } = V7;
+  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, CRE, LINKS, ADD, ALL_TOURS, TOUR_BY_NAME, GHOST_SHOWS, WORLD_SHOWS, stats, store, persistSel, persistRc, persistFav, opt, coverSrc, imgFail, openShow, openAlbum, openSong, openChar } = V7;
 
   /* ───────── characters ───────── */
   const CHAR_USES = {
@@ -79,6 +79,39 @@
     return list.map(newsRow).join('');
   }
 
+  /* ───────── X timeline ───────── */
+  function xPostCard(p) {
+    const a = XACC[p.acct] || { name: p.acct, handle: p.acct };
+    const imgs = (p.images || []).map(im =>
+      '<a class="xcard__im" href="' + esc(p.url) + '" target="_blank" rel="noopener"><img src="' + esc(im.src) + '"' +
+      (im.srcset ? ' srcset="' + esc(im.srcset) + '" sizes="(max-width:640px) 92vw, 420px"' : '') +
+      ' alt="" loading="lazy" decoding="async"></a>').join('');
+    const st = p.stats || {};
+    return '<article class="xcard">' +
+      '<div class="xcard__t">' +
+        '<span class="xava xava--' + esc(p.acct) + '" aria-hidden="true">' + (p.acct === 'reissuerecords' ? '绒' : '米') + '</span>' +
+        '<span class="xcard__who"><b>' + esc(a.name) + '</b><span>@' + esc(a.handle) + (a.role ? ' · ' + esc(a.role) : '') + '</span></span>' +
+        '<time>' + fmt(p.date) + (p.time ? ' ' + esc(p.time) : '') + '</time>' +
+      '</div>' +
+      (imgs ? '<div class="xcard__imgs xcard__imgs--' + Math.min(p.images.length, 2) + '">' + imgs + '</div>' : '') +
+      '<div class="xcard__body">' +
+        '<p class="xcard__zh">' + esc(p.zh || '') + '</p>' +
+        '<details class="xcard__orig"><summary>原文（日本語）</summary><p>' + esc(p.text) + '</p></details>' +
+        (p.link ? '<a class="xcard__link" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || '链接') + ' ↗</a>' : '') +
+      '</div>' +
+      '<div class="xcard__g">' + (p.tags || []).map(t => '#' + esc(t)).join(' ') +
+        '<span class="xcard__st">♡ ' + (st.love || 0).toLocaleString() + ' · ↻ ' + (st.rt || 0).toLocaleString() + '</span>' +
+        '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">在 X 上打开 ↗</a></div>' +
+      '</article>';
+  }
+
+  function xListHTML() {
+    const acct = state.x.acct || 'all';
+    const list = XPOSTS.filter(p => acct === 'all' || p.acct === acct);
+    if (!list.length) return '<div class="empty">这个账号下还没有收录到条目。</div>';
+    return list.map(xPostCard).join('');
+  }
+
   function mediaHTML() {
     const media = (ADD.media || []);
     if (!media.length) return '<div class="empty">暂时还没有收录采访与出镜。</div>';
@@ -117,6 +150,14 @@
       body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' + visualHTML() + '</div></section>';
     } else if (tab === 'links') {
       body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' + linksHTML() + '</div></section>';
+    } else if (tab === 'x') {
+      const accs = [['all', '全部'], ['hachi_08', '米津玄師 本人'], ['reissuerecords', 'REISSUE RECORDS（绒绒）']];
+      const cur = state.x.acct || 'all';
+      body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' +
+        '<div class="chips" role="group" aria-label="X 账号">' + accs.map(([k, l]) => '<button class="chip' + (cur === k ? ' on' : '') + '" data-act="x-acct" data-key="' + k + '" aria-pressed="' + (cur === k) + '">' + l + ' <span>' + (k === 'all' ? XPOSTS.length : XPOSTS.filter(p => p.acct === k).length) + '</span></button>').join('') + '</div>' +
+        '<div id="x-list" class="xlist">' + xListHTML() + '</div>' +
+        '<p class="note" style="margin-top:18px">来自 X 上的 @hachi_08（米津玄師 本人）与 @reissuerecords（REISSUE RECORDS 公式 / 绒绒）公开推文：保留日文原文并配中文大意，时间、图片与点赞数抓取于 ' + esc((XDATA && XDATA.updated) || '2026-12-17') + '。未登录浏览时 X 只展示最近 5 条左右，不代表全部历史推文；原文版权归权利人所有。</p>' +
+        '</div></section>';
     } else {
       const cats = [['all', '全部'], ['release', '发行'], ['tour', '巡演'], ['media', '媒体'], ['interview', '采访'], ['goods', '周边']];
       body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' +
@@ -132,7 +173,7 @@
       '<div class="pageh__no" aria-hidden="true">陸</div><div class="pageh__art" aria-hidden="true">' + art('fish', { w: 110 }) + '</div>' +
       '</div></header>' +
       '<section class="paper" style="padding-top:8px"><div class="wrap"><div class="tabs" role="tablist">' +
-      [['news', '記録'], ['media', '取材'], ['visual', '写真'], ['links', 'リンク']].map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" data-act="tab" data-group="record" data-key="' + k + '">' + l + '</button>').join('') +
+      [['news', '記録'], ['media', '取材'], ['visual', '写真'], ['links', 'リンク'], ['x', 'X']].map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" data-act="tab" data-group="record" data-key="' + k + '">' + l + '</button>').join('') +
       '</div></div></section>' + body;
   };
 

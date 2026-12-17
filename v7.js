@@ -8,6 +8,9 @@
   const VEN = window.YZ_VEN || {};
   const LINKS = window.YZ_LINKS || [];
   const NEWS = (window.YZ_NEWS || []).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const XDATA = window.YZ_X || null;
+  const XPOSTS = ((XDATA && XDATA.posts) || []).slice().sort((a, b) => ((a.date + (a.time || '')) < (b.date + (b.time || '')) ? 1 : -1));
+  const XACC = (XDATA && XDATA.accounts) || {};
   const MVS = (window.YZ_MV || []).slice();
   (window.YZ_MV_NEWS_ADDED || []).forEach(m => { if (!MVS.some(x => x.u === m.u || x.t === m.t)) MVS.push(m); });
   const CRE = window.YZ_CREATIVES || [];
@@ -106,6 +109,7 @@
     tk: { q: '', year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all' },
     songs: { album: 'all', sort: 'plays', q: '', limit: 40 },
     news: { cat: 'all', q: '' },
+    x: { acct: 'all' },
     cmp: ['ghost', 'world'],
     reportYear: null,
     city: null,
@@ -147,6 +151,7 @@
     ALBUMS.forEach(a => items.push({ k: '作品', t: a.name, s: a.jp + ' · ' + a.year, u: '#/works', q: [a.name, a.jp, a.key, a.year, a.story].join(' '), act: 'album', id: a.key }));
     NEWS.forEach(n => items.push({ k: '记录', t: n.title, s: fmt(n.date) + ' · ' + (n.cat || ''), u: '#/record', q: [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' '), act: 'post', id: n.id }));
     CRE.forEach(c => items.push({ k: '角色', t: c.officialName, s: c.nickname + ' · ' + c.year, u: '#/characters', q: [c.officialName, c.nickname, c.desc].join(' '), act: 'char', id: c.id }));
+    XPOSTS.forEach(p => items.push({ k: 'X', t: String(p.text || '').split('\n')[0].slice(0, 48), s: '@' + p.acct + ' · ' + fmt(p.date), u: p.url, q: [p.text, p.zh, (p.tags || []).join(' '), p.acct].join(' '), act: 'x', id: p.id }));
     Object.keys(VEN).forEach(v => items.push({ k: '会场', t: v, s: VEN[v][0] + ' · ' + VEN[v][1], u: '#/live', q: [v, VEN[v][0], VEN[v][1]].join(' '), act: 'venue', id: v }));
     return items;
   }
@@ -207,6 +212,7 @@
     else if (it.act === 'post') { location.hash = '#/post/' + encodeURIComponent(it.id); }
     else if (it.act === 'char') { if (A.openChar) A.openChar(it.id); }
     else if (it.act === 'venue') { location.hash = '#/live'; state.tabs.live = 'venues'; if (A.go) A.go(); }
+    else if (it.act === 'x') { window.open(it.u, '_blank', 'noopener'); }
   }
 
   /* ── 路由 ── */
@@ -226,7 +232,7 @@
     more: ['その他｜米津玄師 非公式ファンアーカイブ', '巡演对比、观演年报、附录与关于这份档案。'],
     post: ['記事｜米津玄師 非公式ファンアーカイブ', '官方资讯原文与出处。']
   };
-  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, MVS, CRE, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
+  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, CRE, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
     $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, searchGo, doAct, NAV, DOCK, META };
   V7.openChar = V7.openChar || function () {};
 })();

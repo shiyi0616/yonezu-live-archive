@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const V7 = window.V7;
-  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, MVS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, CITY_COORD, VEN, ADD, stats, GHOST_SHOWS, WORLD_SHOWS, YEARS, GHOST_NAME, WORLD_NAME, LAND } = V7;
+  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, CITY_COORD, VEN, ADD, stats, GHOST_SHOWS, WORLD_SHOWS, YEARS, GHOST_NAME, WORLD_NAME, LAND } = V7;
   const P = V7.page = V7.page || {};
   const A = V7.after = V7.after || {};
 
@@ -135,6 +135,27 @@
       '<h3>' + esc(n.title) + '</h3><p>' + esc(n.summary || '') + '</p>' +
       '<div class="ncard__tags">' + (n.tags || []).map(t => '#' + esc(t)).join(' ') + '</div></div></a>'; }
 
+  /* ───── X 近況（官网资讯之外的另一条线，安静地占一格） ───── */
+  function xAva(acct) {
+    return '<span class="xava xava--' + esc(acct) + '" aria-hidden="true">' + (acct === 'reissuerecords' ? '绒' : '米') + '</span>';
+  }
+  function xMiniCard(p) {
+    const a = XACC[p.acct] || { name: p.acct, handle: p.acct };
+    return '<a class="xmini" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
+      '<span class="xmini__hd">' + xAva(p.acct) + '<span class="xmini__who"><b>' + esc(a.name) + '</b><span>@' + esc(a.handle) + (a.role ? ' · ' + esc(a.role) : '') + '</span></span><time>' + fmt(p.date) + '</time></span>' +
+      '<span class="xmini__zh">' + esc(p.zh || p.text) + '</span>' +
+      '<span class="xmini__g">' + (p.tags || []).slice(0, 2).map(t => '#' + esc(t)).join(' ') + ' ↗</span></a>';
+  }
+  function xHomeStrip() {
+    const list = XPOSTS.slice(0, 3);
+    if (!list.length) return '';
+    return '<div class="xstrip" aria-label="X 官方账号最近动态">' +
+      '<div class="xstrip__hd"><span class="xstrip__k" aria-hidden="true">X</span><span class="xstrip__t">官方账号在 X 上说了什么</span>' +
+      '<span class="xstrip__s">@hachi_08 本人 · @reissuerecords 公式 / 绒绒</span>' +
+      '<a class="sec__more" href="#/record/x">全部 ' + XPOSTS.length + ' 条 →</a></div>' +
+      '<div class="xstrip__list">' + list.map(xMiniCard).join('') + '</div></div>';
+  }
+
   function newsHome() {
     const latest = NEWS.slice(0, 9);
     const feat = latest.slice(0, 2);
@@ -159,6 +180,7 @@
             '<div class="newslist__cats">' + cats.map(([k, l]) => '<a href="#/record/' + k + '">' + l + ' <b>' + (counts[k] || 0) + '</b></a>').join('') + '</div>' +
           '</aside>' +
         '</div>' +
+        xHomeStrip() +
       '</div></section>';
   }
 

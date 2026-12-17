@@ -48,6 +48,7 @@
     }
     if (name === 'post') return { route: 'post', postId: decodeURIComponent(parts.slice(1).join('/') || '') };
     if (name === 'record' && parts[1] && ['release', 'tour', 'media', 'interview', 'goods'].indexOf(parts[1]) >= 0) { pendingNewsCat = parts[1]; return { route: 'record', postId: null }; }
+    if (name === 'record' && parts[1] === 'x') return { route: 'record', postId: null, tab: 'x' };
     if (ROUTES.indexOf(name) >= 0) return { route: name, postId: null };
     return { route: 'home', postId: null };
   }
@@ -81,6 +82,7 @@
     opts = opts || {};
     const info = parseHash();
     state.route = info.route;
+    if (info.tab) state.tabs[info.route] = info.tab;
     if (info.route === 'post' && !window.YZ_NEWS_BODY) loadNewsBodies(() => render({ keepScroll: true }));
     if (pendingNewsCat) { state.news.cat = pendingNewsCat; state.tabs.record = 'news'; pendingNewsCat = null; }
     state.postId = info.postId;
@@ -161,6 +163,7 @@
         break;
       }
       case 'news-cat': state.news.cat = key; render({ keepScroll: true }); break;
+      case 'x-acct': state.x.acct = key; render({ keepScroll: true }); break;
       case 'search-open': openSearch(); break;
       case 'burger': {
         const nv = $('.nav');
