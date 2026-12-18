@@ -86,7 +86,7 @@
     .sort((a, b) => (b.yearStart - a.yearStart) || (b.from < a.from ? -1 : 1));
 
   const stats = {
-    shows: (YZ.meta && YZ.meta.showsTotal) || 159,
+    shows: (YZ.meta && YZ.meta.showsTotal) || 161,
     tours: ALL_TOURS.length,
     rec: SHOWS.length,
     songs: SONGS.length,

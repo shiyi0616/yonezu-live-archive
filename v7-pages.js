@@ -40,6 +40,7 @@
       '<span><b>' + ((s.s || []).length + (s.e || []).length) + '</b> 曲</span></div>' +
       setlistHTML(s) +
       (isEst ? '<div class="ov__note">这一场的逐曲顺序来自公开报道与现场记录，其中个别轮换位仍属推定；后续若有更准确的记录会更正。</div>' : '') +
+      (s.note ? '<div class="ov__note">' + esc(s.note) + '</div>' : '') +
       '<div class="ov__note">出典：OTO SQUARE（makeitmetal.jp）「米津玄師のライブ・セトリ一覧」。逐场记录以 2026 GHOST 与 2025 WORLD TOUR 为准。</div>' +
       '<div class="ov__acts"><button class="btn btn--fill btn--sm" data-act="pick" data-id="' + s.id + '">' + (picked ? '✓ 已加入小票' : '加入我的小票') + '</button>' +
       '<a class="btn btn--sm btn--ghost" href="#/live">回到年鑑</a></div>', '公演详情'
@@ -77,8 +78,8 @@
       (mv ? '<div class="ov__note" style="border-left-color:var(--ink)">官方 MV：<a href="' + esc(mv.u) + '" target="_blank" rel="noopener" style="color:var(--shu)">' + esc(mv.t) + ' ↗</a>　' + esc(mv.sub || '') + '</div>' : '') +
       (shows.length ? '<div class="sethead" style="margin-top:18px"><h4>收录的逐场曲序里出现</h4><span>' + shows.length + ' 场</span></div><div style="margin-top:8px">' +
         shows.map(sh => '<button class="showrow" style="grid-template-columns:140px 1fr;border-bottom:1px dashed var(--line)" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '</span><span class="showrow__v">' + esc(sh.v) + '<small>' + esc(sh.city) + '</small></span></button>').join('') + '</div>'
-        : '<div class="ov__note">这首歌出现在了专辑统计里，但在本站收录逐曲的 22 场中没有记录。</div>') +
-      '<div class="ov__note">演奏次数来自 OTO SQUARE 的公开汇总（159 场口径），具体场次只统计本站收录逐曲的 22 场。</div>' +
+        : '<div class="ov__note">这首歌出现在了专辑统计里，但在本站收录逐曲的 24 场中没有记录。</div>') +
+      '<div class="ov__note">演奏次数来自 OTO SQUARE 的公开汇总（161 场口径），具体场次只统计本站收录逐曲的 24 场。</div>' +
       '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/songs">回到曲库</a><a class="btn btn--sm btn--ghost" href="#/ticket">去做一张小票</a></div>', s.name
     );
   }
@@ -106,7 +107,7 @@
       '<div class="ov__k">城市 / ' + esc(info.cn || '') + '</div><h2>' + esc(city) + '</h2>' +
       '<div class="ov__meta"><span><b>' + list.length + '</b> 场</span><span><b>' + uniq(list.map(s => s.v)).length + '</b> 个会场</span></div>' +
       list.map(sh => '<button class="showrow" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '（' + esc(sh.w || '') + '）</span><span class="showrow__v">' + esc(sh.v) + '<small>' + esc(sh.tour) + '</small></span><span class="showrow__st">' + esc(sh.status) + '</span><span class="showrow__c">' + ((sh.s || []).length + (sh.e || []).length) + ' 曲</span></button>').join('') +
-      '<div class="ov__note">逐场数据以本站收录的 22 场为准；其他年份的逐场记录暂缺。</div>', city
+      '<div class="ov__note">逐场数据以本站收录的 24 场为准；其他年份的逐场记录暂缺。</div>', city
     );
   }
 
@@ -225,7 +226,7 @@ return '' +
       '<section class="paper"><div class="wrap" style="padding-top:46px"><div class="stats">' +
         [['shows', '场公演', '收录的全部场次'], ['tours', '轮巡演 / 活动', '含世界巡演、单独公演'], ['rec', '场逐场曲序', '有较完整曲序的场次'], ['songs', '首收录曲目', '曲库里能查到的歌'], ['venues', '个场馆', '同一场馆只算一次']]
           .map(([k, l, d]) => '<div class="stat"><b>' + stats[k] + '</b><span>' + l + '</span><em>' + d + '</em></div>').join('') +
-      '</div><p class="stats-note">到 2026-12-13 为止，公开可查的公演共 159 场；其中 22 场有逐场曲序（2026 GHOST 与 2025 WORLD TOUR），其余按巡演收录「基本セットリスト」，标为参考。曲库里的「場次」也只统计这 22 场。</p></div></section>' +
+      '</div><p class="stats-note">到 2026-12-17 为止，公开可查的公演共 161 场；其中 24 场有逐场曲序（2026 GHOST 与 2025 WORLD TOUR），其余按巡演收录「基本セットリスト」，标为参考。曲库里的「場次」也只统计这 24 场。</p></div></section>' +
       newsHome() +
       '<section class="paper sec" style="padding-top:8px"><div class="wrap sec__in">' +
         '<div class="sec__head"><div><div class="sec__jp">ROOMS</div><h2>从哪一间走进去</h2></div><a class="sec__more" href="#/works">全部作品 →</a></div>' +
@@ -233,7 +234,7 @@ return '' +
           '<a class="room" href="#/' + href + '"><div class="room__art">' + svg + '</div><div class="room__k">' + no + ' / ' + en + '</div><h3>' + name + '</h3><p>' + desc + '</p><span class="room__go">→</span></a>').join('') +
         '</div></div></section>' +
       '<section class="paper sec" style="padding-top:0"><div class="wrap sec__in">' +
-        '<div class="sec__head"><div><div class="sec__jp">SONGS</div><h2>被唱得最多的几首</h2><p class="sec__p">按 159 场公演统计的演奏次数，完整列表在曲库。</p></div><a class="sec__more" href="#/songs">进曲库 →</a></div>' +
+        '<div class="sec__head"><div><div class="sec__jp">SONGS</div><h2>被唱得最多的几首</h2><p class="sec__p">按 161 场公演统计的演奏次数，完整列表在曲库。</p></div><a class="sec__more" href="#/songs">进曲库 →</a></div>' +
         '<div class="toplist">' + top.map((s, i) =>
           '<button class="toprow" data-act="song" data-name="' + esc(s.name) + '"><span class="toprow__n">' + num(i + 1) + '</span>' +
           '<span class="toprow__t">' + esc(s.name) + '</span><span class="toprow__c">' + s.plays + ' 次</span>' +
@@ -476,7 +477,7 @@ return '' +
         '</div></section>';
     } else if (tab === 'venues') {
       body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' + venuesHTML() +
-        '<p class="note" style="margin-top:16px">容量为公开资料整理的参考值（标注「约」），交通信息以场馆官网为准；在册场次只统计本站收录的 22 场。</p></div></section>';
+        '<p class="note" style="margin-top:16px">容量为公开资料整理的参考值（标注「约」），交通信息以场馆官网为准；在册场次只统计本站收录的 24 场。</p></div></section>';
     } else {
       body = '<section class="paper sec" style="padding-top:20px"><div class="wrap">' +
         '<div class="flt" id="live-flt">' +
@@ -487,7 +488,7 @@ return '' +
           '<label class="fld fld--grow"><span>搜索</span><input type="search" data-flt="q" value="' + esc(f.q) + '" placeholder="场馆 / 城市 / 巡演 / 日期"></label>' +
         '</div>' +
         '<div id="live-list">' + archiveHTML() + '</div>' +
-        '<p class="note" style="margin-top:20px">有逐场曲序的只有 2026 GHOST 与 2025 WORLD TOUR 共 22 场；更早的巡演收的是「基本セットリスト」，标为参考。逐场来源：OTO SQUARE（makeitmetal.jp）。</p>' +
+        '<p class="note" style="margin-top:20px">有逐场曲序的只有 2026 GHOST 与 2025 WORLD TOUR 共 24 场；更早的巡演收的是「基本セットリスト」，标为参考。逐场来源：OTO SQUARE（makeitmetal.jp）。</p>' +
         '</div></section>';
     }
     return '<header class="pageh"><div class="wrap pageh__in">' +
@@ -528,7 +529,7 @@ return '' +
     const maxC = top[0] ? top[0].plays : 1;
     return '<header class="pageh"><div class="wrap pageh__in">' +
       '<div class="pageh__jp">SONG DATABASE / 歌</div><h1>歌</h1>' +
-      '<p class="pageh__p">每一首歌被唱过几次、最近一次在哪、收在哪张专辑。数字来自 OTO SQUARE 的 159 场汇总；逐场出现记录只覆盖本站收录的 22 场。</p>' +
+      '<p class="pageh__p">每一首歌被唱过几次、最近一次在哪、收在哪张专辑。数字来自 OTO SQUARE 的 161 场汇总；逐场出现记录只覆盖本站收录的 24 场。</p>' +
       '<div class="pageh__no" aria-hidden="true">四</div><div class="pageh__art" aria-hidden="true">' + art('fish', { w: 110 }) + '</div>' +
       '</div></header>' +
       '<section class="paper sec" style="padding-top:26px"><div class="wrap">' +
@@ -543,7 +544,7 @@ return '' +
         '<label class="fld fld--grow"><span>搜索</span><input type="search" data-sflt="q" value="' + esc(state.songs.q) + '" placeholder="曲名 / 专辑"></label>' +
       '</div>' +
       '<div id="song-table">' + songTable() + '</div>' +
-      '<p class="note" style="margin-top:18px">「場次」指这 159 场里被演奏过几次，不是只在 22 场里数的；逐场曲序页里能点开具体场次。</p>' +
+      '<p class="note" style="margin-top:18px">「場次」指这 161 场里被演奏过几次，不是只在 24 场里数的；逐场曲序页里能点开具体场次。</p>' +
       '</div></section>';
   };
 
