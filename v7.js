@@ -13,7 +13,6 @@
   const XACC = (XDATA && XDATA.accounts) || {};
   const MVS = (window.YZ_MV || []).slice();
   (window.YZ_MV_NEWS_ADDED || []).forEach(m => { if (!MVS.some(x => x.u === m.u || x.t === m.t)) MVS.push(m); });
-  const CRE = window.YZ_CREATIVES || [];
   const LAND = window.YZ_LAND || '';
   const GHOST_SHOWS = (YZ.ghost || []).map((x, i) => Object.assign({}, x, { id: 'g' + i, kind: 'ghost', city: x.r, country: '日本', status: '已确认', verified: true }));
   const WORLD_SHOWS = (YZ.world || []).map((x, i) => Object.assign({}, x, { id: 'w' + i, kind: 'world', city: x.city, country: String(x.r || '').split('・')[0], status: x.verified ? '已确认' : '推定' }));
@@ -150,7 +149,6 @@
     SONGS.forEach(n => items.push({ k: '曲目', t: n.name, s: n.albums.join(' / ') + ' · ' + n.plays + ' 回', u: '#/songs', q: n.name + ' ' + n.albums.join(' ') + ' ' + n.plays, act: 'song', id: n.name }));
     ALBUMS.forEach(a => items.push({ k: '作品', t: a.name, s: a.jp + ' · ' + a.year, u: '#/works', q: [a.name, a.jp, a.key, a.year, a.story].join(' '), act: 'album', id: a.key }));
     NEWS.forEach(n => items.push({ k: '记录', t: n.title, s: fmt(n.date) + ' · ' + (n.cat || ''), u: '#/record', q: [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' '), act: 'post', id: n.id }));
-    CRE.forEach(c => items.push({ k: '角色', t: c.officialName, s: c.nickname + ' · ' + c.year, u: '#/characters', q: [c.officialName, c.nickname, c.desc].join(' '), act: 'char', id: c.id }));
     XPOSTS.forEach(p => items.push({ k: 'X', t: String(p.text || '').split('\n')[0].slice(0, 48), s: '@' + p.acct + ' · ' + fmt(p.date), u: p.url, q: [p.text, p.zh, (p.tags || []).join(' '), p.acct].join(' '), act: 'x', id: p.id }));
     Object.keys(VEN).forEach(v => items.push({ k: '会场', t: v, s: VEN[v][0] + ' · ' + VEN[v][1], u: '#/live', q: [v, VEN[v][0], VEN[v][1]].join(' '), act: 'venue', id: v }));
     return items;
@@ -179,7 +177,7 @@
       list = searchItems.filter(i => i.k === '场次').slice(0, 4)
         .concat(searchItems.filter(i => i.k === '曲目').slice(0, 3))
         .concat(searchItems.filter(i => i.k === '作品').slice(0, 3));
-      box.innerHTML = '<div class="search__hint" style="border:0">随便搜点什么 · 场合 / 曲名 / 专辑 / 资讯 / 角色</div>' +
+      box.innerHTML = '<div class="search__hint" style="border:0">随便搜点什么 · 场合 / 曲名 / 专辑 / 资讯</div>' +
         list.map((i, idx) => searchRow(i, idx)).join('');
       searchSel = list.length ? 0 : -1;
       return;
@@ -210,7 +208,6 @@
     else if (it.act === 'song') { if (A.openSong) A.openSong(it.id); }
     else if (it.act === 'album') { if (A.openAlbum) A.openAlbum(it.id); }
     else if (it.act === 'post') { location.hash = '#/post/' + encodeURIComponent(it.id); }
-    else if (it.act === 'char') { if (A.openChar) A.openChar(it.id); }
     else if (it.act === 'venue') { location.hash = '#/live'; state.tabs.live = 'venues'; if (A.go) A.go(); }
     else if (it.act === 'x') { window.open(it.u, '_blank', 'noopener'); }
   }
@@ -218,21 +215,19 @@
   /* ── 路由 ── */
   const NAV = [
     ['', '扉', 'HOME'], ['works', '作品', 'WORKS'], ['live', '現場', 'LIVE'], ['songs', '歌', 'SONGS'],
-    ['characters', 'キャラ', 'CHARACTERS'], ['record', '記録', 'RECORD'], ['ticket', '小票', 'RECEIPT'], ['more', 'その他', 'MORE']
+    ['record', '記録', 'RECORD'], ['ticket', '小票', 'RECEIPT'], ['more', 'その他', 'MORE']
   ];
   const DOCK = [['', '扉', '首页'], ['works', '作品', '作品'], ['live', '現場', '现场'], ['songs', '歌', '曲库'], ['record', '記録', '记录'], ['ticket', '小票', '小票'], ['more', 'その他', '更多']];
   const META = {
-    home: ['ライブ・レシート｜米津玄師 非公式ファンアーカイブ', '把听过的歌、去过的城市、站在身边的人，收进一张能存下来的纸里。米津玄師 现场年表、曲库、地图、角色与小票工房。'],
+    home: ['ライブ・レシート｜米津玄師 非公式ファンアーカイブ', '把听过的歌、去过的城市、站在身边的人，收进一张能存下来的纸里。米津玄師 现场年表、曲库、地图与小票工房。'],
     works: ['作品｜米津玄師 非公式ファンアーカイブ', '专辑、单曲、影像与提供曲。封面都是他自己画的。'],
     live: ['現場｜米津玄師 非公式ファンアーカイブ', '按年份翻开的演出记录：逐场曲序、基本セットリスト（参考）、场馆与地图。'],
     songs: ['歌｜米津玄師 非公式ファンアーカイブ', '每一首歌被唱过几次、最近一次在哪。现场曲库。'],
-    characters: ['キャラクター｜米津玄師 非公式ファンアーカイブ', 'とんがりくん、リイシューねこちゃん、ティースくん……住在这个档案里的小家伙们。'],
     record: ['記録｜米津玄師 非公式ファンアーカイブ', '官方资讯、视觉档案与官方链接，逐条附原文与抓取日期。'],
     ticket: ['小票工房｜米津玄師 非公式ファンアーカイブ', '勾选你去过的现场，生成一张属于自己的小票。数据只存在这台设备上。'],
     more: ['その他｜米津玄師 非公式ファンアーカイブ', '巡演对比、观演年报、附录与关于这份档案。'],
     post: ['記事｜米津玄師 非公式ファンアーカイブ', '官方资讯原文与出处。']
   };
-  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, CRE, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
+  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
     $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, searchGo, doAct, NAV, DOCK, META };
-  V7.openChar = V7.openChar || function () {};
 })();

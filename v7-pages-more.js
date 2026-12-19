@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const V7 = window.V7;
-  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, CRE, LINKS, ADD, ALL_TOURS, TOUR_BY_NAME, GHOST_SHOWS, WORLD_SHOWS, stats, store, persistSel, persistRc, persistFav, opt, coverSrc, imgFail, openShow, openAlbum, openSong, openChar , optAll, num, setlistHTML, mvFor, openCity, togglePick, catName, xAva, xMiniCard, newsCard, xHomeStrip, newsHome, newsImg , CAT_NAME, newsRow, newsListHTML, xPostCard, xListHTML, mediaHTML, visualHTML, linksHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, archiveHTML, songTable, liveFiltered, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES } = V7;
+  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, LINKS, ADD, ALL_TOURS, TOUR_BY_NAME, GHOST_SHOWS, WORLD_SHOWS, stats, store, persistSel, persistRc, persistFav, opt, coverSrc, imgFail, openShow, openAlbum, openSong, optAll, num, setlistHTML, mvFor, openCity, togglePick, catName, xAva, xMiniCard, newsCard, xHomeStrip, newsHome, newsImg , CAT_NAME, newsRow, newsListHTML, xPostCard, xListHTML, mediaHTML, visualHTML, linksHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, archiveHTML, songTable, liveFiltered, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES } = V7;
   const P = V7.page = V7.page || {};
   const A = V7.after = V7.after || {};
 
@@ -147,17 +147,11 @@
     return '<div class="aboutx">' +
       '<div class="lead">想把看过的现场、听过的歌和去过的城市，<br>整理成一张能保存的小票。</div>' +
       '<h3>这是什么</h3>' +
-      '<p>米津玄師 的非官方粉丝档案：2010 年至今的巡演、场次与曲序，专辑与单曲，官方公开的资讯与画面，和几枚他自己画的小角色。没有后端，也不上传任何记录。</p>' +
+      '<p>米津玄師 的非官方粉丝档案：2010 年至今的巡演、场次与曲序，专辑与单曲，官方公开的资讯与画面。没有后端，也不上传任何记录。</p>' +
       '<h3>怎么用</h3>' +
-      '<p>去「小票」勾选看过的公演，挑一张纸、写上名字，存成图片或分享；在「現場」按年翻场次，点开一场看完整曲序；「歌」里能查一首歌被唱过几次；「作品」「記録」「キャラクター」则收着封面、原文和小家伙们。</p>' +
+      '<p>去「小票」勾选看过的公演，挑一张纸、写上名字，存成图片或分享；在「現場」按年翻场次，点开一场看完整曲序；「歌」里能查一首歌被唱过几次；「作品」「記録」则收着封面与原文。</p>' +
       '<h3>数据与版权</h3>' +
-      '<p>场次与曲序整理自 OTO SQUARE（makeitmetal.jp）的セトリ一覧；世界巡演参考官方公告与公演报道；专辑与封面来自 Apple Music 公开页；资讯与配图来自官网 REISSUE RECORDS 与官方 YouTube。校对日期 2026-12-18。能逐场核到的标「已确认」，只有一轮巡演共用曲序的标「推定」，两者不混用；曲库演奏次数统计 159 场口径，逐场只统计收录的 22 场。不放整首歌词，不卖票，也不代表官方口径。</p>' +
-      '<h3>他们住在这里</h3>' +
-      '<div class="castgrid">' +
-        '<button class="cast" data-act="char" data-id="cre-ghost"><span>' + art('ghost', { w: 44 }) + '</span><span><b>卑微君 · とんがりくん</b><small>页头电线后头那只，404 也会出来带你回去</small></span></button>' +
-        '<button class="cast" data-act="char" data-id="cre-cat"><span><img src="img/logo/cat-ink.png" alt="" style="width:44px;display:block"></span><span><b>绒绒 · リイシューねこちゃん</b><small>蹲在小票上沿的猫，米津玄師 自己画的</small></span></button>' +
-        '<button class="cast" data-act="char" data-id="cre-teeth"><span>' + art('teeth', { w: 40 }) + '</span><span><b>ティースくん</b><small>一颗长着腿的小臼齿</small></span></button>' +
-      '</div>' +
+      '<p>场次与曲序整理自 OTO SQUARE（makeitmetal.jp）的セトリ一覧；世界巡演参考官方公告与公演报道；专辑与封面来自 Apple Music 公开页；资讯与配图来自官网 REISSUE RECORDS 与官方 YouTube。校对日期 2026-12-18。能逐场核到的标「已确认」，只有一轮巡演共用曲序的标「推定」，两者不混用；曲库演奏次数统计 161 场口径，逐场只统计收录的 24 场。不放整首歌词，不卖票，也不代表官方口径。</p>' +
       '<h3>其他</h3>' +
       '<p>发现记错、漏记、来源对不上，欢迎在 <a href="https://github.com/shiyi0616/yonezu-live-archive/issues" target="_blank" rel="noopener">GitHub Issue</a> 里说一声，或直接去仓库看数据文件自己改。这是一份业余时间整理的档案，不完美，但会一直修。</p>' +
       '</div>';

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const V7 = window.V7;
-  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, CITY_COORD, VEN, ADD, stats, GHOST_SHOWS, WORLD_SHOWS, YEARS, GHOST_NAME, WORLD_NAME, LAND , opt, optAll, coverSrc, imgFail, num, setlistHTML, mvFor, openShow, openAlbum, openSong, openChar, openCity, togglePick, catName , CAT_NAME, newsRow, newsListHTML, xPostCard, xListHTML, mediaHTML, visualHTML, linksHTML, compareHTML, tourKey, tourSets, reportSet, drawReport, reportHTML, extraHTML, aboutHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, archiveHTML, songTable, liveFiltered, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES } = V7;
+  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, CITY_COORD, VEN, ADD, stats, GHOST_SHOWS, WORLD_SHOWS, YEARS, GHOST_NAME, WORLD_NAME, LAND , opt, optAll, coverSrc, imgFail, num, setlistHTML, mvFor, openShow, openAlbum, openSong, openCity, togglePick, catName , CAT_NAME, newsRow, newsListHTML, xPostCard, xListHTML, mediaHTML, visualHTML, linksHTML, compareHTML, tourKey, tourSets, reportSet, drawReport, reportHTML, extraHTML, aboutHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, archiveHTML, songTable, liveFiltered, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES } = V7;
   const P = V7.page = V7.page || {};
   const A = V7.after = V7.after || {};
 
@@ -78,11 +78,10 @@
     const latest = NEWS.slice(0, 3);
     const top = SONGS.slice(0, 5);
     const maxC = top[0] ? top[0].plays : 1;
-    const marq = 'ライブ・レシート <i>◆</i> 米津玄師 <i>◆</i> LIVE RECEIPT <i>◆</i> とんがりくん <i>◆</i> リイシューねこちゃん <i>◆</i> 歌と現場と街の記憶 <i>◆</i> ';
+    const marq = 'ライブ・レシート <i>◆</i> 米津玄師 <i>◆</i> LIVE RECEIPT <i>◆</i> 歌と現場と街の記憶 <i>◆</i> ';
     const rooms = [
       ['works', '弐', '作品', 'WORKS', '专辑、单曲、影像，和那些他自己画的封面。', art('halftone', { w: 150, cols: 10, rows: 8, gap: 9 })],
-      ['live', '参', '現場', 'LIVE', '按年份翻开的演出记录，和一张张还没标完的地图。', art('pole', { w: 150 })],
-      ['characters', '伍', 'キャラ', 'CHARACTERS', 'とんがりくん、绒绒、ティースくん——住在这里的小家伙们。', art('ghost', { w: 110 })]
+      ['live', '参', '現場', 'LIVE', '按年份翻开的演出记录，和一张张还没标完的地图。', art('pole', { w: 150 })]
     ];
 return '' +
       '<section class="hero" id="hero">' +

@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-creatives.js', 'data-land.js'];
+const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js'];
 const GHOST_NAME = '米津玄師 2026 TOUR / GHOST';
 const WORLD_NAME = 'KENSHI YONEZU 2025 WORLD TOUR / JUNK';
 const errors = [];
@@ -40,7 +40,6 @@ function main() {
   const NEWS = w.YZ_NEWS || [];
   const BODY = w.YZ_NEWS_BODY || {};
   const X = w.YZ_X || {};
-  const CRE = w.YZ_CREATIVES || [];
 
   /* ── 基本结构 ── */
   if (!Array.isArray(YZ.ghost)) err('YZ.ghost 不是数组');
@@ -48,7 +47,6 @@ function main() {
   if (!Array.isArray(YZ.albums)) err('YZ.albums 不是数组');
   if (!Array.isArray(YZ.tours)) err('YZ.tours 不是数组');
   if (!Array.isArray(NEWS)) err('YZ_NEWS 不是数组');
-  if (!Array.isArray(CRE)) err('YZ_CREATIVES 不是数组');
   if (!YZ.meta) err('缺少 YZ.meta');
 
   const ghost = YZ.ghost || [];
@@ -149,14 +147,6 @@ function main() {
     }
   }
 
-  /* ── 角色 ── */
-  const creIds = new Set();
-  for (const c of CRE) {
-    if (!c.id) { err('角色缺少 id'); continue; }
-    if (creIds.has(c.id)) err(`角色 id 重复：${c.id}`);
-    creIds.add(c.id);
-  }
-
   /* ── 统计自动重算（与 v7.js 的派生公式保持一致） ── */
   const refTours = tours.filter(t => t.name !== WORLD_NAME && t.name !== '米津玄師 2025 WORLD TOUR / JUNK');
   const allToursCount = 1 + 1 + refTours.length;            // ghost + world + 参考巡演
@@ -192,7 +182,6 @@ function main() {
   console.log(`  场馆             ${computed.venues} 个`);
   console.log(`  资讯             ${NEWS.length} 条（最新 ${latest.news}）`);
   console.log(`  X 推文           ${xPosts.length} 条`);
-  console.log(`  角色             ${CRE.length} 位`);
   console.log(`  最新场次         ${latest.show}`);
   for (const m of warnings) console.log('⚠ ' + m);
   if (errors.length) {

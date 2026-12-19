@@ -10,12 +10,12 @@
     document.documentElement.setAttribute('data-err', (e.message || 'err') + ' @' + (e.lineno || 0));
   });
 
-  const ROUTES = ['home', 'works', 'live', 'songs', 'characters', 'record', 'more', 'ticket', 'post'];
+  const ROUTES = ['home', 'works', 'live', 'songs', 'record', 'more', 'ticket', 'post'];
   const routeHash = r => r === 'home' ? '#/' : '#/' + r;
 
   const LEGACY = {
     archive: ['live', 'archive'], tour: ['live', 'map'], venues: ['live', 'venues'],
-    news: ['record', 'news'], visual: ['record', 'visual'], person: ['characters', null],
+    news: ['record', 'news'], visual: ['record', 'visual'], person: ['home', null],
     receipt: ['ticket', null], about: ['more', 'about'], compare: ['more', 'compare'], report: ['more', 'report']
   };
   let pendingTab = null;
@@ -145,7 +145,6 @@
       case 'show': V7.openShow(id); break;
       case 'song': V7.openSong(el.getAttribute('data-name') || id); break;
       case 'album': V7.openAlbum(key); break;
-      case 'char': V7.openChar(id); break;
       case 'city': V7.openCity(el.getAttribute('data-city')); break;
       case 'post': location.hash = '#/post/' + encodeURIComponent(id); break;
       case 'close-modal': closeModal(); break;

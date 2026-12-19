@@ -80,21 +80,6 @@
     );
   }
 
-  function openChar(id) {
-    const c = (V7.CRE || []).find(x => x.id === id);
-    if (!c) return;
-    const big = c.motif === 'cat' ? '<img src="img/logo/cat-ink.png" alt="' + esc(c.officialName) + '" style="width:220px;max-width:100%;height:auto;display:block">' : art(c.motif, { w: 220 });
-    V7.openModal(
-      '<div class="ov__k">キャラクター / ' + esc(c.type || '') + '</div>' +
-      '<div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center">' +
-      '<div class="art" style="flex:0 0 170px;color:var(--ink)">' + big + '</div>' +
-      '<div style="flex:1 1 260px"><h2 style="padding:0">' + esc(c.officialName) + '</h2>' +
-      '<div class="ov__sub">' + esc(c.nickname || '') + ' · ' + esc(c.year || '') + '</div>' +
-      '<p style="font-size:12.5px;line-height:2;color:var(--ink2)">' + esc(c.desc || '') + '</p></div></div>' +
-      '<div class="ov__note">出典：' + (c.sourceUrl ? '<a href="' + esc(c.sourceUrl) + '" target="_blank" rel="noopener" style="color:var(--shu)">' + esc(c.sourceName || 'source') + ' ↗</a>' : esc(c.sourceName || '')) + '<br>' + esc(c.copyright || '') + '</div>', c.officialName
-    );
-  }
-
   function openCity(city) {
     const list = SHOWS.filter(s => s.city === city).sort((a, b) => a.d < b.d ? 1 : -1);
     if (!list.length) return;
@@ -126,5 +111,5 @@
     return opt([['all', label]].concat(list.map(x => [x, x])), cur);
   }
 
-  Object.assign(V7, { coverSrc, imgFail, num, setlistHTML, mvFor, openShow, openAlbum, openSong, openChar, openCity, togglePick, catName, opt, optAll });
+  Object.assign(V7, { coverSrc, imgFail, num, setlistHTML, mvFor, openShow, openAlbum, openSong, openCity, togglePick, catName, opt, optAll });
 })();
