@@ -76,6 +76,7 @@
       const cur = (k === '' && r === 'home') || (k && k === r) || (r === 'post' && k === 'record');
       if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    $$('.ng').forEach(g => g.classList.toggle('is-cur', !!g.querySelector('[data-nav][aria-current="page"]')));
   }
 
   function render(opts) {

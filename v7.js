@@ -220,7 +220,7 @@
     ['', '扉', 'HOME'], ['works', '作品', 'WORKS'], ['live', '現場', 'LIVE'], ['songs', '歌', 'SONGS'],
     ['characters', 'キャラ', 'CHARACTERS'], ['record', '記録', 'RECORD'], ['ticket', '小票', 'RECEIPT'], ['more', 'その他', 'MORE']
   ];
-  const DOCK = [['', '扉', 'HOME'], ['works', '作品', 'WORKS'], ['live', '現場', 'LIVE'], ['ticket', '小票', 'RECEIPT'], ['more', 'その他', 'MORE']];
+  const DOCK = [['', '扉', '首页'], ['works', '作品', '作品'], ['live', '現場', '现场'], ['songs', '歌', '曲库'], ['record', '記録', '记录'], ['ticket', '小票', '小票'], ['more', 'その他', '更多']];
   const META = {
     home: ['ライブ・レシート｜米津玄師 非公式ファンアーカイブ', '把听过的歌、去过的城市、站在身边的人，收进一张能存下来的纸里。米津玄師 现场年表、曲库、地图、角色与小票工房。'],
     works: ['作品｜米津玄師 非公式ファンアーカイブ', '专辑、单曲、影像与提供曲。封面都是他自己画的。'],

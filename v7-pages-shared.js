@@ -1,0 +1,130 @@
+/* v7 shared — helpers, overlays, option builders (split from v7-pages.js) */
+(function () {
+  'use strict';
+  const V7 = window.V7;
+  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, CITY_COORD, VEN, ADD, stats, GHOST_SHOWS, WORLD_SHOWS, YEARS, GHOST_NAME, WORLD_NAME, LAND } = V7;
+
+  /* ───────── shared bits ───────── */
+  const coverSrc = (key, size) => size ? 'img/albums/' + key + '-' + size + '.webp' : 'img/albums/' + key + '.jpg';
+  const imgFail = ' onerror="this.onerror=null;this.parentNode.classList.add(\'noimg\');this.remove()"';
+  const num = n => String(n).padStart(2, '0');
+
+  function setlistHTML(s) {
+    const main = (s.s || []).slice(), enc = (s.e || []).slice();
+    const li = (arr, cls) => arr.map((n, i) => '<li class="' + cls + '"><i>' + num(i + 1) + '</i><span>' + esc(n) + '</span></li>').join('');
+    return '<div class="sethead"><h4>本編</h4><span>' + main.length + ' 曲</span></div>' +
+      '<ol class="setlist">' + li(main, '') + '</ol>' +
+      (enc.length ? '<div class="sethead"><h4>アンコール</h4><span>' + enc.length + ' 曲</span></div><ol class="setlist">' + li(enc, 'is-enc') + '</ol>' : '');
+  }
+
+  function mvFor(name) {
+    return (MVS || []).find(m => m.t === name) || (MVS || []).find(m => name.indexOf(m.t) >= 0) || null;
+  }
+
+  /* ───────── overlays ───────── */
+  function openShow(id) {
+    const s = BY_ID.get(id);
+    if (!s) return;
+    const picked = state.sel.has(s.id);
+    const isEst = s.status === '推定';
+    V7.openModal(
+      '<div class="ov__k">公演 / ' + esc(s.kind === 'ghost' ? '2026 TOUR / GHOST' : '2025 WORLD TOUR / JUNK') + '</div>' +
+      '<h2>' + esc(s.v) + '</h2>' +
+      '<div class="ov__sub">' + fmt(s.d) + '（' + esc(s.w || '') + '）' + esc(s.time || '') + ' · ' + esc(s.city) + ' · ' + esc(s.country) + '</div>' +
+      '<div class="ov__meta"><span>' + esc(s.tour) + '</span><span>曲序 <b>' + esc(s.status) + '</b></span>' +
+      '<span><b>' + (s.s || []).length + '</b> 本編 + <b>' + (s.e || []).length + '</b> 返场</span>' +
+      '<span><b>' + ((s.s || []).length + (s.e || []).length) + '</b> 曲</span></div>' +
+      setlistHTML(s) +
+      (isEst ? '<div class="ov__note">这一场的逐曲顺序来自公开报道与现场记录，其中个别轮换位仍属推定；后续若有更准确的记录会更正。</div>' : '') +
+      (s.note ? '<div class="ov__note">' + esc(s.note) + '</div>' : '') +
+      '<div class="ov__note">出典：OTO SQUARE（makeitmetal.jp）「米津玄師のライブ・セトリ一覧」。逐场记录以 2026 GHOST 与 2025 WORLD TOUR 为准。</div>' +
+      '<div class="ov__acts"><button class="btn btn--fill btn--sm" data-act="pick" data-id="' + s.id + '">' + (picked ? '✓ 已加入小票' : '加入我的小票') + '</button>' +
+      '<a class="btn btn--sm btn--ghost" href="#/live">回到年鑑</a></div>', '公演详情'
+    );
+  }
+
+  function openAlbum(key) {
+    const a = ALBUMS.find(x => x.key === key);
+    if (!a) return;
+    const songs = (a.songs || []).slice().sort((x, y) => (y.c || 0) - (x.c || 0));
+    V7.openModal(
+      '<div class="ov__k">作品 / ' + esc(a.year || '') + '</div>' +
+      '<div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap">' +
+      '<div style="flex:0 0 190px;max-width:190px" class="noimg"><img src="' + coverSrc(a.key, 480) + '" alt="' + esc(a.name) + '" style="width:100%;display:block;box-shadow:0 8px 24px rgba(0,0,0,.25)"' + imgFail + '></div>' +
+      '<div style="flex:1 1 280px;min-width:0"><h2 style="padding:0">' + esc(a.name) + '</h2>' +
+      '<div class="ov__sub">' + esc(a.jp || '') + ' · ' + esc(a.date || a.year || '') + ' · ' + (a.count || (a.songs || []).length) + ' 曲' + (a.total ? ' · 现场演奏 ' + a.total + ' 次' : '') + '</div>' +
+      '<p style="font-size:12.5px;line-height:2;color:var(--ink2)">' + esc(a.story || '') + '</p></div></div>' +
+      ((a.tracks || []).length ? '<div class="reflabel">代表曲</div><div class="rchips">' + a.tracks.map(t => '<span class="rchip">' + esc(t) + '</span>').join('') + '</div>' : '') +
+      '<div class="sethead" style="margin-top:22px"><h4>收录曲目</h4><span>' + songs.length + ' 首</span></div>' +
+      '<ol class="setlist" style="margin-top:6px">' + songs.map(t => '<li><i>—</i><span>' + esc(t.n) + '</span><i style="margin-left:auto;color:var(--ink3)">' + (t.c || 0) + '×</i></li>').join('') + '</ol>' +
+      '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/songs" data-act="go-album" data-key="' + a.key + '">在曲库筛选这张专辑</a>' +
+      '<a class="btn btn--sm btn--ghost" href="#/live">看现场记录</a></div>', a.name
+    );
+  }
+
+  function openSong(name) {
+    const s = SONGS.find(x => x.name === name);
+    if (!s) return;
+    const shows = (SONG_SHOWS.get(name) || []).slice().sort((a, b) => a.d < b.d ? 1 : -1);
+    const mv = mvFor(name);
+    V7.openModal(
+      '<div class="ov__k">曲目 / ' + esc(s.albums.join(' · ')) + '</div>' +
+      '<h2>' + esc(s.name) + '</h2>' +
+      '<div class="ov__meta"><span>收录 <b>' + esc(s.albums.join(' / ')) + '</b></span><span>被唱过 <b>' + s.plays + '</b> 次</span>' + (s.last ? '<span>最近 <b>' + fmt(s.last) + '</b></span>' : '') + '</div>' +
+      (mv ? '<div class="ov__note" style="border-left-color:var(--ink)">官方 MV：<a href="' + esc(mv.u) + '" target="_blank" rel="noopener" style="color:var(--shu)">' + esc(mv.t) + ' ↗</a>　' + esc(mv.sub || '') + '</div>' : '') +
+      (shows.length ? '<div class="sethead" style="margin-top:18px"><h4>收录的逐场曲序里出现</h4><span>' + shows.length + ' 场</span></div><div style="margin-top:8px">' +
+        shows.map(sh => '<button class="showrow" style="grid-template-columns:140px 1fr;border-bottom:1px dashed var(--line)" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '</span><span class="showrow__v">' + esc(sh.v) + '<small>' + esc(sh.city) + '</small></span></button>').join('') + '</div>'
+        : '<div class="ov__note">这首歌出现在了专辑统计里，但在本站收录逐曲的 24 场中没有记录。</div>') +
+      '<div class="ov__note">演奏次数来自 OTO SQUARE 的公开汇总（161 场口径），具体场次只统计本站收录逐曲的 24 场。</div>' +
+      '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/songs">回到曲库</a><a class="btn btn--sm btn--ghost" href="#/ticket">去做一张小票</a></div>', s.name
+    );
+  }
+
+  function openChar(id) {
+    const c = (V7.CRE || []).find(x => x.id === id);
+    if (!c) return;
+    const big = c.motif === 'cat' ? '<img src="img/logo/cat-ink.png" alt="' + esc(c.officialName) + '" style="width:220px;max-width:100%;height:auto;display:block">' : art(c.motif, { w: 220 });
+    V7.openModal(
+      '<div class="ov__k">キャラクター / ' + esc(c.type || '') + '</div>' +
+      '<div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center">' +
+      '<div class="art" style="flex:0 0 170px;color:var(--ink)">' + big + '</div>' +
+      '<div style="flex:1 1 260px"><h2 style="padding:0">' + esc(c.officialName) + '</h2>' +
+      '<div class="ov__sub">' + esc(c.nickname || '') + ' · ' + esc(c.year || '') + '</div>' +
+      '<p style="font-size:12.5px;line-height:2;color:var(--ink2)">' + esc(c.desc || '') + '</p></div></div>' +
+      '<div class="ov__note">出典：' + (c.sourceUrl ? '<a href="' + esc(c.sourceUrl) + '" target="_blank" rel="noopener" style="color:var(--shu)">' + esc(c.sourceName || 'source') + ' ↗</a>' : esc(c.sourceName || '')) + '<br>' + esc(c.copyright || '') + '</div>', c.officialName
+    );
+  }
+
+  function openCity(city) {
+    const list = SHOWS.filter(s => s.city === city).sort((a, b) => a.d < b.d ? 1 : -1);
+    if (!list.length) return;
+    const info = CITY_COORD[city] || {};
+    V7.openModal(
+      '<div class="ov__k">城市 / ' + esc(info.cn || '') + '</div><h2>' + esc(city) + '</h2>' +
+      '<div class="ov__meta"><span><b>' + list.length + '</b> 场</span><span><b>' + uniq(list.map(s => s.v)).length + '</b> 个会场</span></div>' +
+      list.map(sh => '<button class="showrow" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '（' + esc(sh.w || '') + '）</span><span class="showrow__v">' + esc(sh.v) + '<small>' + esc(sh.tour) + '</small></span><span class="showrow__st">' + esc(sh.status) + '</span><span class="showrow__c">' + ((sh.s || []).length + (sh.e || []).length) + ' 曲</span></button>').join('') +
+      '<div class="ov__note">逐场数据以本站收录的 24 场为准；其他年份的逐场记录暂缺。</div>', city
+    );
+  }
+
+  function togglePick(id) {
+    if (state.sel.has(id)) state.sel.delete(id); else state.sel.add(id);
+    V7.persistSel();
+    return state.sel.has(id);
+  }
+
+
+  function catName(cat) {
+    return ({ release: '发行', tour: '巡演', media: '媒体', interview: '采访', goods: '周边' })[cat] || (cat || '');
+  }
+
+  /* helpers */
+  function opt(pairs, cur) {
+    return pairs.map(([v, l]) => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>').join('');
+  }
+  function optAll(cur, label, list) {
+    return opt([['all', label]].concat(list.map(x => [x, x])), cur);
+  }
+
+  Object.assign(V7, { coverSrc, imgFail, num, setlistHTML, mvFor, openShow, openAlbum, openSong, openChar, openCity, togglePick, catName, opt, optAll });
+})();

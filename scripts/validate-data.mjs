@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+/* data 校验：曲序 ↔ 曲库一致、日期/场馆唯一、统计自动重算、基础结构与图片文件检查
+ * 用法：node scripts/validate-data.mjs
+ * 任何一处不一致都会以非零退出码结束，并逐条列出错误。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-creatives.js', 'data-land.js'];
+const GHOST_NAME = '米津玄師 2026 TOUR / GHOST';
+const WORLD_NAME = 'KENSHI YONEZU 2025 WORLD TOUR / JUNK';
+const errors = [];
+const warnings = [];
+const err = m => errors.push(m);
+const warn = m => warnings.push(m);
+
+function loadData() {
+  const sandbox = { window: {} };
+  sandbox.window = sandbox;
+  const ctx = vm.createContext(sandbox);
+  for (const f of DATA_FILES) {
+    const fp = path.join(ROOT, f);
+    if (!fs.existsSync(fp)) { err(`缺少数据文件 ${f}`); continue; }
+    try { vm.runInContext(fs.readFileSync(fp, 'utf8'), ctx, { filename: f }); }
+    catch (e) { err(`${f} 解析失败：${e.message}`); }
+  }
+  return sandbox;
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isValidDate = s => DATE_RE.test(String(s || '')) && !Number.isNaN(Date.parse(String(s) + 'T00:00:00Z'));
+const isFile = rel => fs.existsSync(path.join(ROOT, rel));
+
+function main() {
+  const w = loadData();
+  const YZ = w.YZ || {};
+  const NEWS = w.YZ_NEWS || [];
+  const BODY = w.YZ_NEWS_BODY || {};
+  const X = w.YZ_X || {};
+  const CRE = w.YZ_CREATIVES || [];
+
+  /* ── 基本结构 ── */
+  if (!Array.isArray(YZ.ghost)) err('YZ.ghost 不是数组');
+  if (!Array.isArray(YZ.world)) err('YZ.world 不是数组');
+  if (!Array.isArray(YZ.albums)) err('YZ.albums 不是数组');
+  if (!Array.isArray(YZ.tours)) err('YZ.tours 不是数组');
+  if (!Array.isArray(NEWS)) err('YZ_NEWS 不是数组');
+  if (!Array.isArray(CRE)) err('YZ_CREATIVES 不是数组');
+  if (!YZ.meta) err('缺少 YZ.meta');
+
+  const ghost = YZ.ghost || [];
+  const world = YZ.world || [];
+  const albums = YZ.albums || [];
+  const tours = YZ.tours || [];
+
+  /* ── 专辑 / 曲库 ── */
+  const albumSongs = new Map();   // 歌名 -> [{album, c, last}]
+  const albumKeys = new Set();
+  for (const a of albums) {
+    if (!a.key || !a.name) { err(`专辑缺少 key/name：${JSON.stringify(a).slice(0, 60)}`); continue; }
+    if (albumKeys.has(a.key)) err(`专辑 key 重复：${a.key}`);
+    albumKeys.add(a.key);
+    if (!Array.isArray(a.songs) || !a.songs.length) { err(`专辑 ${a.name} 没有曲目`); continue; }
+    for (const t of a.songs) {
+      if (!t || !t.n) { err(`专辑 ${a.name} 有无效曲目`); continue; }
+      if (!Number.isFinite(Number(t.c))) err(`专辑 ${a.name} 的「${t.n}」缺少合法演奏次数 c`);
+      if (t.last && !isValidDate(t.last)) err(`专辑 ${a.name} 的「${t.n}」last 日期非法：${t.last}`);
+      if (!albumSongs.has(t.n)) albumSongs.set(t.n, []);
+      albumSongs.get(t.n).push(a.name);
+    }
+  }
+  const songSet = new Set(albumSongs.keys());
+
+  /* ── 场次：曲序 ↔ 曲库、日期/场馆唯一 ── */
+  const seenKey = new Map();
+  const allShows = [];
+  const checkShows = (list, label, wantTour) => {
+    const localSeen = new Map();
+    for (const s of list) {
+      const tag = `${label} ${s && s.d ? s.d : '?'} ${s && s.v ? s.v : ''}`;
+      if (!s || !isValidDate(s.d)) { err(`${tag}：日期非法（应为 YYYY-MM-DD）`); continue; }
+      if (!s.v || !String(s.v).trim()) err(`${tag}：缺少场馆 v`);
+      if (!s.time || !/^\d{1,2}:\d{2}$/.test(String(s.time))) err(`${tag}：时间格式非法：${s.time}`);
+      if (s.tour !== wantTour) err(`${tag}：tour 字段应为「${wantTour}」，实际是「${s.tour}」`);
+      if (!Array.isArray(s.s) || !s.s.length) err(`${tag}：本编曲序 s 为空`);
+      if (!Array.isArray(s.e)) err(`${tag}：返场曲序 e 不是数组`);
+      const arr = [...(s.s || []), ...(s.e || [])];
+      const dupInShow = [...new Set(arr.filter((n, i) => arr.indexOf(n) !== i))];
+      if (dupInShow.length) err(`${tag}：同一场里曲目重复：${dupInShow.join(' / ')}`);
+      for (const n of arr) {
+        if (!songSet.has(n)) err(`${tag}：曲目「${n}」不在曲库中（专辑曲目里找不到）`);
+      }
+      const key = `${s.d}|${s.v}`;
+      if (localSeen.has(key)) err(`${tag}：日期+场馆重复（${label} 内）`);
+      localSeen.set(key, s);
+      if (seenKey.has(key)) err(`${tag}：日期+场馆重复（与 ${seenKey.get(key)} 冲突）`);
+      else seenKey.set(key, tag);
+      allShows.push(Object.assign({}, s, { _kind: label }));
+    }
+  };
+  checkShows(ghost, 'GHOST', GHOST_NAME);
+  checkShows(world, 'WORLD', WORLD_NAME);
+
+  /* ── 巡演表 ── */
+  const tourNames = new Set(), tourIds = new Set();
+  let tourShowsSum = 0;
+  for (const t of tours) {
+    if (!t.id || !t.name) { err(`巡演缺少 id/name：${JSON.stringify(t).slice(0, 60)}`); continue; }
+    if (tourIds.has(t.id)) err(`巡演 id 重复：${t.id}`);
+    tourIds.add(t.id);
+    if (tourNames.has(t.name)) err(`巡演 name 重复：${t.name}`);
+    tourNames.add(t.name);
+    if (!Number.isInteger(t.shows) || t.shows < 1) err(`巡演「${t.name}」shows 不是正整数：${t.shows}`);
+    else tourShowsSum += t.shows;
+    if (!isValidDate(t.from) || !isValidDate(t.to)) err(`巡演「${t.name}」from/to 日期非法：${t.from} ~ ${t.to}`);
+    if (isValidDate(t.from) && isValidDate(t.to) && t.from > t.to) err(`巡演「${t.name}」from 晚于 to`);
+  }
+
+  /* ── 资讯 ── */
+  const newsIds = new Set();
+  for (const n of NEWS) {
+    if (!n.id) { err(`资讯缺少 id：${JSON.stringify(n).slice(0, 60)}`); continue; }
+    if (newsIds.has(n.id)) err(`资讯 id 重复：${n.id}`);
+    newsIds.add(n.id);
+    if (!isValidDate(n.date)) err(`资讯「${n.id}」date 非法：${n.date}`);
+    if (!n.title) err(`资讯「${n.id}」缺少 title`);
+    if (!Array.isArray(n.tags)) err(`资讯「${n.id}」tags 不是数组`);
+    if (!Array.isArray(n.refs)) err(`资讯「${n.id}」refs 不是数组（旧格式会对详情页造成报错）`);
+    if (n.image && !isFile(n.image)) err(`资讯「${n.id}」配图不存在：${n.image}`);
+    if (!(n.id in BODY) && !n.bodyText) warn(`资讯「${n.id}」在 data-news-body.js 中没有正文`);
+    if (n.status && !['published', 'pending'].includes(n.status)) err(`资讯「${n.id}」status 非法：${n.status}`);
+  }
+
+  /* ── X ── */
+  const xPosts = (X && X.posts) || [];
+  const xIds = new Set();
+  for (const p of xPosts) {
+    if (!p.id) { err('X 推文缺少 id'); continue; }
+    if (xIds.has(p.id)) err(`X 推文 id 重复：${p.id}`);
+    xIds.add(p.id);
+    if (p.acct && !(X.accounts && X.accounts[p.acct])) err(`X 推文 ${p.id} 的账号 ${p.acct} 未在 accounts 中登记`);
+    if (!isValidDate(p.date)) err(`X 推文 ${p.id} date 非法：${p.date}`);
+    for (const im of (p.images || [])) {
+      const src = typeof im === 'string' ? im : im.src;
+      if (src && !isFile(src)) err(`X 推文 ${p.id} 图片不存在：${src}`);
+    }
+  }
+
+  /* ── 角色 ── */
+  const creIds = new Set();
+  for (const c of CRE) {
+    if (!c.id) { err('角色缺少 id'); continue; }
+    if (creIds.has(c.id)) err(`角色 id 重复：${c.id}`);
+    creIds.add(c.id);
+  }
+
+  /* ── 统计自动重算（与 v7.js 的派生公式保持一致） ── */
+  const refTours = tours.filter(t => t.name !== WORLD_NAME && t.name !== '米津玄師 2025 WORLD TOUR / JUNK');
+  const allToursCount = 1 + 1 + refTours.length;            // ghost + world + 参考巡演
+  const recShows = ghost.length + world.length;              // 逐场曲序场次
+  const uniqSongs = songSet.size;
+  const uniqVenues = new Set(allShows.map(s => s.v).filter(Boolean)).size;
+  const computed = {
+    shows: tourShowsSum,          // 巡演表口径（YZ.meta.showsTotal）
+    tours: allToursCount,
+    rec: recShows,
+    songs: uniqSongs,
+    venues: uniqVenues
+  };
+  const meta = YZ.meta || {};
+  if (Number(meta.showsTotal) !== computed.shows) err(`meta.showsTotal=${meta.showsTotal} 与巡演表合计 ${computed.shows} 不一致`);
+  if (meta.stats) {
+    if (meta.stats.worldShows != null && Number(meta.stats.worldShows) !== world.length) err(`meta.stats.worldShows=${meta.stats.worldShows} 与世界巡演场次 ${world.length} 不一致`);
+    const worldCities = new Set(world.map(s => s.city).filter(Boolean)).size;
+    if (meta.stats.worldCities != null && Number(meta.stats.worldCities) !== worldCities) err(`meta.stats.worldCities=${meta.stats.worldCities} 与世界巡演城市数 ${worldCities} 不一致`);
+  }
+  const latest = {
+    show: allShows.map(s => s.d).sort().pop() || '',
+    news: NEWS.map(n => n.date).sort().pop() || ''
+  };
+  if (meta.updated && !isValidDate(meta.updated)) err(`meta.updated 日期非法：${meta.updated}`);
+
+  /* ── 报告 ── */
+  console.log('数据统计（自动重算）');
+  console.log(`  公演（巡演表口径） ${computed.shows} 场`);
+  console.log(`  巡演 / 活动      ${computed.tours} 轮`);
+  console.log(`  逐场曲序         ${computed.rec} 场（GHOST ${ghost.length} + WORLD ${world.length}）`);
+  console.log(`  收录曲目         ${computed.songs} 首`);
+  console.log(`  场馆             ${computed.venues} 个`);
+  console.log(`  资讯             ${NEWS.length} 条（最新 ${latest.news}）`);
+  console.log(`  X 推文           ${xPosts.length} 条`);
+  console.log(`  角色             ${CRE.length} 位`);
+  console.log(`  最新场次         ${latest.show}`);
+  for (const m of warnings) console.log('⚠ ' + m);
+  if (errors.length) {
+    console.error(`\n✗ 数据校验失败：${errors.length} 个问题`);
+    for (const m of errors) console.error('  - ' + m);
+    process.exit(1);
+  }
+  console.log('\n✓ 数据校验通过');
+}
+
+try { main(); }
+catch (e) {
+  console.error('✗ 校验脚本异常：' + (e && e.stack || e));
+  process.exit(1);
+}

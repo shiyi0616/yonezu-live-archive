@@ -15,6 +15,7 @@
     gold: '#a9834b'
   };
 
+  const SITE_LABEL = 'shiyi0616.github.io/yonezu-live-archive';
   let DOT = null;
   function dotPattern() {
     if (DOT) return DOT;
@@ -178,6 +179,28 @@
       },
 
       /* 猫脚印：一行小爪 */
+      /* 淡淡的对角水印：非官方粉丝作品 + 站点地址 */
+      watermark() {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const line1 = 'ライブ・レシート · 非官方粉丝作品';
+        for (let row = 0, y = -90; y < 1700; y += 150, row++) {
+          for (let x = -40; x < W + 170; x += 220) {
+            ctx.save();
+            ctx.translate(x + (row % 2 ? 90 : 0), y);
+            ctx.rotate(-Math.PI / 7);
+            ctx.font = '600 7.4px ui-monospace, "Cascadia Mono", monospace';
+            ctx.fillStyle = 'rgba(21,18,14,.045)';
+            ctx.fillText(line1, 0, 0);
+            ctx.font = '600 6.6px ui-monospace, "Cascadia Mono", monospace';
+            ctx.fillStyle = 'rgba(178,56,44,.05)';
+            ctx.fillText(SITE_LABEL, 0, 10);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      },
       paws(x, y, w, n, alpha) {
         ctx.save();
         ctx.globalAlpha = alpha == null ? .18 : alpha;
@@ -254,6 +277,7 @@
 
     function paint() {
       P.begin(C.paper);
+      P.watermark();
       const M = 15, R = W - 15;
       P.dots('米津玄師', (W - 178) / 2, y, 178, 22);
       let yy = y + 26;
@@ -374,6 +398,8 @@
       P.paws(M, yy - 2.4, 42, 6, .2);
       P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品', R, yy, 3.6, 'rgba(21,18,14,.42)', 'right');
       P.text(o.place || '', M, yy, 3.6, 'rgba(21,18,14,.35)');
+      yy += 5.4;
+      P.text(SITE_LABEL, R, yy, 3.2, 'rgba(21,18,14,.38)', 'right');
       return yy + 12;
     }
 
@@ -402,6 +428,7 @@
 
     function paint() {
       P.begin(C.paper2);
+      P.watermark();
       ctx.save();
       ctx.strokeStyle = 'rgba(21,18,14,.5)';
       ctx.lineWidth = 1;
@@ -477,6 +504,8 @@
       P.text(o.name || 'YONEZU FAN', M + 20, y, 5.6, o.name ? C.ink : C.grey, 'left', '400 5.6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
       y += 10;
       P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品 · 请勿当作票务凭证', M, y, 3.8, 'rgba(21,18,14,.45)');
+      y += 5.4;
+      P.text(SITE_LABEL, M, y, 3.4, 'rgba(21,18,14,.38)');
       return y + 14;
     }
 
@@ -501,6 +530,7 @@
 
     function paint() {
       P.begin('#ffffff');
+      P.watermark();
       let y = 26;
       P.text('KENSHI YONEZU — LIVE RECORD', M, y, 5, 'rgba(21,18,14,.55)');
       P.text('NO. ' + no, R, y, 5, 'rgba(21,18,14,.55)', 'right');
@@ -553,6 +583,8 @@
       P.text(o.dateLabel || '', R, y, 5, C.grey, 'right');
       y += 12;
       P.text('UNOFFICIAL FAN RECORD ／ 非官方粉丝作品', M, y, 4, 'rgba(21,18,14,.45)');
+      y += 5.6;
+      P.text(SITE_LABEL, M, y, 3.4, 'rgba(21,18,14,.38)');
       return y + 14;
     }
 

@@ -4,7 +4,6 @@ desktop.ini
 *.psd
 _site_patch.py
 _owner_patch.py
-.github/workflows/
 shots/
 probe_*.html
 _*.py
