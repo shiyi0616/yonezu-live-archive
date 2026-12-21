@@ -89,8 +89,12 @@
       ctx.textBaseline = 'alphabetic';
       let yy = 44;
       ctx.font = '400 10px ui-monospace, monospace'; ctx.fillStyle = '#8a7f70'; ctx.fillText('MY LIVE ' + y, 30, yy); yy += 44;
-      ctx.fillStyle = '#1a1612'; ctx.font = font(30); ctx.fillText(y + ' 年，你去过的现场', 30, yy); yy += 22;
-      ctx.fillStyle = '#8a7f70'; ctx.font = font(10.5); ctx.fillText(fallback ? '还没勾选，先用全部收录场次举例' : '来自这台设备上的小票记录', 30, yy); yy += 34;
+      ctx.fillStyle = '#1a1612'; ctx.font = font(30);
+      const fullTitle = y + ' 年，你去过的现场';
+      const titleLines = ctx.measureText(fullTitle).width > W - 60 ? [y + ' 年，', '你去过的现场'] : [fullTitle];
+      titleLines.forEach(line => { ctx.fillText(line, 30, yy); yy += 36; });
+      yy += 2;
+      ctx.fillStyle = '#8a7f70'; ctx.font = font(10.5); ctx.fillText(fallback ? '还没勾选，先用全部收录场次举例' : '来自这台设备上的小票记录', 30, yy); yy += 30;
       const items = [['公演', st.shows + ' 场'], ['城市', st.cities + ' 座'], ['场馆', st.venues + ' 个'], ['曲', st.songs + ' 首']];
       items.forEach(([k, v]) => {
         ctx.fillStyle = '#4a4238'; ctx.font = font(12); ctx.fillText(k, 30, yy);
