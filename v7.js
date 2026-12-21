@@ -7,6 +7,7 @@
   const ADD = window.YZ_ADD || {};
   const VEN = window.YZ_VEN || {};
   const LINKS = window.YZ_LINKS || [];
+  const UPDATES = (window.YZ_UPDATES || []).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const NEWS = (window.YZ_NEWS || []).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const XDATA = window.YZ_X || null;
   const XPOSTS = ((XDATA && XDATA.posts) || []).slice().sort((a, b) => ((a.date + (a.time || '')) < (b.date + (b.time || '')) ? 1 : -1));
@@ -64,6 +65,17 @@
     if (!SONG_SHOWS.has(n)) SONG_SHOWS.set(n, []);
     SONG_SHOWS.get(n).push(s);
   }));
+  SONG_SHOWS.forEach((list, n) => {
+    const o = songBy.get(n);
+    if (!o) return;
+    const ds = list.map(x => x.d).sort();
+    o.liveFirst = ds[0] || '';
+    o.liveLast = ds[ds.length - 1] || '';
+    o.liveCount = list.length;
+    o.liveTours = uniq(list.map(x => x.tour));
+    o.liveYears = uniq(list.map(x => yr(x.d)));
+  });
+  SONGS.forEach(n => { if (n.liveCount == null) { n.liveFirst = ''; n.liveLast = ''; n.liveCount = 0; } });
   const TOUR_BY_NAME = new Map();
   [GHOST_SHOWS].forEach(list => {
     const t = { id: 'ghost', name: GHOST_NAME, jp: '2026 TOUR / GHOST', year: '2026', yearStart: 2026, yearEnd: 2026,
@@ -102,11 +114,11 @@
   const state = {
     sel: new Set(store.get('yz7.sel', [])),
     fav: new Set(store.get('yz7.fav', [])),
-    rc: store.get('yz7.rc', null) || { template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '' },
+    rc: Object.assign({ template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '', seat: '', exportScale: 2 }, store.get('yz7.rc', null) || {}),
     tabs: { live: 'archive', record: 'news', more: 'compare' },
-    live: { q: '', year: 'all', tour: 'all', city: 'all', status: 'all' },
-    tk: { q: '', year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all' },
-    songs: { album: 'all', sort: 'plays', q: '', limit: 40 },
+    live: { q: '', year: 'all', tour: 'all', city: 'all', status: 'all', song: '' },
+    tk: { q: '', year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all', bulkTour: 'all' },
+    songs: { album: 'all', tour: 'all', year: 'all', sort: 'plays', q: '', limit: 40 },
     news: { cat: 'all', q: '' },
     x: { acct: 'all' },
     cmp: ['ghost', 'world'],
@@ -142,22 +154,46 @@
   }
 
   /* ── search ── */
-  let searchItems = null, searchSel = -1;
+  let searchItems = null, searchSel = -1, searchCat = 'all';
+  const SEARCH_CATS = [['all', '全部'], ['show', '现场'], ['song', '曲目'], ['album', '作品'], ['post', '资讯'], ['x', 'X'], ['venue', '场馆']];
   function buildSearchIndex() {
     const items = [];
-    SHOWS.forEach(s => items.push({ k: '场次', t: fmt(s.d) + ' ' + s.v, s: (s.city || '') + ' · ' + s.tour, u: '#/live', q: [s.d, s.v, s.city, s.country, s.tour].join(' '), act: 'show', id: s.id }));
-    SONGS.forEach(n => items.push({ k: '曲目', t: n.name, s: n.albums.join(' / ') + ' · ' + n.plays + ' 回', u: '#/songs', q: n.name + ' ' + n.albums.join(' ') + ' ' + n.plays, act: 'song', id: n.name }));
-    ALBUMS.forEach(a => items.push({ k: '作品', t: a.name, s: a.jp + ' · ' + a.year, u: '#/works', q: [a.name, a.jp, a.key, a.year, a.story].join(' '), act: 'album', id: a.key }));
-    NEWS.forEach(n => items.push({ k: '记录', t: n.title, s: fmt(n.date) + ' · ' + (n.cat || ''), u: '#/record', q: [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' '), act: 'post', id: n.id }));
-    XPOSTS.forEach(p => items.push({ k: 'X', t: String(p.text || '').split('\n')[0].slice(0, 48), s: '@' + p.acct + ' · ' + fmt(p.date), u: p.url, q: [p.text, p.zh, (p.tags || []).join(' '), p.acct].join(' '), act: 'x', id: p.id }));
-    Object.keys(VEN).forEach(v => items.push({ k: '会场', t: v, s: VEN[v][0] + ' · ' + VEN[v][1], u: '#/live', q: [v, VEN[v][0], VEN[v][1]].join(' '), act: 'venue', id: v }));
+    SHOWS.forEach(s => items.push({ k: '场次', t: fmt(s.d) + ' ' + s.v, s: (s.city || '') + ' · ' + s.tour, u: '#/live', q: [s.d, s.v, s.city, s.country, s.tour].join(' '), act: 'show', cat: 'show', id: s.id }));
+    SONGS.forEach(n => items.push({ k: '曲目', t: n.name, s: n.albums.join(' / ') + ' · ' + n.plays + ' 回', u: '#/songs', q: n.name + ' ' + n.albums.join(' ') + ' ' + n.plays, act: 'song', cat: 'song', id: n.name }));
+    ALBUMS.forEach(a => items.push({ k: '作品', t: a.name, s: a.jp + ' · ' + a.year, u: '#/works', q: [a.name, a.jp, a.key, a.year, a.story].join(' '), act: 'album', cat: 'album', id: a.key }));
+    NEWS.forEach(n => items.push({ k: '记录', t: n.title, s: fmt(n.date) + ' · ' + (n.cat || ''), u: '#/record', q: [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' '), act: 'post', cat: 'post', id: n.id }));
+    XPOSTS.forEach(p => items.push({ k: 'X', t: String(p.text || '').split('\n')[0].slice(0, 48), s: '@' + p.acct + ' · ' + fmt(p.date), u: p.url, q: [p.text, p.zh, (p.tags || []).join(' '), p.acct].join(' '), act: 'x', cat: 'x', id: p.id }));
+    Object.keys(VEN).forEach(v => items.push({ k: '会场', t: v, s: VEN[v][0] + ' · ' + VEN[v][1], u: '#/live', q: [v, VEN[v][0], VEN[v][1]].join(' '), act: 'venue', cat: 'venue', id: v }));
     return items;
+  }
+  function searchList(t) {
+    if (!searchItems) searchItems = buildSearchIndex();
+    const text = String(t || '').trim().toLowerCase();
+    const pool = searchCat === 'all' ? searchItems : searchItems.filter(i => i.cat === searchCat);
+    if (!text) {
+      if (searchCat !== 'all') return pool.slice(0, 20);
+      return pool.filter(i => i.k === '场次').slice(0, 4)
+        .concat(pool.filter(i => i.k === '曲目').slice(0, 3), pool.filter(i => i.k === '作品').slice(0, 3));
+    }
+    return pool.filter(i => i.q.toLowerCase().includes(text)).slice(0, 30);
+  }
+  function searchHL(text, q) {
+    const t = String(text == null ? '' : text), raw = String(q || '').trim();
+    if (!raw) return esc(t);
+    const lt = t.toLowerCase(), lq = raw.toLowerCase();
+    let out = '', pos = 0, idx;
+    while ((idx = lt.indexOf(lq, pos)) >= 0) {
+      out += esc(t.slice(pos, idx)) + '<mark>' + esc(t.slice(idx, idx + lq.length)) + '</mark>';
+      pos = idx + lq.length;
+    }
+    return out + esc(t.slice(pos));
   }
   function openSearch(pre) {
     const el = $('#search');
     if (!el) return;
     el.classList.add('on');
     document.body.style.overflow = 'hidden';
+    searchCat = 'all';
     const inp = $('#search-q');
     if (inp) { inp.value = pre || ''; inp.focus(); renderSearch(inp.value); }
   }
@@ -167,36 +203,35 @@
     el.classList.remove('on');
     document.body.style.overflow = '';
   }
+  function setSearchCat(c) {
+    searchCat = c || 'all';
+    const inp = $('#search-q');
+    renderSearch(inp ? inp.value : '');
+  }
   function renderSearch(q) {
-    if (!searchItems) searchItems = buildSearchIndex();
     const box = $('#search-res');
     if (!box) return;
-    const t = String(q || '').trim().toLowerCase();
-    let list;
+    const cats = $('#search-cats');
+    if (cats) cats.innerHTML = SEARCH_CATS.map(([k, l]) =>
+      '<button type="button" class="chip' + (searchCat === k ? ' on' : '') + '" data-act="search-cat" data-cat="' + k + '" aria-pressed="' + (searchCat === k) + '">' + l + '</button>').join('');
+    const t = String(q || '').trim();
+    const list = searchList(t);
     if (!t) {
-      list = searchItems.filter(i => i.k === '场次').slice(0, 4)
-        .concat(searchItems.filter(i => i.k === '曲目').slice(0, 3))
-        .concat(searchItems.filter(i => i.k === '作品').slice(0, 3));
-      box.innerHTML = '<div class="search__hint" style="border:0">随便搜点什么 · 场合 / 曲名 / 专辑 / 资讯</div>' +
-        list.map((i, idx) => searchRow(i, idx)).join('');
+      box.innerHTML = '<div class="search__hint" style="border:0">' + (searchCat === 'all' ? '随便搜点什么 · 场合 / 曲名 / 专辑 / 资讯' : '在「' + esc((SEARCH_CATS.find(c => c[0] === searchCat) || ['', ''])[1]) + '」里搜点什么') + '</div>' +
+        list.map((i, idx) => searchRow(i, idx, t)).join('');
       searchSel = list.length ? 0 : -1;
       return;
     }
-    list = searchItems.filter(i => i.q.toLowerCase().includes(t)).slice(0, 30);
     searchSel = list.length ? 0 : -1;
-    box.innerHTML = list.length ? list.map((i, idx) => searchRow(i, idx)).join('') : '<div class="empty">没有找到。换个词试试，或者去年表翻翻。</div>';
+    box.innerHTML = list.length ? list.map((i, idx) => searchRow(i, idx, t)).join('') : '<div class="empty">没有找到。换个词或换个分类试试。</div>';
   }
-  function searchRow(i, idx) {
+  function searchRow(i, idx, q) {
     return '<div class="search__item' + (idx === 0 ? ' on' : '') + '" data-act="search-go" data-idx="' + idx + '" role="option">' +
-      '<i>' + esc(i.k) + '</i><span>' + esc(i.t) + '</span><em>' + esc(i.s || '') + '</em></div>';
+      '<i>' + esc(i.k) + '</i><span>' + searchHL(i.t, q) + '</span><em>' + searchHL(i.s || '', q) + '</em></div>';
   }
   function searchGo(idx) {
-    if (!searchItems) searchItems = buildSearchIndex();
-    const box = $('#search-res');
-    const items = box ? $$('.search__item', box) : [];
-    const t = String($('#search-q') && $('#search-q').value || '').trim().toLowerCase();
-    let list = t ? searchItems.filter(i => i.q.toLowerCase().includes(t)).slice(0, 30)
-      : searchItems.filter(i => i.k === '场次').slice(0, 4).concat(searchItems.filter(i => i.k === '曲目').slice(0, 3), searchItems.filter(i => i.k === '作品').slice(0, 3));
+    const inp = $('#search-q');
+    const list = searchList(inp ? inp.value : '');
     const it = list[idx];
     if (!it) return;
     closeSearch();
@@ -226,8 +261,9 @@
     record: ['記録｜米津玄師 非公式ファンアーカイブ', '官方资讯、视觉档案与官方链接，逐条附原文与抓取日期。'],
     ticket: ['小票工房｜米津玄師 非公式ファンアーカイブ', '勾选你去过的现场，生成一张属于自己的小票。数据只存在这台设备上。'],
     more: ['その他｜米津玄師 非公式ファンアーカイブ', '巡演对比、观演年报、附录与关于这份档案。'],
-    post: ['記事｜米津玄師 非公式ファンアーカイブ', '官方资讯原文与出处。']
+    post: ['記事｜米津玄師 非公式ファンアーカイブ', '官方资讯原文与出处。'],
+    updates: ['更新日志｜米津玄師 非公式ファンアーカイブ', '站点更新、数据校对与工程变更记录。']
   };
-  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
-    $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, searchGo, doAct, NAV, DOCK, META };
+  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, UPDATES, SEARCH_CATS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
+    $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, setSearchCat, searchGo, searchHL, doAct, NAV, DOCK, META };
 })();

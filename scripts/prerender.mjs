@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://shiyi0616.github.io/yonezu-live-archive/';
 const CHECK = process.argv.includes('--check');
-const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js'];
+const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js', 'data-updates.js'];
 const CAT = { release: '发行', tour: '巡演', media: '媒体', interview: '采访', goods: '周边' };
 const GHOST_NAME = '米津玄師 2026 TOUR / GHOST';
 const WORLD_NAME = 'KENSHI YONEZU 2025 WORLD TOUR / JUNK';
@@ -67,13 +67,14 @@ function page({ title, desc, url, image, type = 'website', prefix, body, siteNam
 </head>
 <body class="sp-body">
 <header class="hdr"><div class="hdr__in wrap">
-  <a class="brand" href="${prefix}index.html"><span class="brand__mk">米</span><span><span class="brand__name" style="display:block">米津玄師</span><span class="brand__en" style="display:block">LIVE RECEIPT · UNOFFICIAL</span></span></a>
+  <a class="brand" href="${prefix}index.html" aria-label="返回首页"><span class="brand__mk">米</span><span><span class="brand__name" style="display:block">米津玄師</span><span class="brand__en" style="display:block">LIVE RECEIPT · UNOFFICIAL</span></span></a>
   <nav class="nav" aria-label="主导航">
-    <a href="${prefix}live/index.html">現場<i class="sp-note">现场</i></a>
-    <a href="${prefix}songs/index.html">歌<i class="sp-note">曲库</i></a>
-    <a href="${prefix}record/index.html">記録<i class="sp-note">记录</i></a>
-    <a href="${prefix}index.html#/works">作品</a>
-    <a href="${prefix}index.html#/ticket">小票</a>
+    <a href="${prefix}live/index.html">現場<i class="sp-note">现场 · 看</i></a>
+    <a href="${prefix}record/index.html">記録<i class="sp-note">记录 · 看</i></a>
+    <a href="${prefix}songs/index.html">歌<i class="sp-note">曲库 · 听</i></a>
+    <a href="${prefix}index.html#/works">作品<i class="sp-note">作品 · 听</i></a>
+    <a href="${prefix}index.html#/ticket">小票<i class="sp-note">小票工房 · 玩</i></a>
+    <a href="${prefix}updates/index.html">更新<i class="sp-note">更新日志 · 关于</i></a>
   </nav>
 </div></header>
 <main class="wrap sp-main">
@@ -183,6 +184,17 @@ function build() {
     }));
   })();
 
+  /* ── 更新日志 ── */
+  const UPDATES = (w.YZ_UPDATES || []).slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const updBody = UPDATES.map(u => `<section class="sp-block"><h2>${esc(fmt(u.date))} · ${esc(u.title)}</h2><ul>${(u.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('');
+  files.set('updates/index.html', page({
+    title: '更新日志｜米津玄師 非公式ファンアーカイブ', desc: '这份档案最近改了什么、补了什么。站点更新、数据校对与工程变更记录。',
+    url: 'updates/', prefix: '../',
+    body: crumb('../', [{ label: '首页', href: '../index.html' }, { label: '更新日志' }]) +
+      `<header class="sp-h"><p class="sp-kicker">UPDATES / 更新日志</p><h1>更新日志</h1><p class="sp-sub">这份档案最近改了什么、补了什么。</p></header>` + updBody +
+      `<div class="sp-links"><a class="sp-btn" href="../index.html#/updates">在站内打开</a></div>`
+  }));
+
   /* ── 现场详情 ── */
   for (const s of shows) {
     const main = s.s || [], enc = s.e || [];
@@ -206,7 +218,7 @@ function build() {
     const desc = `米津玄師「${s.name}」：现场演唱 ${s.plays} 次，最近一次 ${fmt(s.last) || '—'}，收录于 ${s.albums.map(a => a.album).join(' / ')}。`;
     const body = crumb('../../', [{ label: '首页', href: '../../index.html' }, { label: '曲庫', href: '../../songs/index.html' }, { label: s.name }]) +
       `<header class="sp-h"><p class="sp-kicker">SONG / 歌</p><h1>${esc(s.name)}</h1>
-       <div class="sp-meta"><span>现场 ${s.plays} 次</span><span>最近 ${esc(fmt(s.last) || '—')}</span><span>收录：${esc(s.albums.map(a => a.album).join(' / '))}</span></div></header>
+       <div class="sp-meta"><span>现场 ${s.plays} 次</span><span>最近 ${esc(fmt(s.last) || '—')}</span>${played.length ? `<span>逐曲首次 ${esc(fmt(played.map(x=>x.d).sort()[0]))}</span><span>逐曲最近 ${esc(fmt(played.map(x=>x.d).sort().slice(-1)[0]))}</span>` : '<span>未收录逐场</span>'}<span>收录：${esc(s.albums.map(a => a.album).join(' / '))}</span></div></header>
        <section class="sp-block"><h2>收录</h2><ul class="sp-list">${s.albums.map(a => `<li><span class="sp-inline"><b>${esc(a.album)}</b><span class="m">${a.c} 次</span></span></li>`).join('')}</ul></section>
        ${played.length ? `<section class="sp-block"><h2>逐场出现记录（${played.length} 场）</h2><ul class="sp-list">${shownRows}</ul></section>` : ''}
        <div class="sp-links"><a class="sp-btn sp-btn--solid" href="../../index.html#/songs">在站内打开（筛选・排序）</a><a class="sp-btn" href="../">全部曲目</a></div>`;
@@ -251,7 +263,7 @@ function build() {
   const lastmod = (YZ.meta && YZ.meta.updated) || new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: '', pri: '1.0' },
-    { loc: 'live/', pri: '0.8' }, { loc: 'songs/', pri: '0.8' }, { loc: 'record/', pri: '0.8' },
+    { loc: 'live/', pri: '0.8' }, { loc: 'songs/', pri: '0.8' }, { loc: 'record/', pri: '0.8' }, { loc: 'updates/', pri: '0.5' },
     ...shows.map(s => ({ loc: showUrl(s), pri: '0.6' })),
     ...songs.map(s => ({ loc: songUrl(s.name), pri: '0.5' })),
     ...NEWS.map(n => ({ loc: `news/${n.id}/`, pri: '0.6' })),
@@ -265,7 +277,7 @@ function build() {
 
 function main() {
   const files = build();
-  const dirs = ['live', 'songs', 'news', 'x', 'record'];
+  const dirs = ['live', 'songs', 'news', 'x', 'record', 'updates'];
   if (CHECK) {
     const problems = [];
     for (const [rel, content] of files) {
@@ -301,7 +313,7 @@ function main() {
     fs.writeFileSync(fp, content, 'utf8');
   }
   const cnt = k => [...files.keys()].filter(f => f.startsWith(k)).length;
-  console.log(`prerender 生成 ${files.size} 个文件：live ${cnt('live/')}、songs ${cnt('songs/')}、news ${cnt('news/')}、x ${cnt('x/')}、record ${cnt('record/')}（含各列表页）`);
+  console.log(`prerender 生成 ${files.size} 个文件：live ${cnt('live/')}、songs ${cnt('songs/')}、news ${cnt('news/')}、x ${cnt('x/')}、record ${cnt('record/')}、updates ${cnt('updates/')}（含各列表页）`);
 }
 
 main();

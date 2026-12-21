@@ -70,13 +70,13 @@
     V7.openModal(
       '<div class="ov__k">曲目 / ' + esc(s.albums.join(' · ')) + '</div>' +
       '<h2>' + esc(s.name) + '</h2>' +
-      '<div class="ov__meta"><span>收录 <b>' + esc(s.albums.join(' / ')) + '</b></span><span>被唱过 <b>' + s.plays + '</b> 次</span>' + (s.last ? '<span>最近 <b>' + fmt(s.last) + '</b></span>' : '') + '</div>' +
+      '<div class="ov__meta"><span>收录 <b>' + esc(s.albums.join(' / ')) + '</b></span><span>被唱过 <b>' + s.plays + '</b> 次</span>' + (s.last ? '<span>最近 <b>' + fmt(s.last) + '</b></span>' : '') + (s.liveFirst ? '<span>逐曲首次 <b>' + fmt(s.liveFirst) + '</b></span><span>逐曲最近 <b>' + fmt(s.liveLast) + '</b></span>' : '<span>逐曲记录 <b>无</b></span>') + '</div>' +
       (mv ? '<div class="ov__note" style="border-left-color:var(--ink)">官方 MV：<a href="' + esc(mv.u) + '" target="_blank" rel="noopener" style="color:var(--shu)">' + esc(mv.t) + ' ↗</a>　' + esc(mv.sub || '') + '</div>' : '') +
       (shows.length ? '<div class="sethead" style="margin-top:18px"><h4>收录的逐场曲序里出现</h4><span>' + shows.length + ' 场</span></div><div style="margin-top:8px">' +
         shows.map(sh => '<button class="showrow" style="grid-template-columns:140px 1fr;border-bottom:1px dashed var(--line)" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '</span><span class="showrow__v">' + esc(sh.v) + '<small>' + esc(sh.city) + '</small></span></button>').join('') + '</div>'
         : '<div class="ov__note">这首歌出现在了专辑统计里，但在本站收录逐曲的 24 场中没有记录。</div>') +
       '<div class="ov__note">演奏次数来自 OTO SQUARE 的公开汇总（161 场口径），具体场次只统计本站收录逐曲的 24 场。</div>' +
-      '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/songs">回到曲库</a><a class="btn btn--sm btn--ghost" href="#/ticket">去做一张小票</a></div>', s.name
+      '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/live" data-act="live-song" data-name="' + esc(s.name) + '">在现场年表筛选这首歌</a><a class="btn btn--sm btn--ghost" href="#/songs">回到曲库</a><a class="btn btn--sm btn--ghost" href="#/ticket">去做一张小票</a></div>', s.name
     );
   }
 

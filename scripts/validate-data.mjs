@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js'];
+const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js', 'data-updates.js'];
 const GHOST_NAME = '米津玄師 2026 TOUR / GHOST';
 const WORLD_NAME = 'KENSHI YONEZU 2025 WORLD TOUR / JUNK';
 const errors = [];
@@ -40,6 +40,7 @@ function main() {
   const NEWS = w.YZ_NEWS || [];
   const BODY = w.YZ_NEWS_BODY || {};
   const X = w.YZ_X || {};
+  const UPDATES = w.YZ_UPDATES || [];
 
   /* ── 基本结构 ── */
   if (!Array.isArray(YZ.ghost)) err('YZ.ghost 不是数组');
@@ -147,6 +148,17 @@ function main() {
     }
   }
 
+  /* ── 更新日志 ── */
+  if (!Array.isArray(UPDATES) || !UPDATES.length) err('YZ_UPDATES 不是非空数组');
+  const updDates = new Set();
+  for (const u of UPDATES) {
+    if (!u || !u.date || !isValidDate(u.date)) { err(`更新日志日期非法：${JSON.stringify(u && u.date)}`); continue; }
+    if (updDates.has(u.date)) err(`更新日志日期重复：${u.date}`);
+    updDates.add(u.date);
+    if (!u.title) err(`更新日志 ${u.date} 缺少 title`);
+    if (!Array.isArray(u.items) || !u.items.length) err(`更新日志 ${u.date} 的 items 为空`);
+  }
+
   /* ── 统计自动重算（与 v7.js 的派生公式保持一致） ── */
   const refTours = tours.filter(t => t.name !== WORLD_NAME && t.name !== '米津玄師 2025 WORLD TOUR / JUNK');
   const allToursCount = 1 + 1 + refTours.length;            // ghost + world + 参考巡演
@@ -182,6 +194,7 @@ function main() {
   console.log(`  场馆             ${computed.venues} 个`);
   console.log(`  资讯             ${NEWS.length} 条（最新 ${latest.news}）`);
   console.log(`  X 推文           ${xPosts.length} 条`);
+  console.log(`  更新日志         ${UPDATES.length} 条`);
   console.log(`  最新场次         ${latest.show}`);
   for (const m of warnings) console.log('⚠ ' + m);
   if (errors.length) {

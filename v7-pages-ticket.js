@@ -10,8 +10,8 @@
   function ticketPicked() {
     return Array.from(state.sel).map(id => BY_ID.get(id)).filter(Boolean).sort((a, b) => a.d < b.d ? 1 : -1);
   }
-  function tkFilter() {
-    const f = state.tk, q = (f.q || '').trim().toLowerCase();
+  function tkFilterBy(f) {
+    const q = (f.q || '').trim().toLowerCase();
     return SHOWS.filter(s =>
       (f.year === 'all' || yr(s.d) === f.year) &&
       (f.tour === 'all' || s.tour === f.tour) &&
@@ -20,6 +20,11 @@
       (f.country === 'all' || s.country === f.country) &&
       (f.status === 'all' || s.status === f.status) &&
       (!q || [s.d, s.v, s.city, s.country, s.tour].join(' ').toLowerCase().includes(q)));
+  }
+  function tkFilter() { return tkFilterBy(state.tk); }
+  function tkBulkList() {
+    const f = Object.assign({}, state.tk, { tour: state.tk.bulkTour === 'all' ? state.tk.tour : state.tk.bulkTour });
+    return tkFilterBy(f);
   }
   function tkRows() {
     const list = tkFilter();
@@ -42,7 +47,8 @@
     return {
       picks: ticketPicked(), name: r.name || '', message: r.message || '',
       template: r.template || 'receipt', attach: !!r.attach, setMode: r.setMode || 'full',
-      place: r.place || '', tour: r.tour || '', dateLabel: r.dateLabel || ''
+      place: r.place || '', tour: r.tour || '', dateLabel: r.dateLabel || '',
+      seat: r.seat || '', scale: r.exportScale || 2
     };
   }
   function tkDraw() {
@@ -87,7 +93,10 @@
             '<label class="fld"><span>曲序</span><select data-tk="status">' + opt([['all', '全部'], ['已确认', '已确认'], ['推定', '推定']], f.status) + '</select></label>' +
             '<label class="fld fld--grow"><span>搜索</span><input type="search" data-tk="q" value="' + esc(f.q || '') + '" placeholder="演出名 / 场馆 / 城市 / 年份"></label>' +
           '</div>' +
+          '<div class="fld" style="margin-top:12px"><span>整轮勾选</span><select data-tk="bulkTour">' +
+            opt([['all', '当前筛选的全部巡演']].concat(uniq(SHOWS.map(s => s.tour)).map(t => [t, t])), f.bulkTour || 'all') + '</select></div>' +
           '<div class="tk__ops" style="margin-top:12px">' +
+            '<button class="btn btn--xs" data-act="tk-add-bulk">整轮勾选</button>' +
             '<button class="btn btn--xs" data-act="tk-add-filtered">加入筛选结果</button>' +
             '<button class="btn btn--xs btn--ghost" data-act="tk-clear">清空选择</button>' +
             '<button class="btn btn--xs btn--ghost" data-act="backup-export">导出备份</button>' +
@@ -115,6 +124,8 @@
               '<label class="fld"><span>地名</span><input id="rc-place" maxlength="14" value="' + esc(r.place || '') + '" placeholder="上海"></label>' +
               '<label class="fld"><span>巡演</span><input id="rc-tour" maxlength="22" value="' + esc(r.tour || '') + '" placeholder="2026 TOUR / GHOST"></label>' +
               '<label class="fld fld--full"><span>日期标签</span><input id="rc-date" maxlength="18" value="' + esc(r.dateLabel || '') + '" placeholder="留空则用第一场的日期"></label>' +
+              '<label class="fld"><span>座位</span><input id="rc-seat" maxlength="24" value="' + esc(r.seat || '') + '" placeholder="A 4 列 12 号"></label>' +
+              '<label class="fld"><span>导出倍率</span><select id="rc-scale">' + opt([['1', '1× 标准'], ['2', '2× 高清'], ['3', '3× 超清'], ['4', '4× 印刷']], String(r.exportScale || 2)) + '</select></label>' +
             '</div>' +
             '<div class="tk__btns">' +
               '<button class="btn btn--fill btn--sm" id="rc-save">保存图片</button>' +
@@ -182,7 +193,7 @@
   }
   function localClear() {
     state.sel.clear(); state.fav.clear();
-    state.rc = { template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '' };
+    state.rc = { template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '', seat: '', exportScale: 2 };
     persistSel(); persistFav(); persistRc();
     V7.render && V7.render();
     toast('本机记录已清空');
@@ -199,9 +210,8 @@
     const tmp = document.createElement('canvas');
     tmp.width = W; tmp.height = cv.height;
     tmp.getContext('2d').drawImage(cv, 0, 0);
-    const H0 = cv.height / 2;
-    let extraH = 0;
-    const S = 2;
+    const S = cv._S || 2;
+    const H0 = cv.height / S;
     const lw = W / S;
     const measure = document.createElement('canvas').getContext('2d');
     measure.font = '400 5.6px "Noto Serif JP","Noto Serif SC","Yu Mincho",serif';
@@ -254,5 +264,5 @@
     }
   };
 
-  Object.assign(V7, { ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal });
+  Object.assign(V7, { ticketPicked, tkFilter, tkBulkList, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal });
 })();

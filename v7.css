@@ -552,7 +552,7 @@ p { margin: 0; }
 
 /* ───────── songs ───────── */
 .songtbl { border-top: 1px solid var(--ink); }
-.songhead, .songrow { display: grid; grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 1fr) 74px 96px 30px; gap: 12px; align-items: baseline; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.songhead, .songrow { display: grid; grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 1fr) 64px 86px 86px 30px; gap: 12px; align-items: baseline; padding: 10px 2px; border-bottom: 1px solid var(--line); }
 .songhead { border-bottom: 1px solid var(--line2); }
 .songhead span { font: 400 9px/1 var(--mono); letter-spacing: .2em; color: var(--ink3); }
 .songrow { cursor: pointer; text-align: left; width: 100%; transition: background .2s; }
@@ -756,7 +756,11 @@ p { margin: 0; }
   .showrow__c { text-align: right; }
   .songhead { display: none; }
   .songrow { grid-template-columns: 24px 1fr 60px; gap: 8px; grid-row-gap: 2px; }
-  .songrow em, .songrow span:nth-child(4), .songrow span:nth-child(5) { grid-column: 2 / -1; font-size: 10px; }
+  .songrow em, .songrow span:nth-child(4), .songrow span:nth-child(5), .songrow span:nth-child(6), .songrow span:nth-child(7) { grid-column: 2 / -1; font-size: 10px; }
+  .songrow em::before { content: '收录 '; color: var(--ink3); font-size: 10px; }
+  .songrow span:nth-child(4)::before { content: '现场 '; color: var(--ink3); }
+  .songrow span:nth-child(5)::before { content: '逐曲首次 '; color: var(--ink3); }
+  .songrow span:nth-child(6)::before { content: '逐曲最近 '; color: var(--ink3); }
   .pk { grid-template-columns: 20px 104px minmax(0, 1fr) 22px; }
   .pk__c { display: none; }
   .tk__fields { grid-template-columns: 1fr; }
@@ -1096,3 +1100,46 @@ html { overflow-x: hidden; }
   .sp-body .hdr .nav a { font-size: 12px; padding: 8px 6px; }
   .sp-list .m { margin-left: 0; width: 100%; }
 }
+
+/* 2026-12-21 additions: search, updates, coverage */
+.hero__search { display: flex; gap: 8px; margin-top: 16px; max-width: 420px; align-items: stretch; }
+.hero__search-in { flex: 1; display: flex; align-items: center; gap: 8px; border: 1px solid rgba(235,227,210,.35); background: rgba(235,227,210,.08); padding: 0 10px; color: rgba(235,227,210,.7); }
+.hero__search-in input { width: 100%; background: none; border: 0; color: var(--paper); font: 400 12px var(--serif); padding: 10px 2px; outline: none; }
+.hero__search-in input::placeholder { color: rgba(235,227,210,.5); }
+.hero__search .btn { white-space: nowrap; }
+.search__cats { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px 8px; border-bottom: 1px dashed var(--line); }
+.search__cats .chip { padding: 5px 10px; font-size: 11px; }
+.search__item mark { background: rgba(178,56,44,.18); color: inherit; padding: 0 1px; }
+.updline { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line2); padding: 12px 0; font-size: 12px; }
+.updline__k { font: 400 9px/1 var(--mono); letter-spacing: .2em; color: var(--shu); }
+.updline__d { font: 400 10px/1 var(--mono); color: var(--ink3); letter-spacing: .08em; }
+.updline__t { font-family: var(--serif); font-size: 14px; letter-spacing: .04em; }
+.updline__more { margin-left: auto; color: var(--ink3); font-size: 11px; }
+.updlog__item { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 22px 0; border-bottom: 1px dashed var(--line); }
+.updlog__d { font: 400 11px/1.8 var(--mono); color: var(--ink3); letter-spacing: .1em; }
+.updlog__b h2 { font-size: 18px; letter-spacing: .06em; margin: 0 0 10px; font-weight: 400; }
+.updlog__b ul { margin: 0; padding-left: 18px; color: var(--ink2); font-size: 13px; line-height: 1.9; }
+.coverage { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; margin: 0 0 14px; padding: 10px 12px; border-left: 2px solid var(--shu); background: rgba(178,56,44,.05); font-size: 12px; }
+.coverage b { font-weight: 400; color: var(--ink); font-family: var(--mono); letter-spacing: .04em; }
+.coverage span { color: var(--ink3); font-size: 11px; }
+.tk__fields select { width: 100%; }
+.rcpanel__cv canvas { display: block; width: 100%; height: auto; }
+@media (max-width: 640px) {
+  .updlog__item { grid-template-columns: 1fr; gap: 6px; }
+  .hero__search { max-width: none; }
+  .updline__more { margin-left: 0; width: 100%; }
+  .search__cats { padding: 8px 12px; }
+}
+
+/* unrecorded songs */
+.songrow .unrec{color:var(--shu);font-style:normal;font-size:10px;letter-spacing:.04em;font-family:var(--sans)}
+
+/* annual report breakdown & empty state */
+.repstats { margin-top: 18px; display: grid; gap: 16px; }
+.repstats h3 { font: 400 12px/1.4 var(--sans); letter-spacing: .08em; color: var(--ink2); margin: 0 0 8px; }
+.repstats ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.repstats li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--ink2); }
+.repstats li b { font-weight: 400; color: var(--ink); white-space: nowrap; }
+.repempty { margin-top: 18px; padding: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.35); font-size: 11.5px; line-height: 1.7; color: var(--ink2); }
+.repempty p { margin: 0 0 10px; }
+.repempty b { font-weight: 400; color: var(--ink); }

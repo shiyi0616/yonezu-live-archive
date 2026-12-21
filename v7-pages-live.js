@@ -14,11 +14,13 @@
       (f.tour === 'all' || s.tour === f.tour) &&
       (f.city === 'all' || s.city === f.city) &&
       (f.status === 'all' || s.status === f.status) &&
+      (!f.song || f.song === 'all' || (s.s || []).includes(f.song) || (s.e || []).includes(f.song)) &&
       (!q || [s.d, s.v, s.city, s.country, s.tour].join(' ').toLowerCase().includes(q)));
     const refOn = f.status === 'all' || f.status === '参考';
     const ft = !refOn ? [] : REF_TOURS.filter(t =>
       (f.year === 'all' || t.year === f.year) &&
       (f.tour === 'all' || t.name === f.tour) &&
+      (!f.song || f.song === 'all' || (t.main || []).includes(f.song) || (t.encore || []).includes(f.song)) &&
       (!q || [t.name, t.note, t.from, t.to, (t.main || []).join(' '), (t.encore || []).join(' ')].join(' ').toLowerCase().includes(q)));
     return { fs, ft };
   }
@@ -51,7 +53,7 @@
       toursIn.forEach(t => {
         const list = info.shows.filter(s => s.tour === t.name).sort((a, b) => a.d < b.d ? -1 : 1);
         blocks.push('<div class="tblock"><div class="tblock__h"><h3>' + esc(t.name) + '</h3>' +
-          '<span class="tmeta">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + list.length + ' 场 / ' + uniq(list.map(x => x.v)).length + ' 会场</span>' +
+          '<span class="tmeta">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + list.length + ' 场 / ' + uniq(list.map(x => x.v)).length + ' 会场' + (t.shows && t.shows.length ? ' · 已收录 ' + list.length + '/' + t.shows.length + ' 场（' + Math.round(list.length / t.shows.length * 100) + '%）' : '') + '</span>' +
           '<span class="badge">逐场曲序</span></div>' +
           list.map(s => '<button class="showrow" data-act="show" data-id="' + s.id + '"><span class="showrow__d">' + fmt(s.d) + '（' + esc(s.w || '') + '）' + esc(s.time || '') + '</span>' +
             '<span class="showrow__v">' + esc(s.v) + '<small>' + esc(s.city) + '</small></span>' +
@@ -166,12 +168,16 @@
       body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' + venuesHTML() +
         '<p class="note" style="margin-top:16px">容量为公开资料整理的参考值（标注「约」），交通信息以场馆官网为准；在册场次只统计本站收录的 24 场。</p></div></section>';
     } else {
+      const recN = SHOWS.filter(s => s.status === '已确认' || s.status === '推定').length;
+      const covPct = SHOWS.length ? Math.round(recN / SHOWS.length * 100) : 0;
       body = '<section class="paper sec" style="padding-top:20px"><div class="wrap">' +
+        '<div class="coverage"><b>逐场曲序覆盖 ' + recN + ' / ' + SHOWS.length + ' 场（' + covPct + '%）</b><span>2026 GHOST 14 场 + 2025 WORLD TOUR 10 场</span></div>' +
         '<div class="flt" id="live-flt">' +
           '<label class="fld"><span>年份</span><select data-flt="year">' + optAll(f.year, '全部年份', YEARS) + '</select></label>' +
           '<label class="fld"><span>巡演</span><select data-flt="tour">' + optAll(f.tour, '全部巡演', ALL_TOURS.map(t => t.name)) + '</select></label>' +
           '<label class="fld"><span>城市</span><select data-flt="city">' + optAll(f.city, '全部城市', uniq(SHOWS.map(s => s.city))) + '</select></label>' +
           '<label class="fld"><span>曲序</span><select data-flt="status">' + opt([['all', '全部'], ['已确认', '已确认'], ['推定', '推定'], ['参考', '基本セット（参考）']], f.status) + '</select></label>' +
+          '<label class="fld"><span>曲目</span><select data-flt="song">' + opt([['all', '全部曲目']].concat(SONGS.map(n => [n.name, n.name])), f.song || 'all') + '</select></label>' +
           '<label class="fld fld--grow"><span>搜索</span><input type="search" data-flt="q" value="' + esc(f.q) + '" placeholder="场馆 / 城市 / 巡演 / 日期"></label>' +
         '</div>' +
         '<div id="live-list">' + archiveHTML() + '</div>' +

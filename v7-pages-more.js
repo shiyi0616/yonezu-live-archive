@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const V7 = window.V7;
-  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, LINKS, ADD, ALL_TOURS, TOUR_BY_NAME, GHOST_SHOWS, WORLD_SHOWS, stats, store, persistSel, persistRc, persistFav, opt, coverSrc, imgFail, openShow, openAlbum, openSong, optAll, num, setlistHTML, mvFor, openCity, togglePick, catName, xAva, xMiniCard, newsCard, xHomeStrip, newsHome, newsImg , CAT_NAME, newsRow, newsListHTML, xPostCard, xListHTML, mediaHTML, visualHTML, linksHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, archiveHTML, songTable, liveFiltered, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES } = V7;
+  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, LINKS, ADD, ALL_TOURS, TOUR_BY_NAME, GHOST_SHOWS, WORLD_SHOWS, YEARS, stats, store, persistSel, persistRc, persistFav, opt, coverSrc, imgFail, openShow, openAlbum, openSong, optAll, num, setlistHTML, mvFor, openCity, togglePick, catName, xAva, xMiniCard, newsCard, xHomeStrip, newsHome, newsImg , CAT_NAME, newsRow, newsListHTML, xPostCard, xListHTML, mediaHTML, visualHTML, linksHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, archiveHTML, songTable, liveFiltered, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES } = V7;
   const P = V7.page = V7.page || {};
   const A = V7.after = V7.after || {};
 
@@ -123,10 +123,23 @@
   function reportHTML() {
     const s = reportSet();
     const years = YEARS.slice();
+    let stats = '';
+    if (s.fallback) {
+      stats = '<div class="repempty"><p><b>' + esc(s.y) + ' 年你还没有勾选任何观演场次。</b>下面先展示全部收录场次的示例；去小票工房勾选你真正去过的现场，再回来生成属于你的年度报告。</p><a class="btn btn--sm" href="#/ticket">去小票工房勾选 →</a></div>';
+    } else {
+      const tourCount = new Map(), venueCount = new Map();
+      s.picks.forEach(x => {
+        tourCount.set(x.tour, (tourCount.get(x.tour) || 0) + 1);
+        venueCount.set(x.v, (venueCount.get(x.v) || 0) + 1);
+      });
+      const rows = m => Array.from(m.entries()).sort((a, b) => b[1] - a[1]).map(([k, n]) => '<li><span>' + esc(k) + '</span><b>' + n + ' 场</b></li>').join('');
+      stats = '<div class="repstats"><div><h3>按巡演 · ' + s.picks.length + ' 场</h3><ul>' + rows(tourCount) + '</ul></div><div><h3>按场馆</h3><ul>' + rows(venueCount) + '</ul></div></div>';
+    }
     return '<div class="repgrid"><aside>' +
       '<label class="fld"><span>年份</span><select id="rep-year">' + years.map(y => '<option value="' + y + '"' + (y === s.y ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></label>' +
       '<div class="tk__btns"><button class="btn btn--fill btn--sm" id="rep-save">保存长图</button></div>' +
-      '<p class="note" style="margin-top:14px">这张长图只在本机生成，不会上传。年份下没有你的勾选时，会先用「全部收录场次」举例。</p>' +
+      '<p class="note" style="margin-top:14px">这张长图只在本机生成，不会上传。统计只使用你在小票工房勾选的场次。</p>' +
+      stats +
       '</aside><div class="repbox"><canvas id="rep-canvas" aria-label="年度报告海报"></canvas></div></div>';
   }
 
@@ -153,6 +166,7 @@
       '<h3>数据与版权</h3>' +
       '<p>场次与曲序整理自 OTO SQUARE（makeitmetal.jp）的セトリ一覧；世界巡演参考官方公告与公演报道；专辑与封面来自 Apple Music 公开页；资讯与配图来自官网 REISSUE RECORDS 与官方 YouTube。校对日期 2026-12-18。能逐场核到的标「已确认」，只有一轮巡演共用曲序的标「推定」，两者不混用；曲库演奏次数统计 161 场口径，逐场只统计收录的 24 场。不放整首歌词，不卖票，也不代表官方口径。</p>' +
       '<h3>其他</h3>' +
+      '<p>这个站点最近改了什么、补了什么，可以看 <a href="#/updates">更新日志</a>。</p>' +
       '<p>发现记错、漏记、来源对不上，欢迎在 <a href="https://github.com/shiyi0616/yonezu-live-archive/issues" target="_blank" rel="noopener">GitHub Issue</a> 里说一声，或直接去仓库看数据文件自己改。这是一份业余时间整理的档案，不完美，但会一直修。</p>' +
       '</div>';
   }

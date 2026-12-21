@@ -11,9 +11,12 @@
     const s = state.songs, q = s.q.trim().toLowerCase();
     let list = SONGS.filter(n =>
       (s.album === 'all' || n.albums.some(a => { const al = ALBUMS.find(x => x.name === a); return al && al.key === s.album; })) &&
+      (!s.tour || s.tour === 'all' || (n.liveTours || []).includes(s.tour)) &&
+      (!s.year || s.year === 'all' || (n.liveYears || []).includes(String(s.year))) &&
       (!q || n.name.toLowerCase().includes(q) || n.albums.join(' ').toLowerCase().includes(q)));
     if (s.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     else if (s.sort === 'last') list.sort((a, b) => (a.last < b.last ? 1 : -1));
+    else if (s.sort === 'first') list.sort((a, b) => ((a.liveFirst || '9999') < (b.liveFirst || '9999') ? -1 : 1));
     else list.sort((a, b) => b.plays - a.plays || a.name.localeCompare(b.name));
     return list;
   }
@@ -23,8 +26,8 @@
     const s = state.songs;
     const shown = list.slice(0, s.limit);
     return '<div class="songtbl">' +
-      '<div class="songhead"><span>#</span><span>曲名</span><span>收录</span><span>现场</span><span>最近</span><span></span></div>' +
-      shown.map((n, i) => '<button class="songrow" data-act="song" data-name="' + esc(n.name) + '"><i>' + num(i + 1) + '</i><b>' + esc(n.name) + '</b><em>' + esc(n.albums.join(' / ')) + '</em><span>' + n.plays + ' 次</span><span>' + (n.last ? fmt(n.last) : '—') + '</span><span class="' + (mvFor(n.name) ? 'mvtag' : '') + '">' + (mvFor(n.name) ? 'MV' : '') + '</span></button>').join('') +
+      '<div class="songhead"><span>#</span><span>曲名</span><span>收录</span><span>现场</span><span>逐曲首次</span><span>逐曲最近</span><span></span></div>' +
+      shown.map((n, i) => '<button class="songrow" data-act="song" data-name="' + esc(n.name) + '"><i>' + num(i + 1) + '</i><b>' + esc(n.name) + '</b><em>' + esc(n.albums.join(' / ')) + '</em><span>' + n.plays + ' 次</span><span>' + (n.liveCount ? fmt(n.liveFirst) : '<em class="unrec">未收录</em>') + '</span><span>' + (n.liveCount ? fmt(n.liveLast) : '<em class="unrec">未收录</em>') + '</span><span class="' + (mvFor(n.name) ? 'mvtag' : '') + '">' + (mvFor(n.name) ? 'MV' : '') + '</span></button>').join('') +
       '</div>' +
       (list.length > shown.length ? '<div class="songs-more"><button class="btn btn--sm btn--ghost" data-act="more-songs">再看 ' + Math.min(40, list.length - shown.length) + ' 首</button></div>' : '');
   }
@@ -45,7 +48,9 @@
       '<div class="sec__head"><div><div class="sec__jp">ALL SONGS</div><h2>全部曲目</h2><p class="sec__p">点一首歌，看它出现在哪些场次、有没有官方 MV。</p></div></div>' +
       '<div class="flt">' +
         '<label class="fld"><span>专辑</span><select data-sflt="album">' + opt([['all', '全部']].concat(ALBUMS.map(a => [a.key, a.name])), state.songs.album) + '</select></label>' +
-        '<label class="fld"><span>排序</span><select data-sflt="sort">' + opt([['plays', '现场次数'], ['name', '名字'], ['last', '最近演奏']], state.songs.sort) + '</select></label>' +
+        '<label class="fld"><span>巡演</span><select data-sflt="tour">' + opt([['all', '全部']].concat(uniq(SHOWS.map(x => x.tour)).map(t => [t, t])), state.songs.tour || 'all') + '</select></label>' +
+        '<label class="fld"><span>年份</span><select data-sflt="year">' + opt([['all', '全部']].concat(uniq(SHOWS.map(x => yr(x.d))).map(y => [y, y])), state.songs.year || 'all') + '</select></label>' +
+        '<label class="fld"><span>排序</span><select data-sflt="sort">' + opt([['plays', '现场次数'], ['name', '名字'], ['last', '最近演奏'], ['first', '首次演奏']], state.songs.sort) + '</select></label>' +
         '<label class="fld fld--grow"><span>搜索</span><input type="search" data-sflt="q" value="' + esc(state.songs.q) + '" placeholder="曲名 / 专辑"></label>' +
       '</div>' +
       '<div id="song-table">' + songTable() + '</div>' +

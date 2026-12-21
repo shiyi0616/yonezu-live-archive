@@ -4,13 +4,13 @@
 (function () {
   'use strict';
   const V7 = window.V7;
-  const { $, $$, esc, state, META, art, toast, closeModal, closeSearch, openSearch, renderSearch, searchGo, BY_ID } = V7;
+  const { $, $$, esc, state, META, art, toast, closeModal, closeSearch, openSearch, renderSearch, searchGo, setSearchCat, BY_ID } = V7;
   const P = V7.page, A = V7.after || {};
   window.addEventListener('error', function (e) {
     document.documentElement.setAttribute('data-err', (e.message || 'err') + ' @' + (e.lineno || 0));
   });
 
-  const ROUTES = ['home', 'works', 'live', 'songs', 'record', 'more', 'ticket', 'post'];
+  const ROUTES = ['home', 'works', 'live', 'songs', 'record', 'more', 'ticket', 'post', 'updates'];
   const routeHash = r => r === 'home' ? '#/' : '#/' + r;
 
   const LEGACY = {
@@ -49,6 +49,7 @@
     if (name === 'post') return { route: 'post', postId: decodeURIComponent(parts.slice(1).join('/') || '') };
     if (name === 'record' && parts[1] && ['release', 'tour', 'media', 'interview', 'goods'].indexOf(parts[1]) >= 0) { pendingNewsCat = parts[1]; return { route: 'record', postId: null }; }
     if (name === 'record' && parts[1] === 'x') return { route: 'record', postId: null, tab: 'x' };
+    if (name === 'more' && parts[1] && ['compare', 'report', 'extra', 'about'].indexOf(parts[1]) >= 0) { pendingTab = { route: 'more', tab: parts[1] }; return { route: 'more', postId: null }; }
     if (ROUTES.indexOf(name) >= 0) return { route: name, postId: null };
     return { route: 'home', postId: null };
   }
@@ -83,6 +84,12 @@
     opts = opts || {};
     const info = parseHash();
     state.route = info.route;
+    if (pendingTab) {
+      if (pendingTab.route === 'live') state.tabs.live = pendingTab.tab;
+      else if (pendingTab.route === 'record') state.tabs.record = pendingTab.tab;
+      else if (pendingTab.route === 'more') state.tabs.more = pendingTab.tab;
+      pendingTab = null;
+    }
     if (info.tab) state.tabs[info.route] = info.tab;
     if (info.route === 'post' && !window.YZ_NEWS_BODY) loadNewsBodies(() => render({ keepScroll: true }));
     if (pendingNewsCat) { state.news.cat = pendingNewsCat; state.tabs.record = 'news'; pendingNewsCat = null; }
@@ -165,6 +172,21 @@
       case 'news-cat': state.news.cat = key; render({ keepScroll: true }); break;
       case 'x-acct': state.x.acct = key; render({ keepScroll: true }); break;
       case 'search-open': openSearch(); break;
+      case 'search-cat': setSearchCat(el.getAttribute('data-cat')); break;
+      case 'live-song': {
+        state.live.song = el.getAttribute('data-name') || 'all';
+        state.live.status = 'all';
+        state.tabs.live = 'archive';
+        closeModal();
+        if (parseHash().route !== 'live') location.hash = '#/live';
+        else render();
+        break;
+      }
+      case 'hero-search': {
+        const hq = $('#hero-q');
+        if (hq) { const v = hq.value.trim(); if (v) openSearch(v); else hq.focus(); }
+        break;
+      }
       case 'burger': {
         const nv = $('.nav');
         if (nv) nv.classList.toggle('nav-open');
@@ -177,6 +199,14 @@
         V7.persistSel();
         V7.tkRender();
         toast('已把筛选出的 ' + list.length + ' 场加入小票');
+        break;
+      }
+      case 'tk-add-bulk': {
+        const list = V7.tkBulkList();
+        list.forEach(s => state.sel.add(s.id));
+        V7.persistSel();
+        V7.tkRender();
+        toast('已把整轮 ' + list.length + ' 场加入小票');
         break;
       }
       case 'tk-clear': state.sel.clear(); V7.persistSel(); V7.tkRender(); break;
@@ -219,6 +249,12 @@
     }
     if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName || '')) {
       e.preventDefault(); openSearch(); return;
+    }
+    if (e.key === 'Enter' && e.target && e.target.id === 'hero-q') {
+      e.preventDefault();
+      const v = e.target.value.trim();
+      if (v) openSearch(v);
+      return;
     }
     const sc = $('#search');
     if (sc && sc.classList.contains('on')) {
@@ -269,6 +305,9 @@
     if (t.id === 'rc-attach') {
       state.rc.attach = t.checked; V7.persistRc(); V7.tkDraw && V7.tkDraw(); return;
     }
+    if (t.id === 'rc-scale') {
+      state.rc.exportScale = Number(t.value) || 2; V7.persistRc(); V7.tkDraw && V7.tkDraw(); return;
+    }
     if (t.matches('[data-cmp]')) {
       const k = t.getAttribute('data-cmp');
       if (t.checked) { if (state.cmp.length >= 3) { t.checked = false; toast('最多放三轮在一起比'); return; } state.cmp.push(k); }
@@ -303,8 +342,8 @@
       const box = $('#news-list'); if (box) box.innerHTML = V7.newsListHTML();
       return;
     }
-    if (t.id === 'rc-name' || t.id === 'rc-msg' || t.id === 'rc-place' || t.id === 'rc-tour' || t.id === 'rc-date') {
-      const map = { 'rc-name': 'name', 'rc-msg': 'message', 'rc-place': 'place', 'rc-tour': 'tour', 'rc-date': 'dateLabel' };
+    if (t.id === 'rc-name' || t.id === 'rc-msg' || t.id === 'rc-place' || t.id === 'rc-tour' || t.id === 'rc-date' || t.id === 'rc-seat') {
+      const map = { 'rc-name': 'name', 'rc-msg': 'message', 'rc-place': 'place', 'rc-tour': 'tour', 'rc-date': 'dateLabel', 'rc-seat': 'seat' };
       state.rc[map[t.id]] = t.value.trim(); V7.persistRc(); V7.tkDraw && V7.tkDraw();
       return;
     }

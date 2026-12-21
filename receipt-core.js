@@ -1,7 +1,7 @@
 /* receipt-core.js — 小票画布
  * 独立于视图：给一个 canvas 和一组数据，画出小票。
  * window.YZReceipt.draw(canvas, opts) → { W, H, stats }
- *   opts = { picks, name, message, template, attach, setMode, place, tour }
+ *   opts = { picks, name, message, template, attach, setMode, place, tour, dateLabel, seat, scale }
  */
 (() => {
   'use strict';
@@ -32,6 +32,7 @@
   const fmt = d => String(d || '').replace(/-/g, '.');
   const cut = (s, n) => { const t = String(s || ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
   const songCount = s => (s.s ? s.s.length : 0) + (s.e ? s.e.length : 0);
+  const scaleOf = (v, d) => { const n = Number(v); return (n >= 1 && n <= 4) ? n : d; };
 
   /* ── 统计 ─────────────────────────────────────── */
   function statsOf(picks) {
@@ -267,7 +268,7 @@
 
   /* ── 模板一：热敏纸小票 ──────────────────────── */
   function drawReceipt(cv, o) {
-    const W = 252, S = 2;
+    const W = 252, S = scaleOf(o.scale, 2); cv._S = S;
     const ctx = cv.getContext('2d');
     const P = makePainter(ctx, cv, W, S, C.paper);
     const picks = o.picks || [];
@@ -394,6 +395,7 @@
       yy += 24;
       P.text('NAME:', M, yy, 4.4, C.grey);
       P.text(o.name || 'YONEZU FAN', M + 18, yy, 5.2, o.name ? C.ink : C.grey, 'left', '400 5.2px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
+      if (o.seat) P.text('SEAT ' + cut(o.seat, 24), R, yy, 4.6, C.grey, 'right');
       yy += 7;
       P.paws(M, yy - 2.4, 42, 6, .2);
       P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品', R, yy, 3.6, 'rgba(21,18,14,.42)', 'right');
@@ -418,7 +420,7 @@
 
   /* ── 模板二：票根（半券） ────────────────────── */
   function drawStub(cv, o) {
-    const W = 300, S = 2;
+    const W = 300, S = scaleOf(o.scale, 2); cv._S = S;
     const ctx = cv.getContext('2d');
     const P = makePainter(ctx, cv, W, S, C.paper2);
     const picks = o.picks || [];
@@ -502,6 +504,7 @@
       y += 26;
       P.text('NAME', M, y, 4.6, C.grey);
       P.text(o.name || 'YONEZU FAN', M + 20, y, 5.6, o.name ? C.ink : C.grey, 'left', '400 5.6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
+      if (o.seat) P.text('SEAT ' + cut(o.seat, 22), R, y, 4.8, C.grey, 'right');
       y += 10;
       P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品 · 请勿当作票务凭证', M, y, 3.8, 'rgba(21,18,14,.45)');
       y += 5.4;
@@ -520,7 +523,7 @@
 
   /* ── 模板三：素纸（活版） ────────────────────── */
   function drawPlain(cv, o) {
-    const W = 300, S = 2;
+    const W = 300, S = scaleOf(o.scale, 2); cv._S = S;
     const ctx = cv.getContext('2d');
     const P = makePainter(ctx, cv, W, S, '#ffffff');
     const picks = o.picks || [];
@@ -580,7 +583,7 @@
       P.rule(y, false, 'rgba(21,18,14,.65)', M, R);
       y += 14;
       P.text(o.name || 'YONEZU FAN', M, y, 6, o.name ? C.ink : C.grey, 'left', '400 6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
-      P.text(o.dateLabel || '', R, y, 5, C.grey, 'right');
+      P.text([o.dateLabel, o.seat ? 'SEAT ' + cut(o.seat, 22) : ''].filter(Boolean).join(' ／ '), R, y, 5, C.grey, 'right');
       y += 12;
       P.text('UNOFFICIAL FAN RECORD ／ 非官方粉丝作品', M, y, 4, 'rgba(21,18,14,.45)');
       y += 5.6;
@@ -612,7 +615,7 @@
   }
 
   window.YZReceipt = {
-    statsOf,
+    statsOf, SITE_LABEL,
     draw(cv, opts) {
       if (!cv) return null;
       const t = opts && opts.template;
