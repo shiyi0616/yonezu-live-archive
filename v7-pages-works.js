@@ -135,12 +135,12 @@
       '<div class="sec__head"><div><div class="sec__jp">ALBUMS</div><h2>专辑</h2></div><span class="tagline">' + orig.length + ' 张</span></div>' +
       '<div class="albgrid">' + orig.map(card).join('') + '</div>' +
       '</div></section>' +
+      discoSectionHTML() +
       '<section class="paper sec" style="padding-top:0"><div class="wrap sec__in">' +
       '<div class="sec__head"><div><div class="sec__jp">SINGLES & OTHERS</div><h2>单曲与未收录</h2></div></div>' +
       (singles.concat(others)).map(a => '<div style="margin-bottom:24px"><div class="tblock__h"><h3>' + esc(a.name) + '</h3><span class="tmeta">' + (a.count || (a.songs || []).length) + ' 曲 · ' + esc(a.jp || '') + '</span><button class="btn btn--xs btn--ghost" data-act="album" data-key="' + esc(a.key) + '">展开</button></div>' +
         '<div class="singlerows">' + (a.songs || []).slice().sort((x, y) => (y.c || 0) - (x.c || 0)).map(t => '<button class="srow" data-act="song" data-name="' + esc(t.n) + '"><i>' + (t.c || 0) + ' 次</i><b>' + esc(t.n) + '</b><em>' + (t.last ? '最近 ' + fmt(t.last) : '') + '</em></button>').join('') + '</div></div>').join('') +
       '</div></section>' +
-      discoSectionHTML() +
       '<section class="paper sec" style="padding-top:0"><div class="wrap sec__in">' +
       '<div class="sec__head"><div><div class="sec__jp">MUSIC VIDEO</div><h2>影像</h2><p class="sec__p">官方 YouTube 公开的 MV 与影像。</p></div><a class="sec__more" href="https://www.youtube.com/@KenshiYonezu" target="_blank" rel="noopener">YouTube 频道 ↗</a></div>' +
       '<div class="mvgrid">' + (MVS || []).map(m => '<a class="mvcard" href="' + esc(m.u) + '" target="_blank" rel="noopener"><div class="mvcard__t"><img src="' + esc(m.img) + '" alt="' + esc(m.t) + '" loading="lazy"' + imgFail + '><span class="mvcard__play" aria-hidden="true">▶</span></div><div class="mvcard__b"><h3>' + esc(m.t) + '</h3><p>' + esc(m.sub || '') + '</p><span class="mvcard__d">' + esc(m.d || '') + ' · YouTube ↗</span></div></a>').join('') + '</div>' +
