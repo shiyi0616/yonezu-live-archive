@@ -50,6 +50,7 @@ data-news.js         结构化资讯 + 资讯分类（YZ_NEWS / YZ_NEWS_CATS）
 data-add.js          冷知识、术语、媒体、城市注记（YZ_ADD）
 data-venues.js       场馆（YZ_VEN）
 data-updates.js      站点更新日志（YZ_UPDATES）
+data-disco.js        完整官方唱片目录（YZ_DISCO：45 条，含专辑/单曲/参与制作/ハチ名义）
 data-land.js         世界地名（YZ_LAND，来自 Natural Earth 公有领域数据）
 img/                 封面、资讯配图与线描装饰（WebP + 原图）
 404.html             404（同一套视觉）
@@ -72,7 +73,7 @@ img/                 封面、资讯配图与线描装饰（WebP + 原图）
 
 - `docs/architecture-v7.md`：v7 信息架构、路由、数据模型、状态键、组件与验收清单。
 - `CHANGELOG.md`：每次改动的记录。
-- `scripts/validate-data.mjs`：数据一致性校验（CI 运行）。
+- `scripts/validate-data.mjs`：数据一致性校验（CI 运行，含完整唱片目录的 id/图片/来源检查）。
 - `scripts/prerender.mjs`：现场/曲库/资讯/X 详情静态预渲染与 sitemap 生成（`--check` 校验）。
 
 许可：代码 MIT（见 `LICENSE`）；数据与图片版权归原权利人。

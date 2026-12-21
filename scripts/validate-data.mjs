@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js', 'data-updates.js'];
+const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js', 'data-updates.js', 'data-disco.js'];
 const GHOST_NAME = '米津玄師 2026 TOUR / GHOST';
 const WORLD_NAME = 'KENSHI YONEZU 2025 WORLD TOUR / JUNK';
 const errors = [];
@@ -41,6 +41,7 @@ function main() {
   const BODY = w.YZ_NEWS_BODY || {};
   const X = w.YZ_X || {};
   const UPDATES = w.YZ_UPDATES || [];
+  const DISCO = w.YZ_DISCO || [];
 
   /* ── 基本结构 ── */
   if (!Array.isArray(YZ.ghost)) err('YZ.ghost 不是数组');
@@ -148,6 +149,34 @@ function main() {
     }
   }
 
+  /* ── 完整唱片目录（data-disco.js） ── */
+  if (!Array.isArray(DISCO) || !DISCO.length) err('YZ_DISCO 不是非空数组');
+  const discoIds = new Set(), discoIdx = new Set(), discoKinds = { album: 0, single: 0, participate: 0, hachi: 0 };
+  for (const d of DISCO) {
+    const tag = `唱片「${d && d.title || '?'}」`;
+    if (!d || !d.id) { err('唱片缺少 id'); continue; }
+    if (discoIds.has(d.id)) err(`${tag} id 重复：${d.id}`);
+    discoIds.add(d.id);
+    if (d.idx == null || discoIdx.has(String(d.idx))) err(`${tag} idx 重复或缺失：${d.idx}`);
+    discoIdx.add(String(d.idx));
+    if (!Object.prototype.hasOwnProperty.call(discoKinds, d.kind)) err(`${tag} kind 非法：${d.kind}`);
+    else discoKinds[d.kind]++;
+    if (!d.title || !String(d.title).trim()) err(`${tag} 缺少 title`);
+    if (!isValidDate(d.dateKey)) err(`${tag} dateKey 非法：${d.dateKey}`);
+    if (!Array.isArray(d.local) || !d.local.length) err(`${tag} 没有本地图片 local`);
+    if (!d.cover || !isFile(d.cover)) err(`${tag} 封面不存在：${d.cover}`);
+    for (const src of (d.local || [])) {
+      if (!src || !isFile(src)) err(`${tag} 图片不存在：${src}`);
+      else if (!String(src).startsWith('img/disco/')) warn(`${tag} 图片不在 img/disco/：${src}`);
+    }
+    if (d.cover && Array.isArray(d.local) && !d.local.includes(d.cover)) err(`${tag} 封面不在 local 图片列表内`);
+    if (!d.source || !/^https?:\/\//.test(String(d.source))) err(`${tag} 缺少合法官方来源 source`);
+    for (const k of ['intro', 'tracks', 'pkg', 'prices', 'links']) {
+      if (!Array.isArray(d[k])) err(`${tag} 字段 ${k} 不是数组`);
+    }
+    if (!Array.isArray(d.links) || !d.links.length) warn(`${tag} 没有官方链接 links`);
+  }
+
   /* ── 更新日志 ── */
   if (!Array.isArray(UPDATES) || !UPDATES.length) err('YZ_UPDATES 不是非空数组');
   const updDates = new Set();
@@ -195,6 +224,7 @@ function main() {
   console.log(`  资讯             ${NEWS.length} 条（最新 ${latest.news}）`);
   console.log(`  X 推文           ${xPosts.length} 条`);
   console.log(`  更新日志         ${UPDATES.length} 条`);
+  console.log(`  完整唱片目录     ${DISCO.length} 条（专辑 ${discoKinds.album} / 单曲 ${discoKinds.single} / 参与制作 ${discoKinds.participate} / ハチ ${discoKinds.hachi}）`);
   console.log(`  最新场次         ${latest.show}`);
   for (const m of warnings) console.log('⚠ ' + m);
   if (errors.length) {

@@ -20,6 +20,7 @@
   const SHOWS = GHOST_SHOWS.concat(WORLD_SHOWS).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
   const BY_ID = new Map(SHOWS.map(s => [s.id, s]));
   const ALBUMS = YZ.albums || [];
+  const DISCO = window.YZ_DISCO || [];
   const TOURS = YZ.tours || [];
   const GHOST_NAME = '米津玄師 2026 TOUR / GHOST';
   const WORLD_NAME = 'KENSHI YONEZU 2025 WORLD TOUR / JUNK';
@@ -119,6 +120,7 @@
     live: { q: '', year: 'all', tour: 'all', city: 'all', status: 'all', song: '' },
     tk: { q: '', year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all', bulkTour: 'all' },
     songs: { album: 'all', tour: 'all', year: 'all', sort: 'plays', q: '', limit: 40 },
+    disco: { cat: 'all', q: '' },
     news: { cat: 'all', q: '' },
     x: { acct: 'all' },
     cmp: ['ghost', 'world'],
@@ -161,6 +163,7 @@
     SHOWS.forEach(s => items.push({ k: '场次', t: fmt(s.d) + ' ' + s.v, s: (s.city || '') + ' · ' + s.tour, u: '#/live', q: [s.d, s.v, s.city, s.country, s.tour].join(' '), act: 'show', cat: 'show', id: s.id }));
     SONGS.forEach(n => items.push({ k: '曲目', t: n.name, s: n.albums.join(' / ') + ' · ' + n.plays + ' 回', u: '#/songs', q: n.name + ' ' + n.albums.join(' ') + ' ' + n.plays, act: 'song', cat: 'song', id: n.name }));
     ALBUMS.forEach(a => items.push({ k: '作品', t: a.name, s: a.jp + ' · ' + a.year, u: '#/works', q: [a.name, a.jp, a.key, a.year, a.story].join(' '), act: 'album', cat: 'album', id: a.key }));
+    DISCO.forEach(d => items.push({ k: '作品', t: d.title, s: fmt(d.dateKey) + ' · ' + (d.kindLabel || d.tag || ''), u: '#/works', q: [d.title, d.cat, d.tag, d.kindLabel || '', (d.intro || []).join(' '), (d.tracks || []).join(' '), (d.pkg || []).join(' ')].join(' '), act: 'disco', cat: 'album', id: d.id }));
     NEWS.forEach(n => items.push({ k: '记录', t: n.title, s: fmt(n.date) + ' · ' + (n.cat || ''), u: '#/record', q: [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' '), act: 'post', cat: 'post', id: n.id }));
     XPOSTS.forEach(p => items.push({ k: 'X', t: String(p.text || '').split('\n')[0].slice(0, 48), s: '@' + p.acct + ' · ' + fmt(p.date), u: p.url, q: [p.text, p.zh, (p.tags || []).join(' '), p.acct].join(' '), act: 'x', cat: 'x', id: p.id }));
     Object.keys(VEN).forEach(v => items.push({ k: '会场', t: v, s: VEN[v][0] + ' · ' + VEN[v][1], u: '#/live', q: [v, VEN[v][0], VEN[v][1]].join(' '), act: 'venue', cat: 'venue', id: v }));
@@ -242,6 +245,7 @@
     if (it.act === 'show') { if (A.openShow) A.openShow(it.id); }
     else if (it.act === 'song') { if (A.openSong) A.openSong(it.id); }
     else if (it.act === 'album') { if (A.openAlbum) A.openAlbum(it.id); }
+    else if (it.act === 'disco') { if (A.openDisco) A.openDisco(it.id); }
     else if (it.act === 'post') { location.hash = '#/post/' + encodeURIComponent(it.id); }
     else if (it.act === 'venue') { location.hash = '#/live'; state.tabs.live = 'venues'; if (A.go) A.go(); }
     else if (it.act === 'x') { window.open(it.u, '_blank', 'noopener'); }
@@ -255,7 +259,7 @@
   const DOCK = [['', '扉', '首页'], ['works', '作品', '作品'], ['live', '現場', '现场'], ['songs', '歌', '曲库'], ['record', '記録', '记录'], ['ticket', '小票', '小票'], ['more', 'その他', '更多']];
   const META = {
     home: ['ライブ・レシート｜米津玄師 非公式ファンアーカイブ', '把听过的歌、去过的城市、站在身边的人，收进一张能存下来的纸里。米津玄師 现场年表、曲库、地图与小票工房。'],
-    works: ['作品｜米津玄師 非公式ファンアーカイブ', '专辑、单曲、影像与提供曲。封面都是他自己画的。'],
+    works: ['作品｜米津玄師 非公式ファンアーカイブ', '专辑、单曲、早期ハチ名义、合作与完整官方唱片目录：封面、包装、特典与价格。'],
     live: ['現場｜米津玄師 非公式ファンアーカイブ', '按年份翻开的演出记录：逐场曲序、基本セットリスト（参考）、场馆与地图。'],
     songs: ['歌｜米津玄師 非公式ファンアーカイブ', '每一首歌被唱过几次、最近一次在哪。现场曲库。'],
     record: ['記録｜米津玄師 非公式ファンアーカイブ', '官方资讯、视觉档案与官方链接，逐条附原文与抓取日期。'],
@@ -265,5 +269,5 @@
     updates: ['更新日志｜米津玄師 非公式ファンアーカイブ', '站点更新、数据校对与工程变更记录。']
   };
   window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, UPDATES, SEARCH_CATS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
-    $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, setSearchCat, searchGo, searchHL, doAct, NAV, DOCK, META };
+    DISCO, $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, setSearchCat, searchGo, searchHL, doAct, NAV, DOCK, META };
 })();

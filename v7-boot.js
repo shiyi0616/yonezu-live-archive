@@ -152,6 +152,8 @@
       case 'show': V7.openShow(id); break;
       case 'song': V7.openSong(el.getAttribute('data-name') || id); break;
       case 'album': V7.openAlbum(key); break;
+      case 'disco': V7.openDisco && V7.openDisco(id); break;
+      case 'disco-cat': if (state.disco) { state.disco.cat = key || 'all'; V7.refreshDisco && V7.refreshDisco(); } break;
       case 'city': V7.openCity(el.getAttribute('data-city')); break;
       case 'post': location.hash = '#/post/' + encodeURIComponent(id); break;
       case 'close-modal': closeModal(); break;
@@ -340,6 +342,11 @@
     if (t.id === 'news-q') {
       state.news.q = t.value;
       const box = $('#news-list'); if (box) box.innerHTML = V7.newsListHTML();
+      return;
+    }
+    if (t.id === 'disco-q') {
+      if (!state.disco) state.disco = { cat: 'all', q: '' };
+      state.disco.q = t.value; V7.refreshDisco && V7.refreshDisco();
       return;
     }
     if (t.id === 'rc-name' || t.id === 'rc-msg' || t.id === 'rc-place' || t.id === 'rc-tour' || t.id === 'rc-date' || t.id === 'rc-seat') {
