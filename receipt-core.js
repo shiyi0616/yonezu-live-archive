@@ -33,6 +33,9 @@
   const cut = (s, n) => { const t = String(s || ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
   const songCount = s => (s.s ? s.s.length : 0) + (s.e ? s.e.length : 0);
   const scaleOf = (v, d) => { const n = Number(v); return (n >= 1 && n <= 4) ? n : d; };
+  const PAPER = { ivory: '#fffdf8', white: '#ffffff', blue: '#edf1f6', warm: '#f7f0df' };
+  const paperOf = (o, d) => (o && PAPER[o.paper]) || d || C.paper;
+  const themeOf = (o, d) => (o && /^#[0-9a-fA-F]{6}$/.test(String(o.theme || ''))) ? o.theme : (d || C.red);
 
   /* ── 统计 ─────────────────────────────────────── */
   function statsOf(picks) {
@@ -63,9 +66,9 @@
   }
 
   /* ── 通用绘制工具 ─────────────────────────────── */
-  function makePainter(ctx, cv, W, S, paper) {
+  function makePainter(ctx, cv, W, S, paper, red) {
     const p = {
-      ctx, cv, W, S, lastY: 0,
+      ctx, cv, W, S, lastY: 0, red: red || C.red,
       text(t, x, y, size, color, align, font) {
         ctx.save();
         ctx.fillStyle = color;
@@ -111,9 +114,9 @@
       },
       hanko(x, y, d, label) {
         ctx.save();
-        ctx.strokeStyle = C.red; ctx.lineWidth = 1.2;
+        ctx.strokeStyle = this.red; ctx.lineWidth = 1.2;
         ctx.strokeRect(x, y, d, d);
-        ctx.fillStyle = C.red;
+        ctx.fillStyle = this.red;
         ctx.font = '600 13px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText('米', x + d / 2, y + d / 2 - 2);
@@ -221,7 +224,7 @@
       serial(x, y, text, alpha) {
         ctx.save();
         ctx.globalAlpha = alpha == null ? .5 : alpha;
-        ctx.fillStyle = C.red;
+        ctx.fillStyle = this.red;
         ctx.font = '4.2px ui-monospace, monospace';
         ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         String(text).split('').forEach((ch, i) => ctx.fillText(ch, x, y + i * 5.4));
@@ -270,19 +273,20 @@
   function drawReceipt(cv, o) {
     const W = 252, S = scaleOf(o.scale, 2); cv._S = S;
     const ctx = cv.getContext('2d');
-    const P = makePainter(ctx, cv, W, S, C.paper);
+    const PAPER = paperOf(o, C.paper), RED = themeOf(o);
+    const P = makePainter(ctx, cv, W, S, PAPER, RED);
     const picks = o.picks || [];
     const st = statsOf(picks);
     const no = receiptNo(picks, o.name || '', 'r');
     let y = 18;
 
     function paint() {
-      P.begin(C.paper);
+      P.begin(PAPER);
       P.watermark();
       const M = 15, R = W - 15;
       P.dots('米津玄師', (W - 178) / 2, y, 178, 22);
       let yy = y + 26;
-      P.text('LIVE RECEIPT ／ ライブ・レシート', W / 2, yy, 4.8, C.grey, 'center');
+      P.text(o.title || 'LIVE RECEIPT ／ ライブ・レシート', W / 2, yy, 4.8, C.grey, 'center');
       yy += 5.4;
       P.text('UNOFFICIAL FAN ARCHIVE', W / 2, yy, 3.6, 'rgba(21,18,14,.4)', 'center');
       yy += 7;
@@ -379,12 +383,12 @@
       yy = Math.max(yy + 6, picks.length ? 250 : 300);
       P.rule(yy, false); yy += 12;
       P.text('TOTAL', M, yy, 7, C.ink);
-      P.text('PRICELESS', R, yy, 10, C.red, 'right');
+      P.text('PRICELESS', R, yy, 10, RED, 'right');
       yy += 7.4;
       const span = st.years.length ? st.years[0] + '–' + st.years[st.years.length - 1] : '—';
       P.text(picks.length + ' 公演 ／ ' + span + ' ／ 非売品', M, yy, 4.6, C.grey);
       yy += 13;
-      P.text('ありがとうございました', W / 2, yy, 5.6, C.ink, 'center', '400 5.6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
+      P.text(o.signature || 'ありがとうございました', W / 2, yy, 5.6, C.ink, 'center', '400 5.6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
       yy += 6.2;
       P.text('THANK YOU FOR THE LIVE.', W / 2, yy, 3.8, C.grey, 'center');
       yy += 10;
@@ -405,11 +409,11 @@
       return yy + 12;
     }
 
-    P.begin(C.paper);
+    P.begin(PAPER);
     let h = paint();
     if (cv.height !== Math.ceil(h + 10) * S) {
       cv.height = Math.ceil(h + 10) * S;
-      P.begin(C.paper);
+      P.begin(PAPER);
       h = paint();
       P.end();
     } else {
@@ -422,14 +426,15 @@
   function drawStub(cv, o) {
     const W = 300, S = scaleOf(o.scale, 2); cv._S = S;
     const ctx = cv.getContext('2d');
-    const P = makePainter(ctx, cv, W, S, C.paper2);
+    const PAPER = paperOf(o, C.paper2), RED = themeOf(o);
+    const P = makePainter(ctx, cv, W, S, PAPER, RED);
     const picks = o.picks || [];
     const st = statsOf(picks);
     const no = receiptNo(picks, o.name || '', 's');
     const M = 18, R = W - 18;
 
     function paint() {
-      P.begin(C.paper2);
+      P.begin(PAPER);
       P.watermark();
       ctx.save();
       ctx.strokeStyle = 'rgba(21,18,14,.5)';
@@ -438,7 +443,7 @@
       ctx.restore();
 
       let y = 34;
-      P.text('ADMIT ONE ／ ライブ半券', M, y, 6, C.grey);
+      P.text(o.title || 'ADMIT ONE ／ ライブ半券', M, y, 6, C.grey);
       P.text('NO. ' + no, R, y, 6, C.grey, 'right');
       y += 16;
 
@@ -506,17 +511,18 @@
       P.text(o.name || 'YONEZU FAN', M + 20, y, 5.6, o.name ? C.ink : C.grey, 'left', '400 5.6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
       if (o.seat) P.text('SEAT ' + cut(o.seat, 22), R, y, 4.8, C.grey, 'right');
       y += 10;
+      if (o.signature) { P.text(o.signature, M, y, 4.4, C.ink, 'left', '400 4.4px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif'); y += 6; }
       P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品 · 请勿当作票务凭证', M, y, 3.8, 'rgba(21,18,14,.45)');
       y += 5.4;
       P.text(SITE_LABEL, M, y, 3.4, 'rgba(21,18,14,.38)');
       return y + 14;
     }
 
-    P.begin(C.paper2);
+    P.begin(PAPER);
     let h = paint();
     if (cv.height !== Math.ceil(h + 10) * S) {
       cv.height = Math.ceil(h + 10) * S;
-      P.begin(C.paper2); h = paint(); P.end();
+      P.begin(PAPER); h = paint(); P.end();
     } else { P.end(); }
     return { W, H: h, stats: st, no };
   }
@@ -525,17 +531,18 @@
   function drawPlain(cv, o) {
     const W = 300, S = scaleOf(o.scale, 2); cv._S = S;
     const ctx = cv.getContext('2d');
-    const P = makePainter(ctx, cv, W, S, '#ffffff');
+    const PAPER = paperOf(o, '#ffffff'), RED = themeOf(o);
+    const P = makePainter(ctx, cv, W, S, PAPER, RED);
     const picks = o.picks || [];
     const st = statsOf(picks);
     const no = receiptNo(picks, o.name || '', 'p');
     const M = 22, R = W - 22;
 
     function paint() {
-      P.begin('#ffffff');
+      P.begin(PAPER);
       P.watermark();
       let y = 26;
-      P.text('KENSHI YONEZU — LIVE RECORD', M, y, 5, 'rgba(21,18,14,.55)');
+      P.text(o.title || 'KENSHI YONEZU — LIVE RECORD', M, y, 5, 'rgba(21,18,14,.55)');
       P.text('NO. ' + no, R, y, 5, 'rgba(21,18,14,.55)', 'right');
       y += 22;
       ctx.save();
@@ -585,17 +592,99 @@
       P.text(o.name || 'YONEZU FAN', M, y, 6, o.name ? C.ink : C.grey, 'left', '400 6px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
       P.text([o.dateLabel, o.seat ? 'SEAT ' + cut(o.seat, 22) : ''].filter(Boolean).join(' ／ '), R, y, 5, C.grey, 'right');
       y += 12;
+      if (o.signature) { P.text(o.signature, M, y, 4.4, C.ink, 'left', '400 4.4px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif'); y += 6; }
       P.text('UNOFFICIAL FAN RECORD ／ 非官方粉丝作品', M, y, 4, 'rgba(21,18,14,.45)');
       y += 5.6;
       P.text(SITE_LABEL, M, y, 3.4, 'rgba(21,18,14,.38)');
       return y + 14;
     }
 
-    P.begin('#ffffff');
+    P.begin(PAPER);
     let h = paint();
     if (cv.height !== Math.ceil(h + 10) * S) {
       cv.height = Math.ceil(h + 10) * S;
-      P.begin('#ffffff'); h = paint(); P.end();
+      P.begin(PAPER); h = paint(); P.end();
+    } else { P.end(); }
+    return { W, H: h, stats: st, no };
+  }
+
+
+  /* ── 模板四：年度回忆长票 ────────────────────── */
+  function drawAnnual(cv, o) {
+    const W = 300, S = scaleOf(o.scale, 2); cv._S = S;
+    const ctx = cv.getContext('2d');
+    const PAPER = paperOf(o, C.paper), RED = themeOf(o);
+    const P = makePainter(ctx, cv, W, S, PAPER, RED);
+    const year = String(o.annualYear || '');
+    const picks = (o.picks || []).filter(p => !year || String(p.d || '').slice(0, 4) === year);
+    const st = statsOf(picks);
+    const no = receiptNo(picks, (o.name || '') + 'a', year);
+    const M = 18, R = W - 18;
+    function paint() {
+      P.begin(PAPER);
+      P.watermark();
+      let y = 24;
+      P.text(o.title || 'LIVE RECEIPT ／ 年度回忆长票', W / 2, y, 5, C.grey, 'center');
+      y += 26;
+      ctx.save();
+      ctx.fillStyle = C.ink;
+      ctx.font = '600 42px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(year || '—', W / 2, y);
+      ctx.restore();
+      y += 8;
+      P.text('MY LIVE YEAR ／ 米津玄師 观演年度回忆', W / 2, y, 4.6, C.grey, 'center');
+      y += 12; P.rule(y, true); y += 12;
+      P.text('NO. ' + no, M, y, 5.4, C.grey);
+      P.text(o.name || 'YONEZU FAN', R, y, 5.2, C.ink, 'right', '400 5.2px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
+      y += 12;
+      const rows = [['公演', 'SHOWS', st.shows + ' 场'], ['城市', 'CITIES', st.cities + ' 座'], ['场馆', 'VENUES', st.venues + ' 个'], ['巡演', 'TOURS', st.tours + ' 轮'], ['曲目', 'SONGS', st.songs + ' 首'], ['返场', 'ENCORE', st.encores + ' 首']];
+      rows.forEach(r => { P.text(r[0] + ' / ' + r[1], M, y, 5.2, C.grey); P.text(r[2], R, y, 6, C.ink, 'right'); y += 10; });
+      if (!picks.length) {
+        y += 8;
+        P.text('这一年还没有勾选观演场次。', M, y, 5, C.grey, 'left', '400 5px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
+        y += 10;
+      } else {
+        y += 6; P.rule(y, true); y += 12;
+        P.text('LIVES ／ 看过的现场', M, y, 5, C.grey); y += 10;
+        picks.slice(0, 14).forEach(p => { P.text(fmt(p.d), M, y, 5.4, C.ink); P.text(cut(p.v, 26), M + 58, y, 5.2, C.ink); y += 8.2; });
+        if (picks.length > 14) { P.text('… ほか ' + (picks.length - 14) + ' 场', M, y, 5, C.grey); y += 8; }
+      }
+      if (st.top.length) {
+        y += 6; P.rule(y, true); y += 12;
+        P.text('よく聴いた曲 ／ 最常听到', M, y, 5, C.grey); y += 9;
+        st.top.slice(0, 5).forEach(([n, c], i) => {
+          P.text(pad2(i + 1), M, y, 4.8, C.grey);
+          P.text(cut(n, 24), M + 13, y, 5.2, C.ink, 'left', '400 5.2px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
+          P.text(c + '×', R, y, 4.8, C.grey, 'right'); y += 7;
+        });
+      }
+      if (o.message) {
+        y += 8; P.rule(y, true); y += 10;
+        wrap(o.message, W - 36).forEach(line => { P.text(line, M, y, 5, 'rgba(21,18,14,.75)', 'left', '400 5px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif'); y += 7; });
+      }
+      y += 14; P.rule(y, false); y += 12;
+      P.text('TOTAL', M, y, 6, C.ink);
+      P.text('PRICELESS', R, y, 8, RED, 'right');
+      y += 16;
+      P.text(o.signature || 'ありがとうございました', W / 2, y, 5.4, C.ink, 'center', '400 5.4px "Noto Serif JP", "Noto Serif SC", "Yu Mincho", serif');
+      y += 8;
+      P.text('THANK YOU FOR THE LIVE.', W / 2, y, 3.8, C.grey, 'center');
+      y += 14;
+      P.barcode(M, y, 130, 13, no);
+      P.hanko(R - 18, y - 3, 16, 'YEAR');
+      y += 24;
+      P.paws(M, y - 4, 42, 6, .2);
+      P.text(SITE_LABEL, R, y, 3.4, 'rgba(21,18,14,.38)', 'right');
+      y += 7;
+      P.text('UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品', M, y, 3.6, 'rgba(21,18,14,.42)');
+      return y + 12;
+    }
+    P.begin(PAPER);
+    let h = paint();
+    if (cv.height !== Math.ceil(h + 10) * S) {
+      cv.height = Math.ceil(h + 10) * S;
+      P.begin(PAPER); h = paint(); P.end();
     } else { P.end(); }
     return { W, H: h, stats: st, no };
   }
@@ -621,6 +710,7 @@
       const t = opts && opts.template;
       if (t === 'stub') return drawStub(cv, opts);
       if (t === 'plain') return drawPlain(cv, opts);
+      if (t === 'annual') return drawAnnual(cv, opts);
       return drawReceipt(cv, opts);
     }
   };

@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const V7 = window.V7;
-  const { $, $$, esc, state, META, art, toast, closeModal, closeSearch, openSearch, renderSearch, searchGo, setSearchCat, BY_ID } = V7;
+  const { $, $$, esc, fmt, state, META, art, toast, closeModal, closeSearch, openSearch, renderSearch, searchGo, setSearchCat, BY_ID } = V7;
   const P = V7.page, A = V7.after || {};
   window.addEventListener('error', function (e) {
     document.documentElement.setAttribute('data-err', (e.message || 'err') + ' @' + (e.lineno || 0));
@@ -27,7 +27,7 @@
     if (loadingBodies) return;
     loadingBodies = true;
     const s = document.createElement('script');
-    s.src = 'data-news-body.js?v=20261217a';
+    s.src = 'data-news-body.js?v=20261223a';
     s.defer = true;
     s.onload = s.onerror = function () {
       loadingBodies = false;
@@ -47,6 +47,7 @@
       name = r;
     }
     if (name === 'post') return { route: 'post', postId: decodeURIComponent(parts.slice(1).join('/') || '') };
+    if (name === 'show') return { route: 'show', postId: null, showId: decodeURIComponent(parts.slice(1).join('/') || '') };
     if (name === 'record' && parts[1] && ['release', 'tour', 'media', 'interview', 'goods'].indexOf(parts[1]) >= 0) { pendingNewsCat = parts[1]; return { route: 'record', postId: null }; }
     if (name === 'record' && parts[1] === 'x') return { route: 'record', postId: null, tab: 'x' };
     if (name === 'more' && parts[1] && ['compare', 'report', 'extra', 'about'].indexOf(parts[1]) >= 0) { pendingTab = { route: 'more', tab: parts[1] }; return { route: 'more', postId: null }; }
@@ -54,16 +55,19 @@
     return { route: 'home', postId: null };
   }
 
-  function setMeta(r, post) {
+  function setMeta(r, post, show) {
     let t, d;
     if (r === 'post' && post) {
       t = post.title + '｜米津玄師 非公式ファンアーカイブ';
       d = (post.summary || '').slice(0, 120) || META.post[1];
+    } else if (r === 'show' && show) {
+      t = fmt(show.d) + ' ' + show.v + '｜現場記録｜米津玄師 非公式ファンアーカイブ';
+      d = (show.tour || '') + ' · ' + (show.city || '') + ' · 曲序 ' + (show.status || '') + '，共 ' + ((show.s || []).length + (show.e || []).length) + ' 曲。';
     } else {
       const m = META[r] || META.home;
       t = m[0]; d = m[1];
     }
-    document.title = t;
+    document.title = t.replace(/｜米津玄師 非公式ファンアーカイブ$/,'｜AFTERGLOW ARCHIVE');
     const md = $('#meta-desc'); if (md) md.setAttribute('content', d);
     const ogt = $('#og-title'); if (ogt) ogt.setAttribute('content', t);
     const ogd = $('#og-desc'); if (ogd) ogd.setAttribute('content', d);
@@ -74,7 +78,7 @@
   function markNav(r) {
     $$('[data-nav]').forEach(a => {
       const k = a.getAttribute('data-nav');
-      const cur = (k === '' && r === 'home') || (k && k === r) || (r === 'post' && k === 'record');
+      const cur = (k === '' && r === 'home') || (k && k === r) || (r === 'post' && k === 'record') || (r === 'show' && k === 'live');
       if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     $$('.ng').forEach(g => g.classList.toggle('is-cur', !!g.querySelector('[data-nav][aria-current="page"]')));
@@ -94,6 +98,7 @@
     if (info.route === 'post' && !window.YZ_NEWS_BODY) loadNewsBodies(() => render({ keepScroll: true }));
     if (pendingNewsCat) { state.news.cat = pendingNewsCat; state.tabs.record = 'news'; pendingNewsCat = null; }
     state.postId = info.postId;
+    state.showId = info.showId || null;
     const fn = P[info.route] || P.home;
     const view = $('#view');
     if (!view) return;
@@ -101,6 +106,7 @@
     view.setAttribute('data-route', info.route);
     markNav(info.route);
     if (info.route === 'post') setMeta('post', V7.NEWS.find(n => n.id === state.postId));
+    else if (info.route === 'show') setMeta('show', null, BY_ID.get(V7.resolveId(state.showId)));
     else setMeta(info.route);
     document.body.className = 'route-' + info.route + (info.route === 'ticket' ? ' tkpage-on' : '');
     if (!opts.keepScroll) window.scrollTo(0, 0);
@@ -122,7 +128,7 @@
       if (state.fav.has(id)) state.fav.delete(id); else state.fav.add(id);
       V7.persistFav();
       star.classList.toggle('on', state.fav.has(id));
-      star.textContent = state.fav.has(id) ? '★' : '☆';
+      star.textContent = star.classList.contains('pk__star') ? (state.fav.has(id) ? '★' : '☆') : (state.fav.has(id) ? '★ 已收藏' : '☆ 收藏这场');
       star.setAttribute('aria-pressed', state.fav.has(id) ? 'true' : 'false');
       if (state.tk.tab === 'fav') V7.tkRender();
       return;
@@ -150,10 +156,20 @@
     const id = el.getAttribute('data-id');
     switch (act) {
       case 'show': V7.openShow(id); break;
+      case 'open-show': closeModal(); location.hash = '#/show/' + encodeURIComponent(id || ''); break;
+      case 'copy-link': {
+        const url = el.getAttribute('data-url') || location.href;
+        const done = () => toast('链接已复制');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done).catch(() => { try { window.prompt('复制链接', url); } catch (e) {} });
+        else { try { window.prompt('复制链接', url); } catch (e) {} }
+        break;
+      }
       case 'song': V7.openSong(el.getAttribute('data-name') || id); break;
       case 'album': V7.openAlbum(key); break;
       case 'disco': V7.openDisco && V7.openDisco(id); break;
       case 'disco-cat': if (state.disco) { state.disco.cat = key || 'all'; V7.refreshDisco && V7.refreshDisco(); } break;
+      case 'tour': state.live.tour = key || 'all'; state.live.year = 'all'; state.live.city = 'all'; state.live.song = ''; state.tabs.live = 'archive'; closeModal(); if (state.route === 'live') { V7.render && V7.render({ keepScroll: true }); } else { location.hash = '#/live'; } break;
+      case 'mv': { const mv = MVS.find(m => m.id === key || m.name === key); if (mv) window.open(mv.url || mv.yt || ('https://www.youtube.com/results?search_query=' + encodeURIComponent('米津玄師 ' + mv.name + ' MV')), '_blank', 'noopener'); } break;
       case 'city': V7.openCity(el.getAttribute('data-city')); break;
       case 'post': location.hash = '#/post/' + encodeURIComponent(id); break;
       case 'close-modal': closeModal(); break;
@@ -280,6 +296,11 @@
   /* change */
   document.addEventListener('change', e => {
     const t = e.target;
+    if (t.id === 'disco-year') {
+      if (!state.disco) state.disco = { cat: 'all', q: '', year: 'all' };
+      state.disco.year = t.value; V7.refreshDisco && V7.refreshDisco();
+      return;
+    }
     if (t.matches('[data-flt]')) {
       const k = t.getAttribute('data-flt');
       state.live[k] = t.value;
@@ -309,6 +330,12 @@
     }
     if (t.id === 'rc-scale') {
       state.rc.exportScale = Number(t.value) || 2; V7.persistRc(); V7.tkDraw && V7.tkDraw(); return;
+    }
+    if (t.id === 'rc-paper' || t.id === 'rc-theme' || t.id === 'rc-year') {
+      if (t.id === 'rc-paper') state.rc.paper = t.value;
+      else if (t.id === 'rc-theme') state.rc.theme = t.value;
+      else state.rc.annualYear = t.value;
+      V7.persistRc(); V7.tkDraw && V7.tkDraw(); return;
     }
     if (t.matches('[data-cmp]')) {
       const k = t.getAttribute('data-cmp');
@@ -345,12 +372,12 @@
       return;
     }
     if (t.id === 'disco-q') {
-      if (!state.disco) state.disco = { cat: 'all', q: '' };
+      if (!state.disco) state.disco = { cat: 'all', q: '', year: 'all' };
       state.disco.q = t.value; V7.refreshDisco && V7.refreshDisco();
       return;
     }
-    if (t.id === 'rc-name' || t.id === 'rc-msg' || t.id === 'rc-place' || t.id === 'rc-tour' || t.id === 'rc-date' || t.id === 'rc-seat') {
-      const map = { 'rc-name': 'name', 'rc-msg': 'message', 'rc-place': 'place', 'rc-tour': 'tour', 'rc-date': 'dateLabel', 'rc-seat': 'seat' };
+    if (t.id === 'rc-name' || t.id === 'rc-msg' || t.id === 'rc-place' || t.id === 'rc-tour' || t.id === 'rc-date' || t.id === 'rc-seat' || t.id === 'rc-title' || t.id === 'rc-signature') {
+      const map = { 'rc-name': 'name', 'rc-msg': 'message', 'rc-place': 'place', 'rc-tour': 'tour', 'rc-date': 'dateLabel', 'rc-seat': 'seat', 'rc-title': 'title', 'rc-signature': 'signature' };
       state.rc[map[t.id]] = t.value.trim(); V7.persistRc(); V7.tkDraw && V7.tkDraw();
       return;
     }
@@ -365,6 +392,12 @@
   document.addEventListener('click', e => {
     const t = e.target.closest('button, a');
     if (!t) return;
+    if (t.matches('[data-live-venue]')) {
+      e.preventDefault();
+      state.tabs.live = 'venues';
+      if (location.hash === '#/live') render(); else location.hash = '#/live';
+      return;
+    }
     if (t.id === 'rc-save') {
       e.preventDefault();
       const cv = $('#rc-canvas'); if (!cv) return;

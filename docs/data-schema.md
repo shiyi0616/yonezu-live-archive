@@ -1,0 +1,43 @@
+# 数据模型与更新说明（V8）
+
+所有数据为纯静态 JS，写入 `window.YZ*`；由 `scripts/validate-data.mjs` 校验。
+
+## data.js — `window.YZ`
+
+- `ghost[]`：2026 TOUR / GHOST 逐场数据，字段：`d`（日期）、`w`（星期）、`time`、`v`（场馆）、`r`（都道府县）、`tour`、`s[]`（本编曲目）、`e[]`（返场曲目）、`note`。
+- `world[]`：2025 WORLD TOUR / JUNK 逐场，字段同上并含 `city`、`verified`。
+- `tours[]`：巡演目录（含参考歌单巡演）。
+- `meta`：概览统计与数据说明；`albums[]`：6 张正式专辑；`timeline[]`：音乐时间线。
+
+## 运行时稳定 ID（`v7.js`）
+
+- 演出：`ghost-YYYY-MM-DD`、`world-YYYY-MM-DD`。
+- 兼容旧版 `g0`/`w0`（数组下标 ID）；`LEGACY_IDS` 映射并自动写回迁移后的 `yz7.sel` / `yz7.fav`；搜索与备份导入同样经 `V7.resolveId()`。
+
+## 其他数据文件
+
+- `data-news.js` (`YZ_NEWS`, `YZ_NEWS_CATS`)：`id,date,cat,tags,title,summary,body,sourceName,sourceUrl,image,refs,status`。
+- `data-x.js` (`YZ_X`, `YZ_X_ACCOUNTS`)：官方 X 账号推文与中文大意。
+- `data-venues.js` (`YZ_VEN`, `YZ_LINKS`)：场馆、城市、坐标、交通、链接。
+- `data-add.js` (`YZ_ADD`)：冷知识、术语表、媒体与城市注记。
+- `data-updates.js` (`YZ_UPDATES`)：站点更新日志。
+- `data-disco.js` (`YZ_DISCO`)：45 条完整官方唱片目录：
+  - `id`（`rNN`，稳定）、`idx`、`kind`（album/single/participate/hachi）、`kindLabel`、`title`、`cat`、`tag`、`dateKey`、`date`、`price`、`prices[]`；
+  - `cover`、`local[]`（封面与包装/特典/关联图 WebP）、`total`；
+  - `intro[]`、`tracks[]`、`pkg[]`（版本、包装、特典内容与价格）；
+  - `links[]`（`{text, href}` 官方页/试听/购买链接）、`sourceName`、`sourceUrl`、`note`。
+- 图片位于 `img/disco/`，页内路径与文件校验由 `scripts/validate-data.mjs` 完成。
+- `data-land.js` (`YZ_LAND`)：世界地名（Natural Earth 公有领域）。
+
+## 本地状态（localStorage，前缀 `yz7.`）
+
+- `yz7.sel` / `yz7.fav`：已选场次 / 收藏场次（稳定 ID）。
+- `yz7.rc`：小票选项（template/paper/theme/title/signature/seat/exportScale/attach 等）。
+- `yz7.songs` / `yz7.live` / `yz7.news` / `yz7.tk` / `yz7.disco`：各页筛选与状态。
+- 备份导出为 `version: 8` 的 JSON；导入兼容旧 ID 迁移。
+
+## 数据口径
+
+- 161 场公演、19 巡演/活动、24 场逐场曲序（GHOST 14 + WORLD 10）、112 首曲目、13 个逐曲场馆、90 条资讯、9 条 X、45 条唱片目录。
+- 逐场曲序与参考歌单区分：`verified` / `status`；不编造未收录场次的曲目。
+- 所有改动请运行 `node scripts/validate-data.mjs` 与 `node scripts/prerender.mjs --check`。

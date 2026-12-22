@@ -15,10 +15,22 @@
   const MVS = (window.YZ_MV || []).slice();
   (window.YZ_MV_NEWS_ADDED || []).forEach(m => { if (!MVS.some(x => x.u === m.u || x.t === m.t)) MVS.push(m); });
   const LAND = window.YZ_LAND || '';
-  const GHOST_SHOWS = (YZ.ghost || []).map((x, i) => Object.assign({}, x, { id: 'g' + i, kind: 'ghost', city: x.r, country: '日本', status: '已确认', verified: true }));
-  const WORLD_SHOWS = (YZ.world || []).map((x, i) => Object.assign({}, x, { id: 'w' + i, kind: 'world', city: x.city, country: String(x.r || '').split('・')[0], status: x.verified ? '已确认' : '推定' }));
+  /* V8: stable public IDs built from date, never array index. */
+  const idSeq = {};
+  const stableId = (kind, date) => {
+    const base = kind + '-' + (date || 'unknown');
+    const n = (idSeq[base] = (idSeq[base] || 0) + 1);
+    return n === 1 ? base : base + '-' + n;
+  };
+  const GHOST_SHOWS = (YZ.ghost || []).map(x => Object.assign({}, x, { id: stableId('ghost', x.d), kind: 'ghost', city: x.r, country: '日本', status: '已确认', verified: true }));
+  const WORLD_SHOWS = (YZ.world || []).map(x => Object.assign({}, x, { id: stableId('world', x.d), kind: 'world', city: x.city, country: String(x.r || '').split('・')[0], status: x.verified ? '已确认' : '推定' }));
   const SHOWS = GHOST_SHOWS.concat(WORLD_SHOWS).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
   const BY_ID = new Map(SHOWS.map(s => [s.id, s]));
+  /* Legacy v7 ids (g0/w0 array index) → v8 stable ids. Keeps old picks/favorites/backups alive. */
+  const LEGACY_IDS = new Map();
+  (YZ.ghost || []).forEach((x, i) => LEGACY_IDS.set('g' + i, GHOST_SHOWS[i].id));
+  (YZ.world || []).forEach((x, i) => LEGACY_IDS.set('w' + i, WORLD_SHOWS[i].id));
+  const resolveId = id => BY_ID.has(id) ? id : (LEGACY_IDS.get(id) || id);
   const ALBUMS = YZ.albums || [];
   const DISCO = window.YZ_DISCO || [];
   const TOURS = YZ.tours || [];
@@ -113,9 +125,10 @@
 
   /* ── state ── */
   const state = {
-    sel: new Set(store.get('yz7.sel', [])),
-    fav: new Set(store.get('yz7.fav', [])),
-    rc: Object.assign({ template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '', seat: '', exportScale: 2 }, store.get('yz7.rc', null) || {}),
+    sel: new Set((store.get('yz7.sel', []) || []).map(resolveId).filter(id => BY_ID.has(id))),
+    fav: new Set((store.get('yz7.fav', []) || []).map(resolveId).filter(id => BY_ID.has(id))),
+    rc: Object.assign({ template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '', seat: '', exportScale: 2,
+      title: '', paper: 'ivory', theme: '#D65345', signature: '' }, store.get('yz7.rc', null) || {}),
     tabs: { live: 'archive', record: 'news', more: 'compare' },
     live: { q: '', year: 'all', tour: 'all', city: 'all', status: 'all', song: '' },
     tk: { q: '', year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all', bulkTour: 'all' },
@@ -132,6 +145,8 @@
   const persistSel = () => store.set('yz7.sel', Array.from(state.sel));
   const persistFav = () => store.set('yz7.fav', Array.from(state.fav));
   const persistRc = () => store.set('yz7.rc', state.rc);
+  /* rewrite legacy IDs once so future visits stay on stable IDs */
+  if (state.sel.size || state.fav.size) { try { persistSel(); persistFav(); } catch (e) {} }
 
   /* ── overlay / modal ── */
   let lastFocus = null;
@@ -157,7 +172,7 @@
 
   /* ── search ── */
   let searchItems = null, searchSel = -1, searchCat = 'all';
-  const SEARCH_CATS = [['all', '全部'], ['show', '现场'], ['song', '曲目'], ['album', '作品'], ['post', '资讯'], ['x', 'X'], ['venue', '场馆']];
+  const SEARCH_CATS = [['all', '全部'], ['show', '现场'], ['song', '曲目'], ['album', '作品'], ['post', '资讯'], ['x', 'X'], ['venue', '场馆'], ['tour', '巡演'], ['mv', '影像']];
   function buildSearchIndex() {
     const items = [];
     SHOWS.forEach(s => items.push({ k: '场次', t: fmt(s.d) + ' ' + s.v, s: (s.city || '') + ' · ' + s.tour, u: '#/live', q: [s.d, s.v, s.city, s.country, s.tour].join(' '), act: 'show', cat: 'show', id: s.id }));
@@ -167,6 +182,8 @@
     NEWS.forEach(n => items.push({ k: '记录', t: n.title, s: fmt(n.date) + ' · ' + (n.cat || ''), u: '#/record', q: [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' '), act: 'post', cat: 'post', id: n.id }));
     XPOSTS.forEach(p => items.push({ k: 'X', t: String(p.text || '').split('\n')[0].slice(0, 48), s: '@' + p.acct + ' · ' + fmt(p.date), u: p.url, q: [p.text, p.zh, (p.tags || []).join(' '), p.acct].join(' '), act: 'x', cat: 'x', id: p.id }));
     Object.keys(VEN).forEach(v => items.push({ k: '会场', t: v, s: VEN[v][0] + ' · ' + VEN[v][1], u: '#/live', q: [v, VEN[v][0], VEN[v][1]].join(' '), act: 'venue', cat: 'venue', id: v }));
+    ALL_TOURS.forEach(t => items.push({ k: '巡演', t: t.name, s: (t.year || '') + ' · ' + ((t.shows || []).length ? (t.shows || []).length + ' 场' : '参考歌单'), u: '#/live', q: [t.name, t.jp, t.year, t.note || ''].join(' '), act: 'tour', cat: 'tour', id: t.name }));
+    (MVS || []).forEach(m => items.push({ k: '影像', t: m.t, s: (m.d || '') + ' · ' + (m.sub || ''), u: m.u, q: [m.t, m.sub, m.d].join(' '), act: 'mv', cat: 'mv', id: m.u }));
     return items;
   }
   function searchList(t) {
@@ -248,6 +265,8 @@
     else if (it.act === 'disco') { if (A.openDisco) A.openDisco(it.id); }
     else if (it.act === 'post') { location.hash = '#/post/' + encodeURIComponent(it.id); }
     else if (it.act === 'venue') { location.hash = '#/live'; state.tabs.live = 'venues'; if (A.go) A.go(); }
+    else if (it.act === 'tour') { state.live.tour = it.id; state.live.q = ''; state.tabs.live = 'archive'; if (A.go) A.go('live'); }
+    else if (it.act === 'mv') { window.open(it.u, '_blank', 'noopener'); }
     else if (it.act === 'x') { window.open(it.u, '_blank', 'noopener'); }
   }
 
@@ -268,6 +287,6 @@
     post: ['記事｜米津玄師 非公式ファンアーカイブ', '官方资讯原文与出处。'],
     updates: ['更新日志｜米津玄師 非公式ファンアーカイブ', '站点更新、数据校对与工程变更记录。']
   };
-  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, UPDATES, SEARCH_CATS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
+  window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, LEGACY_IDS, resolveId, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, UPDATES, SEARCH_CATS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
     DISCO, $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, setSearchCat, searchGo, searchHL, doAct, NAV, DOCK, META };
 })();

@@ -11,7 +11,7 @@
   const D_CATS = [['all', '全部'], ['album', '专辑'], ['single', '单曲'], ['participate', '参与制作'], ['hachi', 'ハチ']];
   const D_KIND = { album: '专辑', single: '单曲', participate: '参与制作', hachi: 'ハチ' };
   const dstate = () => {
-    if (!state.disco) state.disco = { cat: 'all', q: '' };
+    if (!state.disco) state.disco = { cat: 'all', q: '', year: 'all' };
     return state.disco;
   };
   function discoFiltered() {
@@ -19,6 +19,7 @@
     const q = String(st.q || '').trim().toLowerCase();
     return DISCO.filter(d => {
       if (st.cat !== 'all' && d.kind !== st.cat) return false;
+      if (st.year && st.year !== 'all' && String(d.dateKey || '').slice(0, 4) !== st.year) return false;
       if (!q) return true;
       const hay = [d.title, d.cat, d.tag, d.kindLabel || '', (d.intro || []).join(' '), (d.tracks || []).join(' '),
         (d.pkg || []).join(' '), (d.prices || []).join(' '), fmt(d.dateKey)].join(' ').toLowerCase();
@@ -60,7 +61,8 @@
       '<p class="sec__p">单曲、专辑、早期ハチ名义与合作、参与制作，共 ' + DISCO.length + ' 条。封面、版本包装、特典与价格按官方页面收录；点击卡片查看全部图片、曲目介绍与特典内容。</p></div>' +
       '<span class="tagline" id="disco-count">' + list.length + ' / ' + DISCO.length + ' 条</span></div>' +
       '<div class="disco__head"><div class="chips" id="disco-tabs">' + discoTabsHTML() + '</div>' +
-      '<label class="disco__search"><span class="sr-only">搜索完整唱片目录</span><input id="disco-q" type="search" placeholder="搜标题 / 专辑 / 曲目 / 特典…" autocomplete="off" value="' + esc(dstate().q || '') + '"></label></div>' +
+      '<div class="disco__filters"><label class="disco__search"><span class="sr-only">搜索完整唱片目录</span><input id="disco-q" type="search" placeholder="搜标题 / 专辑 / 曲目 / 特典…" autocomplete="off" value="' + esc(dstate().q || '') + '"></label>' +
+      '<select id="disco-year" aria-label="按年份筛选"><option value="all">全部年份</option>' + uniq(DISCO.map(d => String(d.dateKey || '').slice(0, 4)).filter(Boolean)).sort().reverse().map(y => '<option value="' + y + '"' + (dstate().year === y ? ' selected' : '') + '>' + y + '</option>').join('') + '</select></div></div>' +
       '<div class="discogrid" id="disco-list">' + (list.length ? list.map(discoCard).join('') : '<div class="empty">没有匹配的唱片。换个关键词或分类。</div>') + '</div>' +
       '<p class="note" style="margin-top:14px">完整目录的来源是 REISSUE RECORDS 官方ディスコグラフィ与各官方发行页；价格为页面标价，可能随店铺、版本与时间变化，以官方最新信息为准。</p>' +
       '</div></section>';

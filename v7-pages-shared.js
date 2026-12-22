@@ -3,6 +3,7 @@
   'use strict';
   const V7 = window.V7;
   const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, CITY_COORD, VEN, ADD, stats, GHOST_SHOWS, WORLD_SHOWS, YEARS, GHOST_NAME, WORLD_NAME, LAND } = V7;
+  const P = V7.page = V7.page || {};
 
   /* ───────── shared bits ───────── */
   const coverSrc = (key, size) => size ? 'img/albums/' + key + '-' + size + '.webp' : 'img/albums/' + key + '.jpg';
@@ -37,11 +38,60 @@
       setlistHTML(s) +
       (isEst ? '<div class="ov__note">这一场的逐曲顺序来自公开报道与现场记录，其中个别轮换位仍属推定；后续若有更准确的记录会更正。</div>' : '') +
       (s.note ? '<div class="ov__note">' + esc(s.note) + '</div>' : '') +
-      '<div class="ov__note">出典：OTO SQUARE（makeitmetal.jp）「米津玄師のライブ・セトリ一覧」。逐场记录以 2026 GHOST 与 2025 WORLD TOUR 为准。</div>' +
+      '<div class="ov__note">出典：OTO SQUARE（makeitmetal.jp）「米津玄師のライブ・セトリ一覧」。逐场记录以 2026 GHOST 与 2025 WORLD TOUR 为准。最后核对：' + esc(s.verified ? '已逐场确认' : '推定 / 参考') + '。</div>' +
       '<div class="ov__acts"><button class="btn btn--fill btn--sm" data-act="pick" data-id="' + s.id + '">' + (picked ? '✓ 已加入小票' : '加入我的小票') + '</button>' +
+      '<a class="btn btn--sm btn--ghost" href="#/show/' + encodeURIComponent(s.id) + '" data-act="open-show" data-id="' + esc(s.id) + '">独立详情页</a>' +
+      '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/show/' + encodeURIComponent(s.id)) + '">复制链接</button>' +
       '<a class="btn btn--sm btn--ghost" href="#/live">回到年鑑</a></div>', '公演详情'
     );
   }
+
+  /* V8: a stable deep-linkable show page (#/show/<stable-id>). File-based static pages stay in /live/<date>/. */
+  function showDetailHTML(id) {
+    const s = BY_ID.get(V7.resolveId ? V7.resolveId(id) : id);
+    if (!s) {
+      return '<header class="pageh"><div class="wrap pageh__in"><div class="pageh__jp">NOT FOUND</div><h1>这场演出没找到</h1><p class="pageh__p">链接可能已经变了。回到现场年鑑继续翻。</p><div class="pageh__no" aria-hidden="true">参</div></div></header>' +
+        '<section class="paper sec"><div class="wrap"><a class="btn btn--shu" href="#/live">回到现场年鑑 →</a></div></section>';
+    }
+    const idx = SHOWS.findIndex(x => x.id === s.id);
+    const newer = idx > 0 ? SHOWS[idx - 1] : null;
+    const older = idx >= 0 && idx < SHOWS.length - 1 ? SHOWS[idx + 1] : null;
+    const picked = state.sel.has(s.id);
+    const songs = (s.s || []).concat(s.e || []);
+    return '<header class="pageh"><div class="wrap pageh__in">' +
+      '<div class="pageh__jp">LIVE / 現場記録</div>' +
+      '<h1>' + fmt(s.d) + ' ' + esc(s.v) + '</h1>' +
+      '<p class="pageh__p">' + esc(s.tour || '') + ' · ' + esc(s.city || '') + ' · ' + esc(s.country || '') + ' · 曲序' + esc(s.status || '') + '</p>' +
+      '<div class="pageh__no" aria-hidden="true">参</div></div></header>' +
+      '<section class="paper sec"><div class="wrap showpage">' +
+        '<div class="showpage__meta">' +
+          '<span><b>' + fmt(s.d) + '</b>（' + esc(s.w || '') + '）' + esc(s.time || '') + '</span>' +
+          '<span>本編 <b>' + (s.s || []).length + '</b> 曲 · 返场 <b>' + (s.e || []).length + '</b> 曲 · 共 <b>' + songs.length + '</b> 曲</span>' +
+          '<span>记录状态：<b>' + esc(s.status || '') + '</b></span>' +
+        '</div>' +
+        (s.note ? '<div class="ov__note">' + esc(s.note) + '</div>' : '') +
+        '<div class="showpage__grid">' +
+          '<div class="showpage__main">' + setlistHTML(s) + '</div>' +
+          '<aside class="showpage__side">' +
+            '<div class="showpage__box"><h3>操作</h3>' +
+              '<button class="btn btn--fill btn--sm" data-act="pick" data-id="' + esc(s.id) + '" type="button">' + (picked ? '✓ 已加入小票' : '加入我的小票') + '</button>' +
+              '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/show/' + encodeURIComponent(s.id)) + '">复制链接</button>' +
+              '<button class="btn btn--sm btn--ghost" type="button" data-fav="' + esc(s.id) + '" aria-pressed="' + (state.fav.has(s.id) ? 'true' : 'false') + '">' + (state.fav.has(s.id) ? '★ 已收藏' : '☆ 收藏这场') + '</button>' +
+              '<a class="btn btn--sm btn--ghost" href="#/live" data-live-venue>查看场馆</a>' +
+              '<a class="btn btn--sm btn--ghost" href="#/more/compare">同巡演对比</a>' +
+              '<a class="btn btn--sm btn--ghost" href="#/live">回到现场年鑑</a>' +
+            '</div>' +
+            '<div class="showpage__box"><h3>相邻场次</h3>' +
+              (newer ? '<a class="showpage__adj" href="#/show/' + encodeURIComponent(newer.id) + '"><i>下一场 →</i><b>' + fmt(newer.d) + '</b><span>' + esc(newer.v) + '</span></a>' : '') +
+              (older ? '<a class="showpage__adj" href="#/show/' + encodeURIComponent(older.id) + '"><i>← 上一场</i><b>' + fmt(older.d) + '</b><span>' + esc(older.v) + '</span></a>' : '') +
+            '</div>' +
+            '<div class="showpage__box"><h3>这一场唱的歌</h3><div class="rchips">' + songs.map(n => '<button class="rchip" type="button" data-act="song" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div></div>' +
+            '<div class="showpage__box"><h3>来源与口径</h3><p class="v8-note">OTO SQUARE（makeitmetal.jp）「米津玄師のライブ・セトリ一覧」；逐场记录以本站收录曲序为准。' + esc(s.tour || '') + ' 属于 ' + (s.verified ? '已确认逐场记录' : '推定 / 参考记录') + '。</p></div>' +
+          '</aside>' +
+        '</div>' +
+      '</div></section>';
+  }
+  P.show = function () { return showDetailHTML(state.showId); };
 
   function openAlbum(key) {
     const a = ALBUMS.find(x => x.key === key);
@@ -111,5 +161,5 @@
     return opt([['all', label]].concat(list.map(x => [x, x])), cur);
   }
 
-  Object.assign(V7, { coverSrc, imgFail, num, setlistHTML, mvFor, openShow, openAlbum, openSong, openCity, togglePick, catName, opt, optAll });
+  Object.assign(V7, { coverSrc, imgFail, num, setlistHTML, mvFor, openShow, showDetailHTML, openAlbum, openSong, openCity, togglePick, catName, opt, optAll });
 })();

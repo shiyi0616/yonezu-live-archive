@@ -48,7 +48,9 @@
       picks: ticketPicked(), name: r.name || '', message: r.message || '',
       template: r.template || 'receipt', attach: !!r.attach, setMode: r.setMode || 'full',
       place: r.place || '', tour: r.tour || '', dateLabel: r.dateLabel || '',
-      seat: r.seat || '', scale: r.exportScale || 2
+      seat: r.seat || '', scale: r.exportScale || 2,
+      title: r.title || '', paper: r.paper || 'ivory', theme: r.theme || '#D65345',
+      signature: r.signature || '', annualYear: r.annualYear || ''
     };
   }
   function tkDraw() {
@@ -112,13 +114,19 @@
             '<div class="rcfreq" id="rc-freq"></div>' +
             '<div class="seg" data-seg="template">' +
               '<button type="button" data-seg="template" data-val="receipt" aria-pressed="' + (r.template === 'receipt') + '">热敏纸</button>' +
-              '<button type="button" data-seg="template" data-val="stub" aria-pressed="' + (r.template === 'stub') + '">票根</button>' +
-              '<button type="button" data-seg="template" data-val="plain" aria-pressed="' + (r.template === 'plain') + '">素纸</button></div>' +
+              '<button type="button" data-seg="template" data-val="stub" aria-pressed="' + (r.template === 'stub') + '">纪念票</button>' +
+              '<button type="button" data-seg="template" data-val="plain" aria-pressed="' + (r.template === 'plain') + '">收藏卡</button>' +
+              '<button type="button" data-seg="template" data-val="annual" aria-pressed="' + (r.template === 'annual') + '">年度长票</button></div>' +
             '<div class="seg" data-seg="setMode">' +
               '<button type="button" data-seg="setMode" data-val="full" aria-pressed="' + (r.setMode === 'full') + '">全曲</button>' +
               '<button type="button" data-seg="setMode" data-val="cut" aria-pressed="' + (r.setMode === 'cut') + '">节选</button></div>' +
             '<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:11.5px;color:var(--ink2)"><input type="checkbox" id="rc-attach"' + (r.attach ? ' checked' : '') + '> 附上歌单</label>' +
             '<div class="tk__fields">' +
+              '<label class="fld fld--full"><span>自定义标题</span><input id="rc-title" maxlength="28" value="' + esc(r.title || '') + '" placeholder="LIVE RECEIPT ／ ライブ・レシート"></label>' +
+              '<label class="fld"><span>纸张颜色</span><select id="rc-paper">' + opt([['ivory', '象牙白'], ['white', '纯白'], ['blue', '雾蓝'], ['warm', '暖黄']], r.paper || 'ivory') + '</select></label>' +
+              '<label class="fld"><span>主题色</span><select id="rc-theme">' + opt([['#D65345', '朱砂红'], ['#C5A36A', '旧金色'], ['#6FA9B5', '舞台青'], ['#7A8871', '苔绿'], ['#20232B', '墨黑']], r.theme || '#D65345') + '</select></label>' +
+              '<label class="fld"><span>年度长票年份</span><select id="rc-year">' + opt(uniq(SHOWS.map(s => yr(s.d))).sort().reverse().map(y => [y, y]), r.annualYear || yr(SHOWS[0].d)) + '</select></label>' +
+              '<label class="fld"><span>落款</span><input id="rc-signature" maxlength="22" value="' + esc(r.signature || '') + '" placeholder="ありがとうございました"></label>' +
               '<label class="fld fld--full"><span>名字</span><input id="rc-name" maxlength="18" value="' + esc(r.name || '') + '" placeholder="YONEZU FAN"></label>' +
               '<label class="fld fld--full"><span>留言</span><input id="rc-msg" maxlength="60" value="' + esc(r.message || '') + '" placeholder="写一句当天想说的话"></label>' +
               '<label class="fld"><span>地名</span><input id="rc-place" maxlength="14" value="' + esc(r.place || '') + '" placeholder="上海"></label>' +
@@ -152,7 +160,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   function exportSel() {
-    return { app: 'yonezu-live-archive', version: 7, exportedAt: new Date().toISOString(), sel: Array.from(state.sel), fav: Array.from(state.fav), rc: state.rc };
+    return { app: 'yonezu-live-archive', version: 8, exportedAt: new Date().toISOString(), sel: Array.from(state.sel), fav: Array.from(state.fav), rc: state.rc };
   }
   function backupExport() {
     const blob = new Blob([JSON.stringify(exportSel(), null, 2)], { type: 'application/json' });
@@ -173,8 +181,8 @@
           try {
             const d = JSON.parse(String(rd.result || '{}'));
             let n = 0;
-            (Array.isArray(d.sel) ? d.sel : []).forEach(id => { if (BY_ID.has(id)) { state.sel.add(id); n++; } });
-            (Array.isArray(d.fav) ? d.fav : []).forEach(id => { if (BY_ID.has(id)) state.fav.add(id); });
+            (Array.isArray(d.sel) ? d.sel : []).forEach(id => { const rid = V7.resolveId ? V7.resolveId(id) : id; if (BY_ID.has(rid)) { state.sel.add(rid); n++; } });
+            (Array.isArray(d.fav) ? d.fav : []).forEach(id => { const rid = V7.resolveId ? V7.resolveId(id) : id; if (BY_ID.has(rid)) state.fav.add(rid); });
             if (d.rc && typeof d.rc === 'object') {
               Object.keys(state.rc).forEach(k => { if (d.rc[k] !== undefined) state.rc[k] = d.rc[k]; });
               persistRc();
@@ -193,7 +201,7 @@
   }
   function localClear() {
     state.sel.clear(); state.fav.clear();
-    state.rc = { template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '', seat: '', exportScale: 2 };
+    state.rc = { template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '', seat: '', exportScale: 2, title: '', paper: 'ivory', theme: '#D65345', signature: '', annualYear: yr(SHOWS[0].d) };
     persistSel(); persistFav(); persistRc();
     V7.render && V7.render();
     toast('本机记录已清空');
@@ -225,13 +233,31 @@
         lines.push({ t: '', c: '#000', sz: 3, al: 'left', gap: 3 });
       });
     }
-    lines.push({ t: 'UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品 ・ 数据只存本机', c: '#8a8073', sz: 4.2, al: 'center', gap: 8 });
+    lines.push({ t: 'UNOFFICIAL FAN RECEIPT ／ 非官方粉丝作品 ・ 数据只存本机', c: '#8a8073', sz: 4.2, al: 'center', gap: 6 });
+    lines.push({ t: 'shiyi0616.github.io/yonezu-live-archive', c: '#a39a8c', sz: 3.8, al: 'center', gap: 9 });
     const total = lines.reduce((a, l) => a + l.gap + 2.6, 0) + 16;
     const out = document.createElement('canvas');
     out.width = W; out.height = Math.ceil((H0 + total) * S);
     const c = out.getContext('2d');
     c.fillStyle = '#fbf7ee'; c.fillRect(0, 0, out.width, out.height);
     c.drawImage(tmp, 0, 0);
+    // 长图继续带斜向水印，避免裁掉小票顶部水印后丢失标记
+    c.save();
+    c.globalAlpha = 1;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let yy = 60; yy < out.height; yy += 150) {
+      for (let xx = -40; xx < out.width + 170; xx += 220) {
+        c.save(); c.translate(xx, yy); c.rotate(-Math.PI / 7);
+        c.font = '600 ' + (7.4 * S) + 'px "Cascadia Mono", ui-monospace, monospace';
+        c.fillStyle = 'rgba(21,18,14,.045)';
+        c.fillText('ライブ・レシート · 非官方粉丝作品', 0, 0);
+        c.font = '600 ' + (6.6 * S) + 'px "Cascadia Mono", ui-monospace, monospace';
+        c.fillStyle = 'rgba(178,56,44,.05)';
+        c.fillText('shiyi0616.github.io/yonezu-live-archive', 0, 10 * S);
+        c.restore();
+      }
+    }
+    c.restore();
     c.scale(S, S);
     let y = H0 + 14;
     lines.forEach(l => {
