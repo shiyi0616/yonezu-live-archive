@@ -208,9 +208,11 @@
     }
     return out + esc(t.slice(pos));
   }
+  let searchLastFocus = null;
   function openSearch(pre) {
     const el = $('#search');
     if (!el) return;
+    if (!el.classList.contains('on')) searchLastFocus = document.activeElement;
     el.classList.add('on');
     document.body.style.overflow = 'hidden';
     searchCat = 'all';
@@ -220,8 +222,13 @@
   function closeSearch() {
     const el = $('#search');
     if (!el) return;
+    const was = el.classList.contains('on');
     el.classList.remove('on');
     document.body.style.overflow = '';
+    if (was && searchLastFocus && searchLastFocus.focus) {
+      try { searchLastFocus.focus(); } catch (e) {}
+    }
+    searchLastFocus = null;
   }
   function setSearchCat(c) {
     searchCat = c || 'all';
@@ -275,7 +282,7 @@
     ['', '扉', 'HOME'], ['works', '作品', 'WORKS'], ['live', '現場', 'LIVE'], ['songs', '歌', 'SONGS'],
     ['record', '記録', 'RECORD'], ['ticket', '小票', 'RECEIPT'], ['more', 'その他', 'MORE']
   ];
-  const DOCK = [['', '扉', '首页'], ['works', '作品', '作品'], ['live', '現場', '现场'], ['songs', '歌', '曲库'], ['record', '記録', '记录'], ['ticket', '小票', '小票'], ['more', 'その他', '更多']];
+  const DOCK = [['', '扉', '首页'], ['live', '現場', '现场'], ['works', '作品', '作品'], ['songs', '歌', '曲库'], ['more', 'その他', '更多']];
   const META = {
     home: ['ライブ・レシート｜米津玄師 非公式ファンアーカイブ', '把听过的歌、去过的城市、站在身边的人，收进一张能存下来的纸里。米津玄師 现场年表、曲库、地图与小票工房。'],
     works: ['作品｜米津玄師 非公式ファンアーカイブ', '专辑、单曲、早期ハチ名义、合作与完整官方唱片目录：封面、包装、特典与价格。'],

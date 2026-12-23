@@ -33,7 +33,7 @@ python -m http.server 8181
 ## 文件
 
 ```
-index.html            V8 壳：刊头、导航、5 项移动底栏、搜索/弹层/长图（资源版本 20261223a）
+index.html            V8 壳：刊头、导航、5 项移动底栏、搜索/弹层/长图（资源版本 20261223e）
 v7.css                基础全站样式；v8.css AFTERGLOW 令牌/栏目配色/hero/showpage/响应式
 v8.js                 滚动入场与渲染后观察（reduced-motion 兼容）
 v7.js                 数据归一、稳定 ID 与旧 ID 迁移、状态/localStorage、搜索、路由辅助、导出 API

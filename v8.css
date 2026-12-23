@@ -375,3 +375,67 @@ body.route-live .pageh__jp { color: var(--color-gold); }
 body.route-live .pageh__no { color: rgba(111,169,181,.18); }
 
 .disco__filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.disco__filters select{height:38px;border:1px solid var(--line2);background:var(--paper);padding:0 10px;font-size:11px}
+
+
+/* === V8 final acceptance: header fit + mobile touch targets === */
+.brand > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.brand__name, .brand__en, .brand__sub { display: block; margin-top: 0; }
+.brand__sub { white-space: nowrap; }
+@media (max-width: 640px) {
+  .hdr__in { gap: 8px; }
+  .brand { gap: 8px; }
+  .brand__en { display: none; }
+  .brand__sub { font-size: 7.5px; letter-spacing: .16em; }
+  .nav__search, .burger { width: 44px; height: 44px; flex: none; }
+  .nav__search { margin-left: auto; }
+  .hero__search-in { min-height: 44px; }
+  .hero__search-in input { min-height: 44px; padding: 11px 4px; }
+  .hero__search .btn { min-height: 44px; }
+  .hero__news { min-height: 44px; display: inline-flex; align-items: center; }
+  .btn, .chip, .tabs button, .fld select, .fld input { min-height: 44px; }
+  .btn--xs { min-height: 44px; padding: 9px 12px; }
+  .tabs button { min-width: 44px; padding: 12px 4px; }
+  .rchip { min-height: 44px; padding: 8px 10px; display: inline-flex; align-items: center; }
+  .bar { min-height: 44px; }
+  .dock a { min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0 6px; }
+  .pk { grid-template-columns: 44px 110px minmax(0, 1fr) 44px; gap: 6px; }
+  .pk input { width: 44px; height: 44px; margin: 0; border: 0; background: transparent center / 18px 18px no-repeat; }
+  .pk input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='1' y='1' width='16' height='16' fill='%23faf6ec' stroke='%235b5a55'/%3E%3C/svg%3E"); }
+  .pk input:checked { background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Crect x='1' y='1' width='16' height='16' fill='%23b13a2c' stroke='%23b13a2c'/%3E%3Cpath d='M4.5 9.2l3.1 3.1 6-6.4' fill='none' stroke='%23faf6ec' stroke-width='1.8'/%3E%3C/svg%3E"); }
+  .pk input:checked::after { content: none; }
+  .pk__star { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; }
+  .cmpick label { min-height: 44px; padding: 8px 10px; display: inline-flex; align-items: center; gap: 8px; }
+  .cmpick input[type="checkbox"] { width: 20px; height: 20px; }
+  .search__cats .chip { min-height: 36px; padding: 7px 12px; }
+}
+@media (max-width: 380px) {
+  .brand__sub { display: none; }
+  .hdr__in { gap: 6px; }
+  .pk { grid-template-columns: 44px 102px minmax(0, 1fr) 44px; }
+}
+
+/* === V8 final acceptance: remaining touch targets === */
+@media (max-width: 640px) {
+  .v8-search label { height: 44px; }
+  .v8-search .btn { min-height: 44px; }
+  .v8-search input { min-height: 44px; }
+  .disco__filters select,
+  .disco__search input { height: 44px; min-height: 44px; }
+  .disco__search label { min-height: 44px; }
+  .seg button { min-height: 44px; padding: 10px 6px; display: inline-flex; align-items: center; justify-content: center; }
+  .tk__btns .btn { min-height: 44px; }
+  .btn--sm { min-height: 44px; }
+  #rep-save { min-height: 44px; }
+  .tkbar button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  #view label:has(> #rc-attach) { min-height: 44px; padding: 8px 0; }
+  #rc-attach { width: 20px; height: 20px; }
+  .cmpick input[type="checkbox"] { width: 20px; height: 20px; }
+  .morelinks a { min-height: 44px; display: flex; align-items: center; }
+  .rep__ctl select { min-height: 44px; }
+}
+
+/* === V8 final acceptance: page header wrap on narrow screens === */
+@media (max-width: 640px) {
+  .pageh__p { max-width: calc(100% - 104px); }
+  body.route-ticket .pageh h1 { font-size: clamp(28px, 8.6vw, 44px); letter-spacing: .08em; }
+}

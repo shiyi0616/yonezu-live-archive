@@ -32,7 +32,7 @@
     const imgs = (p.images || []).map(im =>
       '<a class="xcard__im" href="' + esc(p.url) + '" target="_blank" rel="noopener"><img src="' + esc(im.src) + '"' +
       (im.srcset ? ' srcset="' + esc(im.srcset) + '" sizes="(max-width:640px) 92vw, 420px"' : '') +
-      ' alt="" loading="lazy" decoding="async"></a>').join('');
+      ' alt="' + esc(p.zh ? String(p.zh).slice(0, 60) : 'X 推文配图') + '" loading="lazy" decoding="async"></a>').join('');
     const st = p.stats || {};
     return '<article class="xcard">' +
       '<div class="xcard__t">' +
@@ -62,7 +62,7 @@
   function mediaHTML() {
     const media = (ADD.media || []);
     if (!media.length) return '<div class="empty">暂时还没有收录采访与出镜。</div>';
-    return media.map(m => '<div class="nrow" style="cursor:default"><div class="nrow__im' + (m.img ? '' : ' noimg') + '">' + (m.img ? '<img src="' + esc(m.img) + '" alt="" loading="lazy"' + imgFail + '>' : '') + '</div>' +
+    return media.map(m => '<div class="nrow" style="cursor:default"><div class="nrow__im' + (m.img ? '' : ' noimg') + '">' + (m.img ? '<img src="' + esc(m.img) + '" alt="' + esc(m.t || '媒体图片') + '" loading="lazy"' + imgFail + '>' : '') + '</div>' +
       '<div class="nrow__b"><div class="nrow__d"><span>' + fmt(m.d) + '</span><span class="tag">' + esc(m.k || '媒体') + '</span></div>' +
       '<h3>' + esc(m.t || '') + '</h3><p>' + esc(m.b || '') + '</p>' +
       (m.u ? '<div class="nrow__g"><a href="' + esc(m.u) + '" target="_blank" rel="noopener" style="color:var(--shu)">原文 ↗</a></div>' : '') + '</div></div>').join('');

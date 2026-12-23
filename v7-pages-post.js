@@ -25,7 +25,7 @@
       '<div class="pageh__jp">RECORD / 記録</div>' +
       '<h1>' + esc(n.title) + '</h1>' +
       '<div class="artp__m"><span>' + fmt(n.date) + '</span><span>' + esc(CAT_NAME[n.cat] || n.cat || '') + '</span><span>' + esc(n.sourceName || '') + '</span><span>状态：' + esc(n.status === 'published' ? '已发布' : (n.status || '已发布')) + '</span></div>' +
-      (n.image ? '<figure class="artp__img"><img src="' + esc(n.image) + '" alt="" loading="lazy"></figure>' : '') +
+      (n.image ? '<figure class="artp__img"><img src="' + esc(n.image) + '" alt="' + esc(n.title) + '" loading="lazy"></figure>' : '') +
       '<div class="artp__body">' + (paras.length ? paras.map(p => '<p>' + esc(p) + '</p>').join('') : '<p class="note">正在加载原文…</p>') + '</div>' +
       '<div class="artp__tags">' + (n.tags || []).map(t => '<span>#' + esc(t) + '</span>').join('') + '</div>' +
       (rel.length ? '<div class="artp__rel">' + rel.join('') + '</div>' : '') +

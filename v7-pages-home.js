@@ -14,9 +14,9 @@
     if (Array.isArray(n.resp) && n.resp.length) {
       const base = esc(String(n.image).replace(/\.jpg$/, ''));
       const cand = n.resp.map(w => base + '-' + w + '.webp ' + w + 'w').join(',');
-      return '<img src="' + src + '" srcset="' + cand + '" sizes="' + esc(sizes) + '" alt="" loading="lazy" decoding="async"' + imgFail + '>';
+      return '<img src="' + src + '" srcset="' + cand + '" sizes="' + esc(sizes) + '" alt="' + esc(n.title || '资讯配图') + '" loading="lazy" decoding="async"' + imgFail + '>';
     }
-    return '<img src="' + src + '" alt="" loading="lazy" decoding="async"' + imgFail + '>';
+    return '<img src="' + src + '" alt="' + esc(n.title || '资讯配图') + '" loading="lazy" decoding="async"' + imgFail + '>';
   }
 
   function newsCard(n) { return  '<a class="ncard" href="#/post/' + encodeURIComponent(n.id) + '">' +

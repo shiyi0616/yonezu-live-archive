@@ -31,9 +31,9 @@
 
 ## 本地状态（localStorage，前缀 `yz7.`）
 
-- `yz7.sel` / `yz7.fav`：已选场次 / 收藏场次（稳定 ID）。
+- `yz7.sel` / `yz7.fav`：已选场次 / 收藏场次（稳定 ID；旧 `g0`/`w0` 经 `LEGACY_IDS` 自动迁移）。
 - `yz7.rc`：小票选项（template/paper/theme/title/signature/seat/exportScale/attach 等）。
-- `yz7.songs` / `yz7.live` / `yz7.news` / `yz7.tk` / `yz7.disco`：各页筛选与状态。
+- 其余筛选状态（songs/live/news/tk/disco）只保存在当前页面内存中，不写入 localStorage，刷新后回到默认值。
 - 备份导出为 `version: 8` 的 JSON；导入兼容旧 ID 迁移。
 
 ## 数据口径

@@ -27,7 +27,7 @@
     if (loadingBodies) return;
     loadingBodies = true;
     const s = document.createElement('script');
-    s.src = 'data-news-body.js?v=20261223a';
+    s.src = 'data-news-body.js?v=20261223e';
     s.defer = true;
     s.onload = s.onerror = function () {
       loadingBodies = false;
@@ -84,6 +84,38 @@
     $$('.ng').forEach(g => g.classList.toggle('is-cur', !!g.querySelector('[data-nav][aria-current="page"]')));
   }
 
+  /* ── accessibility helpers: menu, focus trap, longbox ── */
+  function setMenuOpen(open) {
+    const nv = $('.nav'); if (nv) nv.classList.toggle('nav-open', open);
+    const b = $('.burger'); if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function closeNgMenus() {
+    $$('.ng.open').forEach(g => {
+      g.classList.remove('open');
+      const b = g.querySelector('.ng__b'); if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function focusables(root) {
+    return Array.from(root.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+      .filter(el => el.getClientRects().length > 0);
+  }
+  function trapTab(e, root) {
+    if (!root) return;
+    const f = focusables(root);
+    if (!f.length) { e.preventDefault(); return; }
+    const first = f[0], last = f[f.length - 1], ae = document.activeElement;
+    if (e.shiftKey) { if (ae === first || !root.contains(ae)) { e.preventDefault(); last.focus(); } }
+    else if (ae === last || !root.contains(ae)) { e.preventDefault(); first.focus(); }
+  }
+  let longLastFocus = null;
+  function closeLong() {
+    const b = $('#longbox'); if (!b) return;
+    const was = b.classList.contains('on');
+    b.classList.remove('on');
+    if (was && longLastFocus && longLastFocus.focus) { try { longLastFocus.focus(); } catch (e) {} }
+    longLastFocus = null;
+  }
+
   function render(opts) {
     opts = opts || {};
     const info = parseHash();
@@ -121,6 +153,24 @@
 
   /* ── delegated actions ── */
   document.addEventListener('click', e => {
+    const skip = e.target.closest('.skip');
+    if (skip) {
+      e.preventDefault();
+      const v = $('#view');
+      if (v) { try { v.focus(); } catch (err) {} v.scrollIntoView({ block: 'start' }); }
+      return;
+    }
+    const ngb = e.target.closest('.ng__b');
+    if (ngb) {
+      const ng = ngb.closest('.ng');
+      const open = !ng.classList.contains('open');
+      $$('.ng').forEach(g => {
+        if (g !== ng) { g.classList.remove('open'); const b = g.querySelector('.ng__b'); if (b) b.setAttribute('aria-expanded', 'false'); }
+      });
+      ng.classList.toggle('open', open);
+      ngb.setAttribute('aria-expanded', open ? 'true' : 'false');
+      return;
+    }
     const star = e.target.closest('[data-fav]');
     if (star) {
       e.preventDefault(); e.stopPropagation();
@@ -147,8 +197,7 @@
     if (!el) {
       if (e.target.id === 'ov') closeModal();
       if (e.target.id === 'search') closeSearch();
-      if (e.target.id === 'search') closeSearch();
-      if (e.target.id === 'longbox') e.target.classList.remove('on');
+      if (e.target.id === 'longbox') closeLong();
       return;
     }
     const act = el.getAttribute('data-act');
@@ -169,7 +218,7 @@
       case 'disco': V7.openDisco && V7.openDisco(id); break;
       case 'disco-cat': if (state.disco) { state.disco.cat = key || 'all'; V7.refreshDisco && V7.refreshDisco(); } break;
       case 'tour': state.live.tour = key || 'all'; state.live.year = 'all'; state.live.city = 'all'; state.live.song = ''; state.tabs.live = 'archive'; closeModal(); if (state.route === 'live') { V7.render && V7.render({ keepScroll: true }); } else { location.hash = '#/live'; } break;
-      case 'mv': { const mv = MVS.find(m => m.id === key || m.name === key); if (mv) window.open(mv.url || mv.yt || ('https://www.youtube.com/results?search_query=' + encodeURIComponent('米津玄師 ' + mv.name + ' MV')), '_blank', 'noopener'); } break;
+      case 'mv': { const mv = (V7.MVS || []).find(m => m.u === key || m.t === key); if (mv) window.open(mv.u || ('https://www.youtube.com/results?search_query=' + encodeURIComponent('米津玄師 ' + mv.t + ' MV')), '_blank', 'noopener'); } break;
       case 'city': V7.openCity(el.getAttribute('data-city')); break;
       case 'post': location.hash = '#/post/' + encodeURIComponent(id); break;
       case 'close-modal': closeModal(); break;
@@ -207,7 +256,9 @@
       }
       case 'burger': {
         const nv = $('.nav');
-        if (nv) nv.classList.toggle('nav-open');
+        const open = nv ? !nv.classList.contains('nav-open') : false;
+        setMenuOpen(open);
+        closeNgMenus();
         break;
       }
       case 'tk-tab': state.tk.tab = key; V7.tkRender(); break;
@@ -233,7 +284,7 @@
         if (right) right.scrollIntoView({ behavior: 'smooth', block: 'start' });
         break;
       }
-      case 'close-long': { const b = $('#longbox'); if (b) b.classList.remove('on'); break; }
+      case 'close-long': closeLong(); break;
       case 'more-songs': state.songs.limit += 40; { const t = $('#song-table'); if (t) t.innerHTML = V7.songTable(); } break;
       case 'shuffle-triv': {
         const g = $('#triv-grid'); if (!g) break;
@@ -244,7 +295,7 @@
       case 'backup-export': V7.backupExport(); break;
       case 'backup-import': V7.backupImport(); break;
       case 'local-clear': V7.localClear(); break;
-      case 'go-album': state.songs.album = key; state.songs.limit = 40; closeModal(); break;
+      case 'go-album': state.songs.album = key; state.songs.limit = 40; closeModal(); if (parseHash().route === 'songs') render({ keepScroll: true }); break;
       default: break;
     }
   });
@@ -259,10 +310,27 @@
   });
 
   document.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      const sc = $('#search');
+      if (sc && sc.classList.contains('on')) trapTab(e, sc.querySelector('.search__box'));
+      else {
+        const ov = $('#ov');
+        if (ov && ov.classList.contains('on')) trapTab(e, ov.querySelector('.ov__box'));
+        else {
+          const lb = $('#longbox');
+          if (lb && lb.classList.contains('on')) trapTab(e, lb);
+        }
+      }
+    }
     if (e.key === 'Escape') {
-      closeSearch(); closeModal();
-      const lb = $('#longbox'); if (lb) lb.classList.remove('on');
-      const nv = $('.nav'); if (nv) nv.classList.remove('nav-open');
+      const sc = $('#search');
+      if (sc && sc.classList.contains('on')) closeSearch();
+      const ov = $('#ov');
+      if (ov && ov.classList.contains('on')) closeModal();
+      const lb = $('#longbox');
+      if (lb && lb.classList.contains('on')) closeLong();
+      setMenuOpen(false);
+      closeNgMenus();
       return;
     }
     if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName || '')) {
@@ -426,7 +494,11 @@
         } catch (err) { toast('这次没分享出去，可以改用「保存图片」'); }
       });
     } else if (t.id === 'rc-long') {
-      e.preventDefault(); V7.longPreview();
+      e.preventDefault();
+      longLastFocus = t;
+      V7.longPreview();
+      const lx = $('#longbox .longbox__x');
+      if (lx) setTimeout(() => { try { lx.focus(); } catch (err) {} }, 0);
     } else if (t.id === 'rep-save') {
       e.preventDefault();
       const cv = $('#rep-canvas'); if (!cv) return;
@@ -459,7 +531,7 @@
       else if (r0 === 'more') state.tabs.more = tk;
     }
     if (window.YZArt && window.YZArt.mount) { try { window.YZArt.mount(); } catch (e) {} }
-    window.addEventListener('hashchange', () => { const nv = $('.nav'); if (nv) nv.classList.remove('nav-open'); render(); });
+    window.addEventListener('hashchange', () => { setMenuOpen(false); closeNgMenus(); render(); });
     if (pendingTab) {
       const r0 = pendingTab.route, tk0 = pendingTab.tab;
       if (r0 === 'live') state.tabs.live = tk0;

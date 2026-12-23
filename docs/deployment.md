@@ -19,7 +19,7 @@ node scripts/prerender.mjs          # 生成/更新静态详情页与 sitemap.xm
 node scripts/prerender.mjs --check  # CI 模式：只校验不写盘
 ```
 
-`index.html` 中所有带版本的 CSS/JS 引用统一使用 `?v=<日期+字母>`；修改资源后同步递增（当前 `20261223a`）。
+`index.html` 中所有带版本的 CSS/JS 引用统一使用 `?v=<日期+字母>`；修改资源后同步递增（当前 `20261223e`）。
 
 ## 测试
 
@@ -35,5 +35,6 @@ node scripts/prerender.mjs --check  # CI 模式：只校验不写盘
 - 线上地址：https://shiyi0616.github.io/yonezu-live-archive/
 - 方式：提交到 `master` 后由 GitHub Pages 构建；站点为纯静态，无需构建步骤。
 - 发布前建议：数据校验、预渲染检查、本地路由检查全部通过。
-- CI 工作流位于 `.github/workflows/`（本地有 `pages.yml`、`fetch-news.yml`）；若推送凭据缺少 `workflow` scope，工作流文件不会入库，但站点仍可通过 Pages legacy 构建发布。
+- 检查工作流位于 `.github/workflows/pages.yml`：依次执行 JS/MJS 语法检查、`validate-data.mjs`、`check-links.mjs`、`prerender.mjs`、`prerender.mjs --check`，任一失败即中止，通过后才上传并部署 Pages；`fetch-news.yml` 为资讯抓取。
+- 注意：本地工作流文件若因 GitHub 推送凭据缺少 `workflow` scope 未能入库，则 GitHub 端不会运行这些检查；本地提交前必须手动运行同等的校验命令。
 - 发布后检查线上 `index.html` 的版本号与关键 JS/CSS 内容是否已更新。

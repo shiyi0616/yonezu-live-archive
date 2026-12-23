@@ -10,7 +10,9 @@ const checked = new Set();
 
 function checkLocal(ref, from) {
   if (!ref) return;
-  for (const token of String(ref).trim().replace(/^['"]|['"]$/g, '').split(/[\s,]+/)) {
+  const raw = String(ref).trim().replace(/^['"]|['"]$/g, '');
+  if (/^data:/i.test(raw)) return;
+  for (const token of raw.split(/[\s,]+/)) {
     const r = token.replace(/^['"]|['"]$/g, '');
     if (!r || /^(https?:|mailto:|tel:|data:|javascript:|#|\/\/)/i.test(r)) continue;
     if (/^\d+w$/.test(r)) continue;
