@@ -36,5 +36,5 @@ node scripts/prerender.mjs --check  # CI 模式：只校验不写盘
 - 方式：提交到 `master` 后由 GitHub Pages 构建；站点为纯静态，无需构建步骤。
 - 发布前建议：数据校验、预渲染检查、本地路由检查全部通过。
 - 检查工作流位于 `.github/workflows/pages.yml`：依次执行 JS/MJS 语法检查、`validate-data.mjs`、`check-links.mjs`、`prerender.mjs`、`prerender.mjs --check`，任一失败即中止，通过后才上传并部署 Pages；`fetch-news.yml` 为资讯抓取。
-- 注意：本地工作流文件若因 GitHub 推送凭据缺少 `workflow` scope 未能入库，则 GitHub 端不会运行这些检查；本地提交前必须手动运行同等的校验命令。
+- 工作流已在仓库跟踪并启用：push `master` 会触发 `pages.yml`，检查全部通过后通过 `actions/deploy-pages` 发布。仓库 Pages 设置当前仍保留 legacy 分支构建（`master` 根目录），推送后仍会同时触发 legacy 构建；两种方式都要求本地提交前先运行上述校验命令。
 - 发布后检查线上 `index.html` 的版本号与关键 JS/CSS 内容是否已更新。
