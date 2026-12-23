@@ -1,0 +1,54 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: JavaScript / MJS 语法检查
+        shell: bash
+        run: |
+          set -e
+          fail=0
+          while IFS= read -r file; do
+            node --check "$file" || fail=1
+          done < <(find . -path ./.git -prune -o -path ./img -prune -o \( -name '*.js' -o -name '*.mjs' \) -type f -print)
+          exit $fail
+      - name: 校验数据（曲序/曲库/唯一性/统计）
+        run: node scripts/validate-data.mjs
+      - name: 内部链接与本地资源检查
+        run: node scripts/check-links.mjs
+      - name: 预渲染详情页与 sitemap
+        run: node scripts/prerender.mjs
+      - name: 预渲染一致性检查
+        run: node scripts/prerender.mjs --check
+      - name: 上传静态站点
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
