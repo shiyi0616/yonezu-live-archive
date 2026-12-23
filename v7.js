@@ -134,6 +134,7 @@
     tk: { q: '', year: 'all', tour: 'all', city: 'all', venue: 'all', country: 'all', status: 'all', bulkTour: 'all' },
     songs: { album: 'all', tour: 'all', year: 'all', sort: 'plays', q: '', limit: 40 },
     disco: { cat: 'all', q: '' },
+    natalie: { order: 'desc', year: 'all', limit: 8 },
     news: { cat: 'all', q: '' },
     x: { acct: 'all' },
     cmp: ['ghost', 'world'],
@@ -271,16 +272,15 @@
     else if (it.act === 'album') { if (A.openAlbum) A.openAlbum(it.id); }
     else if (it.act === 'disco') { if (A.openDisco) A.openDisco(it.id); }
     else if (it.act === 'post') { location.hash = '#/post/' + encodeURIComponent(it.id); }
-    else if (it.act === 'venue') { location.hash = '#/live'; state.tabs.live = 'venues'; if (A.go) A.go(); }
-    else if (it.act === 'tour') { state.live.tour = it.id; state.live.q = ''; state.tabs.live = 'archive'; if (A.go) A.go('live'); }
+    else if (it.act === 'venue') { if (A.openVenue) A.openVenue(it.id); else { location.hash = '#/live'; state.tabs.live = 'venues'; if (A.go) A.go(); } }
+    else if (it.act === 'tour') { const tk = (it.u || '').replace(/^#\/tour\//, '') || (A.tourKey ? A.tourKey(ALL_TOURS.find(x => x.name === it.id || x.id === it.id) || { name: it.id }) : it.id); location.hash = '#/tour/' + encodeURIComponent(tk); }
     else if (it.act === 'mv') { window.open(it.u, '_blank', 'noopener'); }
     else if (it.act === 'x') { window.open(it.u, '_blank', 'noopener'); }
   }
 
   /* ── 路由 ── */
   const NAV = [
-    ['', '扉', 'HOME'], ['works', '作品', 'WORKS'], ['live', '現場', 'LIVE'], ['songs', '歌', 'SONGS'],
-    ['record', '記録', 'RECORD'], ['ticket', '小票', 'RECEIPT'], ['more', 'その他', 'MORE']
+    ['', '首页', 'HOME'], ['live', '看', '見る'], ['works', '听', '聴く'], ['ticket', '玩', '遊ぶ'], ['more', '关于', 'この館']
   ];
   const DOCK = [['', '扉', '首页'], ['live', '現場', '现场'], ['works', '作品', '作品'], ['songs', '歌', '曲库'], ['more', 'その他', '更多']];
   const META = {
@@ -289,9 +289,12 @@
     live: ['現場｜米津玄師 非公式ファンアーカイブ', '按年份翻开的演出记录：逐场曲序、基本セットリスト（参考）、场馆与地图。'],
     songs: ['歌｜米津玄師 非公式ファンアーカイブ', '每一首歌被唱过几次、最近一次在哪。现场曲库。'],
     record: ['記録｜米津玄師 非公式ファンアーカイブ', '官方资讯、视觉档案与官方链接，逐条附原文与抓取日期。'],
+    natalie: ['ナタリー官图专栏｜米津玄師 非公式ファンアーカイブ', 'ナタリー（natalie.mu）自 2012 年以来全部米津玄師相关报道与官方图库，按时间顺序收录全部报道与图片，可看大图、图注并跳转原文。'],
     ticket: ['小票工房｜米津玄師 非公式ファンアーカイブ', '勾选你去过的现场，生成一张属于自己的小票。数据只存在这台设备上。'],
     more: ['その他｜米津玄師 非公式ファンアーカイブ', '巡演对比、观演年报、附录与关于这份档案。'],
     post: ['記事｜米津玄師 非公式ファンアーカイブ', '官方资讯原文与出处。'],
+    tour: ['巡演｜米津玄師 非公式ファンアーカイブ', '一轮巡演的场次、会场与曲序覆盖。'],
+    my: ['我的现场记录｜米津玄師 非公式ファンアーカイブ', '去过的现场与收藏，只存在这台设备上。'],
     updates: ['更新日志｜米津玄師 非公式ファンアーカイブ', '站点更新、数据校对与工程变更记录。']
   };
   window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, LEGACY_IDS, resolveId, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, UPDATES, SEARCH_CATS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,

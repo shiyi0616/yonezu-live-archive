@@ -10,7 +10,7 @@
     document.documentElement.setAttribute('data-err', (e.message || 'err') + ' @' + (e.lineno || 0));
   });
 
-  const ROUTES = ['home', 'works', 'live', 'songs', 'record', 'more', 'ticket', 'post', 'updates'];
+  const ROUTES = ['home', 'works', 'live', 'songs', 'record', 'more', 'ticket', 'post', 'updates', 'tour', 'my', 'natalie'];
   const routeHash = r => r === 'home' ? '#/' : '#/' + r;
 
   const LEGACY = {
@@ -27,7 +27,7 @@
     if (loadingBodies) return;
     loadingBodies = true;
     const s = document.createElement('script');
-    s.src = 'data-news-body.js?v=20261223e';
+    s.src = 'data-news-body.js?v=20261223i';
     s.defer = true;
     s.onload = s.onerror = function () {
       loadingBodies = false;
@@ -41,28 +41,55 @@
     const raw = (location.hash || '').replace(/^#\/?/, '');
     const parts = raw.split('/');
     let name = parts[0] || 'home';
-    if (LEGACY[name]) {
+    /* detail deep links (before legacy aliases) */
+    if (name === 'post') return { route: 'post', postId: decodeURIComponent(parts.slice(1).join('/') || '') };
+    if (name === 'show') return { route: 'show', postId: null, showId: decodeURIComponent(parts.slice(1).join('/') || '') };
+    if (name === 'tour' && parts[1]) return { route: 'tour', postId: null, tourKey: decodeURIComponent(parts.slice(1).join('/')) };
+    if (name === 'venue' && parts[1]) return { route: 'live', postId: null, venueName: decodeURIComponent(parts.slice(1).join('/')), tab: 'venues' };
+    if (name === 'album' && parts[1]) return { route: 'works', postId: null, albumKey: decodeURIComponent(parts.slice(1).join('/')) };
+    if (name === 'disco' && parts[1]) return { route: 'works', postId: null, discoId: decodeURIComponent(parts.slice(1).join('/')) };
+    if (name === 'song' && parts[1]) return { route: 'songs', postId: null, songName: decodeURIComponent(parts.slice(1).join('/')) };
+    if (name === 'live' && parts[1]) {
+      if (['archive', 'tours', 'map', 'venues'].indexOf(parts[1]) >= 0) { pendingTab = { route: 'live', tab: parts[1] }; return { route: 'live', postId: null }; }
+    }
+    if (name === 'record' && parts[1] === 'tab' && parts[2] && ['news', 'media', 'visual', 'links', 'x'].indexOf(parts[2]) >= 0) { pendingTab = { route: 'record', tab: parts[2] }; return { route: 'record', postId: null }; }
+    if (name === 'record' && parts[1] && ['release', 'tour', 'media', 'interview', 'goods'].indexOf(parts[1]) >= 0) { pendingNewsCat = parts[1]; return { route: 'record', postId: null }; }
+    if (name === 'record' && parts[1] === 'x') return { route: 'record', postId: null, tab: 'x' };
+    if (name === 'more' && parts[1] && ['compare', 'report', 'extra', 'about'].indexOf(parts[1]) >= 0) { pendingTab = { route: 'more', tab: parts[1] }; return { route: 'more', postId: null }; }
+    if (LEGACY[name] && !(name === 'tour' && parts[1])) {
       const [r, t] = LEGACY[name];
       if (t) pendingTab = { route: r, tab: t };
       name = r;
     }
-    if (name === 'post') return { route: 'post', postId: decodeURIComponent(parts.slice(1).join('/') || '') };
-    if (name === 'show') return { route: 'show', postId: null, showId: decodeURIComponent(parts.slice(1).join('/') || '') };
-    if (name === 'record' && parts[1] && ['release', 'tour', 'media', 'interview', 'goods'].indexOf(parts[1]) >= 0) { pendingNewsCat = parts[1]; return { route: 'record', postId: null }; }
-    if (name === 'record' && parts[1] === 'x') return { route: 'record', postId: null, tab: 'x' };
-    if (name === 'more' && parts[1] && ['compare', 'report', 'extra', 'about'].indexOf(parts[1]) >= 0) { pendingTab = { route: 'more', tab: parts[1] }; return { route: 'more', postId: null }; }
     if (ROUTES.indexOf(name) >= 0) return { route: name, postId: null };
     return { route: 'home', postId: null };
   }
 
-  function setMeta(r, post, show) {
+  function setMeta(r, post, show, info) {
     let t, d;
+    info = info || {};
     if (r === 'post' && post) {
       t = post.title + '｜米津玄師 非公式ファンアーカイブ';
       d = (post.summary || '').slice(0, 120) || META.post[1];
     } else if (r === 'show' && show) {
       t = fmt(show.d) + ' ' + show.v + '｜現場記録｜米津玄師 非公式ファンアーカイブ';
       d = (show.tour || '') + ' · ' + (show.city || '') + ' · 曲序 ' + (show.status || '') + '，共 ' + ((show.s || []).length + (show.e || []).length) + ' 曲。';
+    } else if (r === 'tour' && info.tourKey) {
+      const tt = (V7.ALL_TOURS || []).find(x => (V7.tourKey && V7.tourKey(x) === info.tourKey) || x.id === info.tourKey || x.name === info.tourKey) || null;
+      t = (tt ? tt.name : '巡演') + '｜巡演｜米津玄師 非公式ファンアーカイブ';
+      d = tt ? (fmt(tt.from) + ' – ' + fmt(tt.to) + ' · ' + (Array.isArray(tt.shows) ? tt.shows.length : (tt.shows || 0)) + ' 场公开记录。') : META.tour[1];
+    } else if (r === 'works' && (info.albumKey || info.discoId)) {
+      const a = info.albumKey ? (V7.ALBUMS || []).find(x => x.key === info.albumKey) : null;
+      const dsc = info.discoId ? (window.YZ_DISCO || []).find(x => String(x.id) === String(info.discoId) || String(x.idx) === String(info.discoId)) : null;
+      t = (a ? a.name : dsc ? dsc.title : '作品') + '｜作品｜米津玄師 非公式ファンアーカイブ';
+      d = a ? (a.jp || '') + ' · ' + (a.date || a.year || '') + ' 专辑 / 单曲' : dsc ? fmt(dsc.dateKey) + ' · ' + (dsc.cat || '') : META.works[1];
+    } else if (r === 'songs' && info.songName) {
+      const sg = (V7.SONGS || []).find(x => x.name === info.songName);
+      t = (sg ? sg.name : '歌曲') + '｜歌曲｜米津玄師 非公式ファンアーカイブ';
+      d = sg ? ('收录于 ' + sg.albums.join(' / ') + ' · 被现场演奏 ' + sg.plays + ' 次') : META.songs[1];
+    } else if (r === 'live' && info.venueName) {
+      t = info.venueName + '｜场馆｜米津玄師 非公式ファンアーカイブ';
+      d = '场馆容量、交通、官方页面与在册场次。';
     } else {
       const m = META[r] || META.home;
       t = m[0]; d = m[1];
@@ -78,7 +105,7 @@
   function markNav(r) {
     $$('[data-nav]').forEach(a => {
       const k = a.getAttribute('data-nav');
-      const cur = (k === '' && r === 'home') || (k && k === r) || (r === 'post' && k === 'record') || (r === 'show' && k === 'live');
+      const cur = (k === '' && r === 'home') || (k && k === r) || (r === 'post' && k === 'record') || ((r === 'show' || r === 'tour') && k === 'live') || (r === 'my' && k === 'my');
       if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     $$('.ng').forEach(g => g.classList.toggle('is-cur', !!g.querySelector('[data-nav][aria-current="page"]')));
@@ -118,6 +145,9 @@
 
   function render(opts) {
     opts = opts || {};
+    const ov = $('#ov'); if (ov && ov.classList.contains('on')) closeModal();
+    const lb = $('#longbox'); if (lb && lb.classList.contains('on')) closeLong();
+    const sr = $('#search'); if (sr && sr.classList.contains('on')) closeSearch();
     const info = parseHash();
     state.route = info.route;
     if (pendingTab) {
@@ -131,6 +161,11 @@
     if (pendingNewsCat) { state.news.cat = pendingNewsCat; state.tabs.record = 'news'; pendingNewsCat = null; }
     state.postId = info.postId;
     state.showId = info.showId || null;
+    state.tourKey = info.tourKey || null;
+    state.openAlbum = info.albumKey || null;
+    state.openDisco = info.discoId || null;
+    state.openSong = info.songName || null;
+    state.openVenue = info.venueName || null;
     const fn = P[info.route] || P.home;
     const view = $('#view');
     if (!view) return;
@@ -139,9 +174,18 @@
     markNav(info.route);
     if (info.route === 'post') setMeta('post', V7.NEWS.find(n => n.id === state.postId));
     else if (info.route === 'show') setMeta('show', null, BY_ID.get(V7.resolveId(state.showId)));
+    else if (info.route === 'works' && info.discoId) setMeta('works', null, null, info);
+    else if (info.route === 'works' && info.albumKey) setMeta('works', null, null, info);
+    else if (info.route === 'songs' && info.songName) setMeta('songs', null, null, info);
+    else if (info.route === 'live' && info.venueName) setMeta('live', null, null, info);
+    else if (info.route === 'tour') setMeta('tour', null, null, info);
     else setMeta(info.route);
     document.body.className = 'route-' + info.route + (info.route === 'ticket' ? ' tkpage-on' : '');
     if (!opts.keepScroll) window.scrollTo(0, 0);
+    if (info.albumKey && V7.openAlbum) V7.openAlbum(info.albumKey);
+    else if (info.discoId && V7.openDisco) V7.openDisco(info.discoId);
+    else if (info.songName && V7.openSong) V7.openSong(info.songName);
+    else if (info.venueName && V7.openVenue) V7.openVenue(info.venueName);
     // reveal / after hooks
     try {
       if (A[info.route]) A[info.route]();
@@ -217,12 +261,19 @@
       case 'album': V7.openAlbum(key); break;
       case 'disco': V7.openDisco && V7.openDisco(id); break;
       case 'disco-cat': if (state.disco) { state.disco.cat = key || 'all'; V7.refreshDisco && V7.refreshDisco(); } break;
-      case 'tour': state.live.tour = key || 'all'; state.live.year = 'all'; state.live.city = 'all'; state.live.song = ''; state.tabs.live = 'archive'; closeModal(); if (state.route === 'live') { V7.render && V7.render({ keepScroll: true }); } else { location.hash = '#/live'; } break;
+      case 'tour': closeModal(); location.hash = '#/tour/' + encodeURIComponent(key || ''); break;
       case 'mv': { const mv = (V7.MVS || []).find(m => m.u === key || m.t === key); if (mv) window.open(mv.u || ('https://www.youtube.com/results?search_query=' + encodeURIComponent('米津玄師 ' + mv.t + ' MV')), '_blank', 'noopener'); } break;
       case 'city': V7.openCity(el.getAttribute('data-city')); break;
       case 'post': location.hash = '#/post/' + encodeURIComponent(id); break;
       case 'close-modal': closeModal(); break;
       case 'close-search': closeSearch(); break;
+      case 'venue-link': case 'tour-link': case 'close-and-go': {
+        if (el.tagName === 'A' && el.getAttribute('href')) { closeModal(); location.hash = el.getAttribute('href'); }
+        else closeModal();
+        break;
+      }
+      case 'venue-list': closeModal(); location.hash = '#/live/venues'; break;
+      case 'my-remove': state.sel.delete(id); V7.persistSel(); if (state.route === 'my') render({ keepScroll: true }); break;
       case 'pick': {
         const on = V7.togglePick(id);
         el.textContent = on ? '✓ 已加入小票' : '加入我的小票';
@@ -233,11 +284,34 @@
       case 'tab': {
         const g = el.getAttribute('data-group') || 'live';
         state.tabs[g] = key;
-        render({ keepScroll: true });
+        let h = null;
+        if (g === 'live') h = key === 'archive' ? '#/live' : '#/live/' + key;
+        else if (g === 'more') h = key === 'compare' ? '#/more' : '#/more/' + key;
+        else if (g === 'record') h = key === 'news' ? '#/record' : '#/record/tab/' + key;
+        if (h) { if (location.hash === h) render({ keepScroll: true }); else location.hash = h; }
+        else render({ keepScroll: true });
         break;
       }
       case 'news-cat': state.news.cat = key; render({ keepScroll: true }); break;
       case 'x-acct': state.x.acct = key; render({ keepScroll: true }); break;
+      case 'nat-year': {
+        state.natalie.year = key || 'all'; state.natalie.limit = 8; render({ keepScroll: true }); break;
+      }
+      case 'nat-order': {
+        state.natalie.order = key === 'asc' ? 'asc' : 'desc'; render({ keepScroll: true }); break;
+      }
+      case 'nat-more': {
+        state.natalie.limit += 8; render({ keepScroll: true }); break;
+      }
+      case 'nat-all': {
+        state.natalie.limit = 99999; render({ keepScroll: true }); break;
+      }
+      case 'nat-open': {
+        V7.openNatImage && V7.openNatImage(el.getAttribute('data-aid'), Number(el.getAttribute('data-idx') || 0)); break;
+      }
+      case 'nat-nav': {
+        V7.openNatImage && V7.openNatImage(el.getAttribute('data-aid'), Number(el.getAttribute('data-idx') || 0)); break;
+      }
       case 'search-open': openSearch(); break;
       case 'search-cat': setSearchCat(el.getAttribute('data-cat')); break;
       case 'live-song': {

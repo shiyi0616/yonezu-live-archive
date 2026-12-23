@@ -9,7 +9,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js', 'data-updates.js', 'data-disco.js'];
+const DATA_FILES = ['data.js', 'data-news.js', 'data-news-body.js', 'data-x.js', 'data-add.js', 'data-venues.js', 'data-land.js', 'data-updates.js', 'data-disco.js', 'data-natalie.js'];
 const GHOST_NAME = '米津玄師 2026 TOUR / GHOST';
 const WORLD_NAME = 'KENSHI YONEZU 2025 WORLD TOUR / JUNK';
 const errors = [];
@@ -42,6 +42,7 @@ function main() {
   const X = w.YZ_X || {};
   const UPDATES = w.YZ_UPDATES || [];
   const DISCO = w.YZ_DISCO || [];
+  const NATALIE = w.YZ_NATALIE || {};
 
   /* ── 基本结构 ── */
   if (!Array.isArray(YZ.ghost)) err('YZ.ghost 不是数组');
@@ -175,6 +176,33 @@ function main() {
       if (!Array.isArray(d[k])) err(`${tag} 字段 ${k} 不是数组`);
     }
     if (!Array.isArray(d.links) || !d.links.length) warn(`${tag} 没有官方链接 links`);
+  }
+
+  /* ── ナタリー archive（data-natalie.js） ── */
+  const NAT_ART = NATALIE.articles;
+  if (!Array.isArray(NAT_ART) || !NAT_ART.length) err('YZ_NATALIE.articles 不是非空数组');
+  else {
+    const natIds = new Set();
+    let natImgs = 0, natLatest = '';
+    for (const a of NAT_ART) {
+      const tag = `ナタリー报道「${a && a.title || '?'}」`;
+      if (!a || !a.id) { err('ナタリー报道缺少 id'); continue; }
+      if (natIds.has(a.id)) err(`${tag} id 重复：${a.id}`);
+      natIds.add(a.id);
+      if (!a.url || !/^https?:\/\//.test(String(a.url))) err(`${tag} url 非法`);
+      if (!isValidDate(a.date)) err(`${tag} date 非法：${a.date}`);
+      if (a.date > natLatest) natLatest = a.date;
+      if (!a.title || !String(a.title).trim()) err(`${tag} 缺少 title`);
+      if (!Array.isArray(a.images) || !a.images.length) err(`${tag} 没有图片`);
+      for (const im of (a.images || [])) {
+        if (!im || !im.u || !/^https?:\/\//.test(String(im.u))) err(`${tag} 图片地址非法`);
+        if (im && im.u) natImgs++;
+      }
+    }
+    if (Number(NATALIE.articleCount) !== NAT_ART.length) err(`ナタリー articleCount=${NATALIE.articleCount} 与实际 ${NAT_ART.length} 不一致`);
+    if (Number(NATALIE.imageCount) !== natImgs) err(`ナタリー imageCount=${NATALIE.imageCount} 与实际 ${natImgs} 不一致`);
+    if (NATALIE.updated && NATALIE.updated !== natLatest) err(`ナタリー updated=${NATALIE.updated} 与最新日期 ${natLatest} 不一致`);
+    console.log(`ナタリー归档校验: ${NAT_ART.length} 篇 / ${natImgs} 枚图片`);
   }
 
   /* ── 更新日志 ── */

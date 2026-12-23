@@ -64,6 +64,7 @@ function page({ title, desc, url, image, type = 'website', prefix, body, siteNam
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${prefix}favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="${prefix}v7.css">
+<link rel="stylesheet" href="${prefix}v8.css">
 </head>
 <body class="sp-body">
 <header class="hdr"><div class="hdr__in wrap">

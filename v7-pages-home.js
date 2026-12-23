@@ -107,9 +107,10 @@
             '<h1 class="v8-h1"><small>Kenshi Yonezu / Live Receipt</small>AFTERGLOW<i>夜行档案馆 ／ ライブ・レシート</i></h1>' +
             '<div class="v8-rule"></div>' +
             '<p class="v8-lead">米津玄师非官方现场档案馆。听过的歌、去过的城市、<b>站在身边的那个人</b>——都收进一张能存下来的纸里。<br>2010 年至今的巡演、场次、曲序、唱片与公开资讯，按来源一条条整理在这里。</p>' +
-            '<div class="v8-cta"><a class="btn btn--shu" href="#/live">EXPLORE LIVE／翻开现场 <span>→</span></a><a class="btn btn--ghost" href="#/ticket">CREATE RECEIPT／做一张小票</a></div>' +
+            '<div class="v8-cta"><a class="btn btn--shu" href="#/live">EXPLORE LIVE／翻开现场 <span>→</span></a><a class="btn btn--ghost" href="#/ticket">CREATE RECEIPT／做一张小票</a><a class="btn btn--ghost" href="#/my">MY RECORD／我的记录</a></div>' +
             '<div class="v8-search" role="search"><label><span aria-hidden="true">⌕</span><input id="hero-q" type="search" placeholder="搜现场、曲名、巡演、场馆、资讯…" autocomplete="off" aria-label="搜索现场、曲名、巡演、场馆或资讯"></label><button class="btn btn--shu btn--sm" type="button" data-act="hero-search">搜索</button></div>' +
             (NEWS[0] ? '<a class="hero__news" href="#/post/' + encodeURIComponent(NEWS[0].id) + '"><span class="hero__news-k">NEWS</span><span>' + fmt(NEWS[0].date) + '</span><span class="hero__news-t">' + esc(NEWS[0].title) + '</span><span>→</span></a>' : '') +
+            '<a class="hero__news hero__news--nat" href="#/natalie"><span class="hero__news-k">NATALIE</span><span>' + (window.YZ_NATALIE ? window.YZ_NATALIE.articleCount + ' 篇报道 · ' + window.YZ_NATALIE.imageCount + ' 枚官图' : '官方报道与全部官图') + '</span><span class="hero__news-t">ナタリー官图专栏</span><span>→</span></a>' +
             '<div class="v8-meta"><span><b>' + stats.shows + '</b> 场公演</span><span><b>' + stats.tours + '</b> 轮巡演 / 活动</span><span><b>' + stats.rec + '</b> 场逐曲记录</span><span><b>' + stats.songs + '</b> 首收录曲目</span></div>' +
           '</div>' +
           '<div class="v8-art">' +
@@ -127,6 +128,8 @@
         [['shows', '场公演', '公开可查的全部场次'], ['tours', '轮巡演 / 活动', '含世界巡演、单独公演'], ['rec', '场逐场曲序', '有逐场曲序的场次'], ['songs', '首收录曲目', '曲库里能查到的歌'], ['venues', '个逐曲场馆', '有逐场曲序的 ' + stats.rec + ' 场涉及']]
           .map(([k, l, d]) => '<div class="stat"><b>' + stats[k] + '</b><span>' + l + '</span><em>' + d + '</em></div>').join('') +
       '</div><p class="stats-note">统计读取自站内数据：到 2026-12-17 为止公开可查的公演共 ' + stats.shows + ' 场；其中 ' + stats.rec + ' 场有逐场曲序（2026 GHOST 与 2025 WORLD TOUR），其余按巡演收录「基本セットリスト」，标为参考。曲库里的「場次」只统计这 ' + stats.rec + ' 场，参考歌单不混算为逐场记录。</p></div></section>' +
+
+      (V7.natalieHome ? V7.natalieHome() : '') +
 
       '<section class="paper v8-sec v8-reveal" id="recent"><div class="wrap">' +
         '<div class="sec__head"><div><div class="sec__jp">LIVE ARCHIVE · RECENT</div><h2>最近收录的现场</h2><p class="sec__p">逐场曲序与演出信息；点进去看完整歌单、来源和相邻场次。</p></div><a class="sec__more" href="#/live">现场年鑑 →</a></div>' +

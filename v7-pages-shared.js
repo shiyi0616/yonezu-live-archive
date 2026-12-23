@@ -77,9 +77,10 @@
               '<button class="btn btn--fill btn--sm" data-act="pick" data-id="' + esc(s.id) + '" type="button">' + (picked ? '✓ 已加入小票' : '加入我的小票') + '</button>' +
               '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/show/' + encodeURIComponent(s.id)) + '">复制链接</button>' +
               '<button class="btn btn--sm btn--ghost" type="button" data-fav="' + esc(s.id) + '" aria-pressed="' + (state.fav.has(s.id) ? 'true' : 'false') + '">' + (state.fav.has(s.id) ? '★ 已收藏' : '☆ 收藏这场') + '</button>' +
-              '<a class="btn btn--sm btn--ghost" href="#/live" data-live-venue>查看场馆</a>' +
-              '<a class="btn btn--sm btn--ghost" href="#/more/compare">同巡演对比</a>' +
-              '<a class="btn btn--sm btn--ghost" href="#/live">回到现场年鑑</a>' +
+              '<a class="btn btn--sm btn--ghost" href="#/venue/' + encodeURIComponent(s.v) + '" data-act="venue-link">场馆详情</a>' +
+              '<a class="btn btn--sm btn--ghost" href="#/tour/' + encodeURIComponent(V7.tourKey ? V7.tourKey((V7.ALL_TOURS || []).find(x => x.name === s.tour) || { name: s.tour }) : s.tour) + '" data-act="tour-link">巡演详情</a>' +
+              '<a class="btn btn--sm btn--ghost" href="#/more/compare" data-act="close-and-go">同巡演对比</a>' +
+              '<a class="btn btn--sm btn--ghost" href="#/live" data-act="close-and-go">回到现场年鑑</a>' +
             '</div>' +
             '<div class="showpage__box"><h3>相邻场次</h3>' +
               (newer ? '<a class="showpage__adj" href="#/show/' + encodeURIComponent(newer.id) + '"><i>下一场 →</i><b>' + fmt(newer.d) + '</b><span>' + esc(newer.v) + '</span></a>' : '') +
@@ -108,7 +109,8 @@
       '<div class="sethead" style="margin-top:22px"><h4>收录曲目</h4><span>' + songs.length + ' 首</span></div>' +
       '<ol class="setlist" style="margin-top:6px">' + songs.map(t => '<li><i>—</i><span>' + esc(t.n) + '</span><i style="margin-left:auto;color:var(--ink3)">' + (t.c || 0) + '×</i></li>').join('') + '</ol>' +
       '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/songs" data-act="go-album" data-key="' + a.key + '">在曲库筛选这张专辑</a>' +
-      '<a class="btn btn--sm btn--ghost" href="#/live">看现场记录</a></div>', a.name
+      '<a class="btn btn--sm btn--ghost" href="#/live" data-act="close-and-go">看现场记录</a>' +
+      '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/album/' + encodeURIComponent(a.key)) + '">复制详情链接</button></div>', a.name
     );
   }
 
@@ -126,8 +128,30 @@
         shows.map(sh => '<button class="showrow" style="grid-template-columns:140px 1fr;border-bottom:1px dashed var(--line)" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '</span><span class="showrow__v">' + esc(sh.v) + '<small>' + esc(sh.city) + '</small></span></button>').join('') + '</div>'
         : '<div class="ov__note">这首歌出现在了专辑统计里，但在本站收录逐曲的 24 场中没有记录。</div>') +
       '<div class="ov__note">演奏次数来自 OTO SQUARE 的公开汇总（161 场口径），具体场次只统计本站收录逐曲的 24 场。</div>' +
-      '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/live" data-act="live-song" data-name="' + esc(s.name) + '">在现场年表筛选这首歌</a><a class="btn btn--sm btn--ghost" href="#/songs">回到曲库</a><a class="btn btn--sm btn--ghost" href="#/ticket">去做一张小票</a></div>', s.name
+      '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/live" data-act="live-song" data-name="' + esc(s.name) + '">在现场年表筛选这首歌</a><a class="btn btn--sm btn--ghost" href="#/songs" data-act="close-and-go">回到曲库</a><a class="btn btn--sm btn--ghost" href="#/ticket" data-act="close-and-go">去做一张小票</a>' +
+      '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/song/' + encodeURIComponent(s.name)) + '">复制详情链接</button></div>', s.name
     );
+  }
+
+  function openVenue(name) {
+    const info = VEN[name];
+    if (!info) return;
+    const list = SHOWS.filter(s => s.v === name).sort((a, b) => a.d < b.d ? 1 : -1);
+    const city = info[0] || '', country = info[1] || '';
+    const shows = list.length ? '<div class="sethead" style="margin-top:18px"><h4>在册场次</h4><span>' + list.length + ' 场</span></div><div style="margin-top:8px">' +
+      list.map(sh => '<button class="showrow" style="grid-template-columns:140px 1fr;border-bottom:1px dashed var(--line)" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '</span><span class="showrow__v">' + esc(sh.tour || '') + '<small>' + esc(sh.status || '') + ' · ' + ((sh.s || []).length + (sh.e || []).length) + ' 曲</small></span></button>').join('') + '</div>' :
+      '<div class="ov__note">这个会场暂时没有在册场次记录。</div>';
+    V7.openModal(
+      '<div class="ov__k">会場 / ' + esc(city) + ' · ' + esc(country) + '</div>' +
+      '<h2>' + esc(name) + '</h2>' +
+      '<div class="ov__meta"><span>城市 <b>' + esc(city) + '</b></span><span>国家 / 地区 <b>' + esc(country) + '</b></span><span>容量（约） <b>' + (info[4] ? Number(info[4]).toLocaleString('en-US') + ' 人' : '—') + '</b></span><span>在册 <b>' + list.length + '</b> 场</span></div>' +
+      '<div class="ov__note"><b>交通：</b>' + esc(info[5] || '—') + '</div>' +
+      shows +
+      '<div class="ov__acts">' +
+        (info[6] ? '<a class="btn btn--sm btn--fill" href="' + esc(info[6]) + '" target="_blank" rel="noopener">场馆官网 ↗</a>' : '') +
+        '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/venue/' + encodeURIComponent(name)) + '">复制详情链接</button>' +
+        '<a class="btn btn--sm btn--ghost" href="#/live/venues" data-act="venue-list">回场馆列表</a>' +
+      '</div>', name);
   }
 
   function openCity(city) {
@@ -161,5 +185,5 @@
     return opt([['all', label]].concat(list.map(x => [x, x])), cur);
   }
 
-  Object.assign(V7, { coverSrc, imgFail, num, setlistHTML, mvFor, openShow, showDetailHTML, openAlbum, openSong, openCity, togglePick, catName, opt, optAll });
+  Object.assign(V7, { coverSrc, imgFail, num, setlistHTML, mvFor, openShow, showDetailHTML, openAlbum, openSong, openCity, openVenue, togglePick, catName, opt, optAll });
 })();

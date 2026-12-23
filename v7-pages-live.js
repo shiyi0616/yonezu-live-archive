@@ -2,8 +2,9 @@
 (function () {
   'use strict';
   const V7 = window.V7;
-  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, CITY_COORD, VEN, ADD, stats, GHOST_SHOWS, WORLD_SHOWS, YEARS, GHOST_NAME, WORLD_NAME, LAND , opt, optAll, coverSrc, imgFail, num, setlistHTML, mvFor, openShow, openAlbum, openSong, openCity, togglePick, catName, xAva, xMiniCard, newsCard, xHomeStrip, newsHome, newsImg , CAT_NAME, newsRow, newsListHTML, xPostCard, xListHTML, mediaHTML, visualHTML, linksHTML, compareHTML, tourKey, tourSets, reportSet, drawReport, reportHTML, extraHTML, aboutHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, songTable } = V7;
+  const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, CITY_COORD, VEN, ADD, stats, GHOST_SHOWS, WORLD_SHOWS, YEARS, GHOST_NAME, WORLD_NAME, LAND , opt, optAll, coverSrc, imgFail, num, setlistHTML, mvFor, openShow, openAlbum, openSong, openCity, togglePick, catName, xAva, xMiniCard, newsCard, xHomeStrip, newsHome, newsImg , CAT_NAME, newsRow, newsListHTML, xPostCard, xListHTML, mediaHTML, visualHTML, linksHTML, compareHTML, tourSets, reportSet, drawReport, reportHTML, extraHTML, aboutHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, songTable } = V7;
   const P = V7.page = V7.page || {};
+  const tourKey = t => (t.id === 'ghost' || t.id === 'world') ? t.id : 't:' + t.name;
   const A = V7.after = V7.after || {};
 
   /* ───────── live ───────── */
@@ -16,7 +17,7 @@
       (f.status === 'all' || s.status === f.status) &&
       (!f.song || f.song === 'all' || (s.s || []).includes(f.song) || (s.e || []).includes(f.song)) &&
       (!q || [s.d, s.v, s.city, s.country, s.tour].join(' ').toLowerCase().includes(q)));
-    const refOn = f.status === 'all' || f.status === '参考';
+    const refOn = (f.status === 'all' || f.status === '参考') && f.city === 'all';
     const ft = !refOn ? [] : REF_TOURS.filter(t =>
       (f.year === 'all' || t.year === f.year) &&
       (f.tour === 'all' || t.name === f.tour) &&
@@ -52,7 +53,7 @@
       const blocks = [];
       toursIn.forEach(t => {
         const list = info.shows.filter(s => s.tour === t.name).sort((a, b) => a.d < b.d ? -1 : 1);
-        blocks.push('<div class="tblock"><div class="tblock__h"><h3>' + esc(t.name) + '</h3>' +
+        blocks.push('<div class="tblock"><div class="tblock__h"><h3><a href="#/tour/' + encodeURIComponent(tourKey(t)) + '">' + esc(t.name) + '</a></h3>' +
           '<span class="tmeta">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + list.length + ' 场 / ' + uniq(list.map(x => x.v)).length + ' 会场' + (t.shows && t.shows.length ? ' · 已收录 ' + list.length + '/' + t.shows.length + ' 场（' + Math.round(list.length / t.shows.length * 100) + '%）' : '') + '</span>' +
           '<span class="badge">逐场曲序</span></div>' +
           list.map(s => '<button class="showrow" data-act="show" data-id="' + s.id + '"><span class="showrow__d">' + fmt(s.d) + '（' + esc(s.w || '') + '）' + esc(s.time || '') + '</span>' +
@@ -60,14 +61,16 @@
             '<span class="showrow__st">' + esc(s.status) + '</span><span class="showrow__c">' + ((s.s || []).length + (s.e || []).length) + ' 曲</span></button>').join('') + '</div>');
       });
       info.refs.forEach(t => {
-        blocks.push('<div class="tblock"><div class="tblock__h"><h3>' + esc(t.name) + '</h3>' +
+        const rMain = t.main || [], rEnc = t.encore || [];
+        const refBox = (rMain.length || rEnc.length) ? '<div class="refbox">' +
+          (rMain.length ? '<div class="reflabel">本編 · 参考 ' + rMain.length + ' 曲</div><div class="rchips">' + rMain.map(n => '<span class="rchip">' + esc(n) + '</span>').join('') + '</div>' : '') +
+          (rEnc.length ? '<div class="reflabel">アンコール · 参考 ' + rEnc.length + ' 曲</div><div class="rchips">' + rEnc.map(n => '<span class="rchip rchip--enc">' + esc(n) + '</span>').join('') + '</div>' : '') +
+          '</div>' : '';
+        blocks.push('<div class="tblock"><div class="tblock__h"><h3><a href="#/tour/' + encodeURIComponent(tourKey(t)) + '">' + esc(t.name) + '</a></h3>' +
           '<span class="tmeta">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + t.shows + ' 场 / ' + t.venues + ' 会场</span>' +
-          '<span class="badge badge--mut">基本セットリスト（参考）</span></div>' +
-          (t.main && t.main.length ? '<div class="refbox"><div class="reflabel">本編 · 参考 ' + t.main.length + ' 曲</div><div class="rchips">' + t.main.map(n => '<span class="rchip">' + esc(n) + '</span>').join('') + '</div>' : '') +
-          (t.encore && t.encore.length ? '<div class="reflabel">アンコール · 参考 ' + t.encore.length + ' 曲</div><div class="rchips">' + t.encore.map(n => '<span class="rchip rchip--enc">' + esc(n) + '</span>').join('') + '</div>' : '') +
+          '<span class="badge badge--mut">基本セットリスト（参考）</span></div>' + refBox +
           (t.note ? '<p class="note" style="margin-top:10px">' + esc(t.note) + '</p>' : '') +
-          (!(t.main || []).length ? '<p class="note" style="margin-top:8px">開催前 / 曲序尚未公开。</p>' : '') + '</div>' +
-          '</div>');
+          (!rMain.length ? '<p class="note" style="margin-top:8px">開催前 / 曲序尚未公开。</p>' : '') + '</div>');
       });
       return '<div class="yblock"><div class="ynum"><b>' + y + '</b><span>YEAR</span></div><div>' +
         (notes.map(t => '<p class="ynote"><b>' + esc(t.t) + '</b> — ' + esc(t.b) + '</p>').join('')) +
@@ -145,10 +148,65 @@
         '<dt>在册场次</dt><dd>' + sh.length + ' 场</dd>' +
         '<dt>怎么去</dt><dd>' + esc(info[5] || '—') + '</dd></dl>' +
         '<div class="vcard__sh">' + sh.map(s => '<button data-act="show" data-id="' + s.id + '"><i>' + fmt(s.d) + '</i>' + esc(s.tour) + '</button>').join('') + '</div>' +
+        '<div class="vcard__links">' +
+        '<a class="vcard__a" href="#/venue/' + encodeURIComponent(v) + '">场馆详情 →</a>' +
         (info[6] ? '<a class="vcard__a" href="' + esc(info[6]) + '" target="_blank" rel="noopener">场馆官网 ↗</a>' : '') +
-        '</div>';
+        '</div></div>';
     }).join('') + '</div>';
   }
+
+  function tourCardsHTML() {
+    return '<div class="tourgrid">' + ALL_TOURS.map(t => {
+      const arr = Array.isArray(t.shows) ? t.shows : [];
+      const total = arr.length ? arr.length : (typeof t.shows === 'number' ? t.shows : 0);
+      const vn = arr.length ? uniq(arr.map(x => x.v)).length : (t.venues || 0);
+      const rec = arr.length;
+      const pct = total ? Math.round(rec / total * 100) : 0;
+      return '<a class="tourcard" href="#/tour/' + encodeURIComponent(tourKey(t)) + '">' +
+        '<div class="tourcard__y">' + esc(t.year || '') + '</div>' +
+        '<h3>' + esc(t.name) + '</h3>' +
+        '<div class="tourcard__m">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + total + ' 场 · ' + vn + ' 会场</div>' +
+        (rec ? '<div class="tourcard__bar"><i style="width:' + pct + '%"></i></div><div class="tourcard__b">逐场曲序已收录 ' + rec + ' / ' + total + ' 场 · ' + pct + '% →</div>' :
+          '<div class="tourcard__b">基本セットリスト（参考）→</div>') +
+        '</a>';
+    }).join('') + '</div>';
+  }
+
+  function tourDetailHTML(key) {
+    const t = ALL_TOURS.find(x => tourKey(x) === key || x.id === key || x.name === key || tourKey(x) === 't:' + key);
+    if (!t) return '<header class="pageh"><div class="wrap pageh__in"><div class="pageh__jp">TOUR / 巡演</div><h1>没有找到这一轮巡演</h1><p class="pageh__p">可能是链接写错了。回到现场年鑑再选一次。</p></div></header><section class="paper sec"><div class="wrap"><a class="btn btn--ghost" href="#/live">回到现场年鑑</a></div></section>';
+    const arr = Array.isArray(t.shows) ? t.shows.slice().sort((a, b) => a.d < b.d ? -1 : 1) : [];
+    const total = arr.length ? arr.length : (typeof t.shows === 'number' ? t.shows : 0);
+    const vn = arr.length ? uniq(arr.map(x => x.v)).length : (t.venues || 0);
+    const cn = arr.length ? uniq(arr.map(x => x.city)).length : 0;
+    const rec = arr.length;
+    const pct = total ? Math.round(rec / total * 100) : 0;
+    let body = '<div class="tourpage__meta"><span>年份 <b>' + esc(t.year || '') + '</b></span><span>期间 <b>' + fmt(t.from) + ' – ' + fmt(t.to) + '</b></span>' +
+      '<span>公开场次 <b>' + total + ' 场</b></span><span>会场 <b>' + vn + ' 个</b></span>' +
+      (rec ? '<span>城市 <b>' + cn + ' 座</b></span><span>逐场曲序 <b>' + rec + ' / ' + total + ' 场（' + pct + '%）</b></span>' : '') + '</div>' +
+      (t.note ? '<div class="ov__note">' + esc(t.note) + '</div>' : '');
+    if (rec) {
+      body += '<div class="sethead"><h4>收录场次</h4><span>' + rec + ' 场</span></div><div class="tourpage__shows">' +
+        arr.map(s => '<button class="showrow" type="button" data-act="show" data-id="' + esc(s.id) + '"><span class="showrow__d">' + fmt(s.d) + '（' + esc(s.w || '') + '）</span>' +
+          '<span class="showrow__v">' + esc(s.v) + '<small>' + esc(s.city) + ' · ' + esc(s.tour || t.name) + '</small></span>' +
+          '<span class="showrow__st">' + esc(s.status || '') + '</span><span class="showrow__c">' + ((s.s || []).length + (s.e || []).length) + ' 曲</span></button>').join('') + '</div>';
+    } else {
+      const main = t.main || [], encore = t.encore || [];
+      body += '<div class="sethead"><h4>基本セットリスト（参考）</h4><span>' + (main.length + encore.length) + ' 曲</span></div>' +
+        '<div class="ov__note">这一轮没有逐场曲序，以下是巡演收录的参考歌单，只作参考，不算成逐场记录。</div>' +
+        (main.length ? '<div class="reflabel">本編 · 参考 ' + main.length + ' 曲</div><div class="rchips">' + main.map(n => '<button class="rchip" type="button" data-act="song" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
+        (encore.length ? '<div class="reflabel">アンコール · 参考 ' + encore.length + ' 曲</div><div class="rchips">' + encore.map(n => '<button class="rchip" type="button" data-act="song" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
+        (!main.length && !encore.length ? '<p class="note">曲序尚未公开。</p>' : '');
+    }
+    body += '<div class="ov__acts" style="margin-top:22px"><a class="btn btn--sm btn--ghost" href="#/live">现场年鑑</a><a class="btn btn--sm btn--ghost" href="#/more/compare">巡演对比</a></div>';
+    return '<header class="pageh"><div class="wrap pageh__in">' +
+      '<div class="pageh__jp">TOUR / 巡演</div><h1>' + esc(t.name) + '</h1>' +
+      '<p class="pageh__p">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + total + ' 场公开记录' + (rec ? ' · 逐场曲序 ' + rec + ' 场' : ' · 参考歌单') + '</p>' +
+      '<div class="pageh__no" aria-hidden="true">巡</div></div></header>' +
+      '<section class="paper sec"><div class="wrap tourpage">' + body + '</div></section>';
+  }
+
+  P.tour = function () { return tourDetailHTML(state.tourKey); };
 
   P.live = function () {
     const f = state.live, tab = state.tabs.live;
@@ -164,6 +222,12 @@
         '</div>' +
         '<p class="note" style="margin-top:16px">地图为等距圆柱投影，仅示意位置，不是精确地理图。站位按场馆所在城市；2025 WORLD TOUR 的日本以外站位为世界巡演，2026 GHOST 为日本国内。</p>' +
         '</div></section>';
+    } else if (tab === 'tours') {
+      body = '<section class="paper sec" style="padding-top:20px"><div class="wrap">' +
+        '<div class="sec__head"><div><div class="sec__jp">TOURS · 巡演展览</div><h2>按巡演走一遍现场</h2><p class="sec__p">' + ALL_TOURS.length + ' 轮巡演 / 活动。2026 GHOST 与 2025 WORLD TOUR 有逐场曲序；更早的巡演收录基本セットリスト作为参考。</p></div>' +
+        '<a class="btn btn--sm btn--ghost" href="#/more/compare">巡演对比 →</a></div>' +
+        tourCardsHTML() +
+        '<p class="note" style="margin-top:16px">点一轮巡演查看期间、场次、会场与曲序覆盖；有逐场记录的巡演可以逐场打开歌单。</p></div></section>';
     } else if (tab === 'venues') {
       body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' + venuesHTML() +
         '<p class="note" style="margin-top:16px">容量为公开资料整理的参考值（标注「约」），交通信息以场馆官网为准；在册场次只统计本站收录的 24 场。</p></div></section>';
@@ -190,10 +254,10 @@
       '<div class="pageh__no" aria-hidden="true">参</div><div class="pageh__art" aria-hidden="true">' + art('pole', { w: 110 }) + '</div>' +
       '</div></header>' +
       '<section class="paper" style="padding-top:8px"><div class="wrap"><div class="tabs" role="tablist">' +
-        [['archive', '年鑑'], ['map', '地図'], ['venues', '会場']].map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" data-act="tab" data-group="live" data-key="' + k + '">' + l + '</button>').join('') +
+        [['archive', '年鑑'], ['tours', '巡演'], ['map', '地図'], ['venues', '会場']].map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" data-act="tab" data-group="live" data-key="' + k + '">' + l + '</button>').join('') +
       '</div></div></section>' + body;
   };
 
 
-  Object.assign(V7, { liveFiltered, archiveHTML, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES });
+  Object.assign(V7, { liveFiltered, archiveHTML, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES, tourCardsHTML, tourDetailHTML });
 })();

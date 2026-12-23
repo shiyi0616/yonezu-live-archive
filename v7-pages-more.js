@@ -188,7 +188,7 @@
       '<p class="pageh__p">巡演对比、观演年报、冷知识附录、小票工房入口与关于这份档案。</p>' +
       '<div class="pageh__no" aria-hidden="true">柒</div><div class="pageh__art" aria-hidden="true">' + art('moon', { w: 100 }) + '</div>' +
       '</div></header>' +
-      '<section class="paper" style="padding-top:8px"><div class="wrap"><div class="v8-more-links"><a class="btn btn--shu btn--sm" href="#/ticket">打开小票工房 →</a><span>做一张能保存的小票 / 年度回忆长票（只存在本机）</span></div><div class="tabs" role="tablist">' +
+      '<section class="paper" style="padding-top:8px"><div class="wrap"><div class="v8-more-links"><a class="btn btn--shu btn--sm" href="#/ticket">打开小票工房 →</a><a class="btn btn--sm btn--ghost" href="#/my">我的现场记录 →</a><span>做一张能保存的小票 / 年度回忆长票（只存在本机）</span></div><div class="tabs" role="tablist">' +
       [['compare', '巡演对比'], ['report', '观演年报'], ['extra', '附录'], ['about', '关于']].map(([k, l]) => '<button role="tab" aria-selected="' + (tab === k) + '" data-act="tab" data-group="more" data-key="' + k + '">' + l + '</button>').join('') +
       '</div></div></section>' + body;
   };

@@ -95,7 +95,8 @@
       links.map(l => {
         const label = (l.text && !/^https?:\/\//i.test(l.text)) ? l.text : '官方链接';
         return '<a class="btn btn--sm btn--ghost" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a>';
-      }).join('') + '</div></div></div>';
+      }).join('') +
+      '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/disco/' + encodeURIComponent(d.id)) + '">复制详情链接</button></div></div></div>';
     if (intro.length) h += '<div class="dov__sec"><h3>作品介绍</h3>' + intro.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>';
     if (tracks.length) {
       h += '<div class="dov__sec"><h3>曲目 <em>' + tracks.length + ' 首</em></h3><ol class="setlist dov__tracks">' + tracks.map(line => {

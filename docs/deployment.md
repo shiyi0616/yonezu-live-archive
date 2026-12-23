@@ -19,7 +19,7 @@ node scripts/prerender.mjs          # 生成/更新静态详情页与 sitemap.xm
 node scripts/prerender.mjs --check  # CI 模式：只校验不写盘
 ```
 
-`index.html` 中所有带版本的 CSS/JS 引用统一使用 `?v=<日期+字母>`；修改资源后同步递增（当前 `20261223e`）。
+`index.html` 中所有带版本的 CSS/JS 引用统一使用 `?v=<日期+字母>`；修改资源后同步递增（当前 `20261223h`）。
 
 ## 测试
 
@@ -28,7 +28,7 @@ node scripts/prerender.mjs --check  # CI 模式：只校验不写盘
 - `scripts/validate-data.mjs`
 - `scripts/prerender.mjs --check`
 - `scripts/check-links.mjs`
-- 可选本地自动化脚本（不随站发布）：CDP 路由/交互测试与响应式宽度检查。
+- 验收时使用临时 headless Chrome 同源 iframe 回归夹具（`_v8_sup.html`、`_v8_extra.html`、`_v8_resp2.html` 等，验收后已清理，不随站发布）。
 
 ## 部署
 
