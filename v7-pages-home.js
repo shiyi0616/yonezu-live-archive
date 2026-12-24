@@ -65,7 +65,7 @@
     return '' +
       '<section class="paper sec sec--news" id="news"><div class="wrap sec__in">' +
         '<div class="sec__head"><div><div class="sec__jp">RECORD</div><h2>最近在发生什么</h2>' +
-        '<p class="sec__p">官网公开的近况：发行、巡演、电视与媒体。<span class="sec__upd">更新至 2026-12-16 · 共 ' + NEWS.length + ' 条</span></p></div>' +
+        '<p class="sec__p">官网公开的近况：发行、巡演、电视与媒体。<span class="sec__upd">更新至 ' + (NEWS[0] ? fmt(NEWS[0].date) : '暂无') + ' · 共 ' + NEWS.length + ' 条</span></p></div>' +
         '<a class="sec__more" href="#/record">全部记录 →</a></div>' +
         '<div class="newsfeat">' +
           '<div class="newsgrid newsgrid--feat">' + feat.map(newsCard).join('') + '</div>' +
@@ -89,7 +89,7 @@
     const albs = ALBUMS.filter(a => a.date).slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 4);
     const TL = ((window.YZ && window.YZ.timeline) || []);
     const hotTours = ALL_TOURS.slice(0, 6);
-    const marq = 'ライブ・レシート <i>◆</i> 米津玄師 <i>◆</i> AFTERGLOW ARCHIVE <i>◆</i> LIVE RECEIPT <i>◆</i> 歌と現場と街の記憶 <i>◆</i> ';
+    const marq = 'ライブ・レシート <i>◆</i> 米津玄師 <i>◆</i> THE LIVING ARCHIVE <i>◆</i> LIVE RECEIPT <i>◆</i> 歌と現場と街の記憶 <i>◆</i> ';
     const showRow = s => {
       const n = (s.s || []).length + (s.e || []).length;
       return '<a class="v8-show" href="#/show/' + encodeURIComponent(s.id) + '">' +
@@ -103,10 +103,10 @@
       '<section class="v8-hero" id="hero">' +
         '<div class="wrap v8-hero__in">' +
           '<div class="v8-hero__copy">' +
-            '<div class="v8-kicker">LIVE RECEIPT · AFTERGLOW ARCHIVE · 2010–2026</div>' +
-            '<h1 class="v8-h1"><small>Kenshi Yonezu / Live Receipt</small>AFTERGLOW<i>夜行档案馆 ／ ライブ・レシート</i></h1>' +
+            '<div class="v8-kicker">LIVE RECEIPT · THE LIVING ARCHIVE · 2010–2026</div>' +
+            '<h1 class="v8-h1"><small>Kenshi Yonezu / Live Receipt</small>LIVE RECEIPT<i>米津玄师现场与作品档案</i></h1>' +
             '<div class="v8-rule"></div>' +
-            '<p class="v8-lead">米津玄师非官方现场档案馆。听过的歌、去过的城市、<b>站在身边的那个人</b>——都收进一张能存下来的纸里。<br>2010 年至今的巡演、场次、曲序、唱片与公开资讯，按来源一条条整理在这里。</p>' +
+            '<p class="v8-lead">这里整理米津玄师的现场演出、音乐作品和公开记录。你可以查巡演与曲序，也可以从一首歌或一张唱片找到相关资料。<br>本站根据公开来源整理；暂时无法逐场核实的内容会单独标注。</p>' +
             '<div class="v8-cta"><a class="btn btn--shu" href="#/live">EXPLORE LIVE／翻开现场 <span>→</span></a><a class="btn btn--ghost" href="#/ticket">CREATE RECEIPT／做一张小票</a><a class="btn btn--ghost" href="#/my">MY RECORD／我的记录</a></div>' +
             '<div class="v8-search" role="search"><label><span aria-hidden="true">⌕</span><input id="hero-q" type="search" placeholder="搜现场、曲名、巡演、场馆、资讯…" autocomplete="off" aria-label="搜索现场、曲名、巡演、场馆或资讯"></label><button class="btn btn--shu btn--sm" type="button" data-act="hero-search">搜索</button></div>' +
             (NEWS[0] ? '<a class="hero__news" href="#/post/' + encodeURIComponent(NEWS[0].id) + '"><span class="hero__news-k">NEWS</span><span>' + fmt(NEWS[0].date) + '</span><span class="hero__news-t">' + esc(NEWS[0].title) + '</span><span>→</span></a>' : '') +
@@ -127,7 +127,7 @@
       '<section class="paper v8-stats"><div class="wrap"><div class="stats">' +
         [['shows', '场公演', '公开可查的全部场次'], ['tours', '轮巡演 / 活动', '含世界巡演、单独公演'], ['rec', '场逐场曲序', '有逐场曲序的场次'], ['songs', '首收录曲目', '曲库里能查到的歌'], ['venues', '个逐曲场馆', '有逐场曲序的 ' + stats.rec + ' 场涉及']]
           .map(([k, l, d]) => '<div class="stat"><b>' + stats[k] + '</b><span>' + l + '</span><em>' + d + '</em></div>').join('') +
-      '</div><p class="stats-note">统计读取自站内数据：到 2026-12-17 为止公开可查的公演共 ' + stats.shows + ' 场；其中 ' + stats.rec + ' 场有逐场曲序（2026 GHOST 与 2025 WORLD TOUR），其余按巡演收录「基本セットリスト」，标为参考。曲库里的「場次」只统计这 ' + stats.rec + ' 场，参考歌单不混算为逐场记录。</p></div></section>' +
+      '</div><p class="stats-note">巡演汇总目前收录 ' + stats.shows + ' 场公演；其中 ' + stats.rec + ' 场有逐场曲序（2026 GHOST 与 2025 WORLD TOUR），其余按巡演收录「参考歌单」，标为参考。曲库里的「場次」只统计这 ' + stats.rec + ' 场，参考歌单不混算为逐场记录。</p></div></section>' +
 
       (V7.natalieHome ? V7.natalieHome() : '') +
 
@@ -140,14 +140,14 @@
       '</div></section>' +
 
       '<section class="paper v8-sec v8-reveal" id="works-pick"><div class="wrap">' +
-        '<div class="sec__head"><div><div class="sec__jp">WORKS · 唱片展览</div><h2>作品精选</h2><p class="sec__p">米津玄師自己画的封面，和封面里的故事。完整唱片目录在作品页。</p></div><a class="sec__more" href="#/works">进入作品展览馆 →</a></div>' +
+        '<div class="sec__head"><div><div class="sec__jp">WORKS · 唱片展览</div><h2>作品精选</h2><p class="sec__p">从代表性专辑开始浏览；完整唱片目录、单曲和合作作品都在作品页。</p></div><a class="sec__more" href="#/works">进入作品展览馆 →</a></div>' +
         '<div class="v8-albs">' + albs.map(a => '<a class="v8-alb" href="#/works">' +
           '<div class="v8-alb__cv"><span class="v8-alb__yr">' + esc(a.year || '') + '</span><img src="' + coverSrc(a.key, 480) + '" alt="' + esc(a.name) + ' 封面" loading="lazy"' + imgFail + '></div>' +
           '<h3>' + esc(a.name) + '</h3><p>' + esc(a.jp || '') + '</p><span class="v8-alb__tag">' + (a.count || (a.songs || []).length) + ' 曲 · ' + (a.date || a.year || '') + '</span></a>').join('') + '</div>' +
       '</div></section>' +
 
       '<section class="paper v8-sec v8-reveal" id="songs-pick"><div class="wrap">' +
-        '<div class="sec__head"><div><div class="sec__jp">SONGS · 音乐数据库</div><h2>曲库统计与长时间未唱</h2><p class="sec__p">演奏次数来自 ' + stats.shows + ' 场公开汇总，逐场记录只覆盖 ' + stats.rec + ' 场。</p></div><a class="sec__more" href="#/songs">进曲库探索 →</a></div>' +
+        '<div class="sec__head"><div><div class="sec__jp">SONGS · 音乐数据库</div><h2>曲库统计与现场记录</h2><p class="sec__p">演奏次数来自 ' + stats.shows + ' 场公开汇总，逐场记录只覆盖 ' + stats.rec + ' 场。</p></div><a class="sec__more" href="#/songs">打开曲库 →</a></div>' +
         '<div class="v8-grid2">' +
           '<div><div class="v8-songstats"><div class="v8-statmini"><b>' + stats.songs + '</b><span>收录曲目</span></div><div class="v8-statmini"><b>' + SONGS[0].plays + '</b><span>最高现场次数 · ' + esc(SONGS[0].name) + '</span></div><div class="v8-statmini"><b>' + stats.rec + '</b><span>逐场有歌单的场次</span></div></div>' +
           '<div class="v8-songlist">' + top.map((s, i) => '<button class="v8-song" type="button" data-act="song" data-name="' + esc(s.name) + '"><i>' + num(i + 1) + '</i><span><b>' + esc(s.name) + '</b><em>' + esc(s.albums.join(' / ')) + ' · 逐曲 ' + (s.liveCount || 0) + ' 场</em></span><span class="v8-song__n">' + s.plays + ' 次</span></button>').join('') + '</div></div>' +

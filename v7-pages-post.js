@@ -24,13 +24,14 @@
     return '<article class="artp paper"><div class="wrap"><div class="artp__b">' +
       '<div class="pageh__jp">RECORD / 記録</div>' +
       '<h1>' + esc(n.title) + '</h1>' +
+      '<div class="ov__acts"><button class="btn btn--sm btn--ghost" type="button" data-pfav="post" data-pid="' + esc(n.id) + '" aria-pressed="' + (V7.state.personalFav.has('post:' + n.id) ? 'true' : 'false') + '">' + (V7.state.personalFav.has('post:' + n.id) ? '★ 已收藏' : '☆ 收藏资讯') + '</button></div>' +
       '<div class="artp__m"><span>' + fmt(n.date) + '</span><span>' + esc(CAT_NAME[n.cat] || n.cat || '') + '</span><span>' + esc(n.sourceName || '') + '</span><span>状态：' + esc(n.status === 'published' ? '已发布' : (n.status || '已发布')) + '</span></div>' +
       (n.image ? '<figure class="artp__img"><img src="' + esc(n.image) + '" alt="' + esc(n.title) + '" loading="lazy"></figure>' : '') +
       '<div class="artp__body">' + (paras.length ? paras.map(p => '<p>' + esc(p) + '</p>').join('') : '<p class="note">正在加载原文…</p>') + '</div>' +
       '<div class="artp__tags">' + (n.tags || []).map(t => '<span>#' + esc(t) + '</span>').join('') + '</div>' +
       (rel.length ? '<div class="artp__rel">' + rel.join('') + '</div>' : '') +
       '<div class="artp__src">来源：' + (n.sourceUrl ? '<a href="' + esc(n.sourceUrl) + '" target="_blank" rel="noopener">' + esc(n.sourceName || '官方原文') + ' ↗</a>' : esc(n.sourceName || '—')) +
-      '　抓取 / 校对：' + esc(n.updated || '2026-12-16') + '<br>非官方粉丝档案；原文版权归权利人所有。</div>' +
+      '　本站收录 / 核对：' + esc(n.updated || '未单独记录') + '<br>非官方粉丝档案；原文版权归权利人所有。</div>' +
       '<div style="margin-top:20px"><a class="btn btn--sm btn--ghost" href="#/record">← 回记录列表</a></div>' +
       '</div></div></article>';
   };

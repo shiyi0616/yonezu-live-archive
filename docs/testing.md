@@ -1,55 +1,93 @@
-# 测试记录与验收（V8）
+# 测试记录与验收
 
-## 本地环境
+测试日期：2026-12-24  
+版本：V10（资源版本 `20261224v10`）
 
-- 静态服务：`python -m http.server 8791`（仓库根目录）
-- 浏览器：Chromium headless（Chrome），同源 iframe 夹具做真实路由切换、点击、Canvas/文件对象拦截与视口检查。
-- Node.js：语法检查 `node --check`。
+## 1. 自动化检查
 
-## 实际运行命令与结果（2026-12-23）
+以下命令在本次交付目录中实际执行：
 
-```powershell
-node --check <每个 *.js / scripts/*.mjs>       # 全部通过
-node scripts/validate-data.mjs                 # 通过：161 场 / 19 巡演 / 24 逐曲 / 112 曲 / 13 馆 / 90 资讯 / 9 X / 6 更新 / 45 唱片
-node scripts/prerender.mjs                     # 重新生成静态详情页与 sitemap
-node scripts/prerender.mjs --check             # 246 个文件一致，通过
-node scripts/check-links.mjs                   # 全部内部链接与本地资源目标通过
-```
+| 命令 | 结果 | 说明 |
+|---|---|---|
+| `node --check`（全部根目录 JS 与 scripts/*.mjs） | 通过 | JavaScript / MJS 语法 |
+| `node scripts/validate-data.mjs` | 通过 | 数据结构与关联检查 |
+| `node scripts/v10-smoke.mjs` | 通过 | V10 实体关系索引与档案工作台输出 |
+| `node scripts/prerender.mjs` | 通过 | 生成 246 个静态页面/索引文件 |
+| `node scripts/prerender.mjs --check` | 通过 | 246 个预渲染文件与生成结果一致 |
+| `node scripts/check-links.mjs` | 通过 | 检查 770 个内部链接/本地资源目标 |
+| `node scripts/smoke-pages.mjs` | 通过 | 真实数据运行页面模板、个人档案、收藏/歌单、搜索和备份结构 |
+| `node scripts/report-data-coverage.mjs` | 通过 | 确认逐场覆盖报告与当前 `data.js` 一致 |
+| Node VM 个人档案模板/备份冒烟 | 通过 | 加载真实数据，检查备注/收藏/歌单区块与 V9 备份字段 |
+| ZIP `testzip()` | 通过 | 归档内部 CRC 完整性 |
 
-`.github/workflows/pages.yml` 在 push/PR 时运行语法检查、数据校验、链接检查、预渲染生成与 `prerender --check`；任一失败不上传/不部署 Pages。
+数据校验输出：
+- 161 场巡演汇总公演
+- 19 轮巡演 / 活动
+- 24 场逐场曲序（GHOST 14 + WORLD 10）
+- 112 首曲目
+- 13 个场馆
+- 92 条官网资讯
+- 13 条 X 动态
+- 7 条本站更新
+- 45 条唱片目录
+- 713 篇ナタリー报道索引
 
-## 真实浏览器交互回归（headless Chrome）
+## 2. V9.3 内容整改（历史）
 
-测试夹具不随站发布；下列项目均以 DOM 实际交互验证，不是静态存在性检查。
+- 首页统计明确区分巡演汇总与逐场曲序范围。
+- 首页最近动态合并官网资讯、X、ナタリー和本站更新，并分别显示来源日期。
+- 搜索索引增加ナタリー报道和本站更新日志。
+- 巡演对比不再将参考歌单计为“每场都有”的曲目；参考资料的城市/场馆显示未整理。
+- 我的现场记录列表不再将链接嵌套在按钮内部。
+- 首页、作品、现场、公开记录、关于和小票说明文案已调整。
+- 更新品牌元信息和资源版本至 `20261224v10`。
 
-- **全站搜索**：顶栏打开搜索、输入 `2026` 出现结果；关键词高亮；分类筛选（`song` 分类只显示对应命中）；键盘方向键/Enter 路径（验证于 `_v8_e2e.html`）。
-- **现场**：4 个标签（年鑑/地图/会場/巡演）；24 场年鑑渲染；选城市「大阪府」后仅剩 2 场（参考巡演仅在城市为全部时出现）；地图路线与 `g.hit` 城市点击打开弹窗；13 个场馆；19 张巡演卡；巡演详情 `ghost` 14 场、`world` 10 场，参考巡演可见。
-- **场次/曲目/专辑/唱片目录**：`#/show/ghost-2026-11-06` 详情页渲染 24 曲；场馆/专辑/歌曲/唱片目录弹窗；歌曲列表 40 行、专辑筛选 15 行、歌曲弹窗打开；地图、对比表。
-- **记录与资讯**：记录页资讯/X/媒体/视觉/链接标签；X 13 条卡（2026-12-23 增补 4 条）；分类筛选；资讯详情深链与正文；来源链接渲染。
-- **巡演对比**：取消勾选 `ghost` 后提示「选两轮巡演」，重新勾选后对比表恢复。
-- **小票工房**：4 个模板（热敏纸/票根/素纸/年度长票）切换（`aria-pressed` 状态正确）；整轮勾选 14 场；字段输入；`#rc-save` 实测 Canvas → Blob PNG；`#rep-save` 年报 PNG 导出（Blob 生成）；长图预览、复制/分享入口保留（系统剪贴板/系统分享面板受 headless 限制，未做原生确认）。
-- **收藏**：独立演出详情页 `.showpage__box [data-fav]` 点击收藏（aria-pressed=true）→ 取消（false）。
-- **备份/恢复**：导出 JSON 实际生成 `version:8`（sel/fav/rc）；`localClear()` 清空，再导入备份恢复；含旧 ID `g0/w0` 的备份自动迁移（如 `g0 → ghost-2026-12-17`），无效 ID 忽略。
-- **我的现场记录**：进入页面，14 条已选；移除一条后 13 条。
-- **更新日志**：`#/updates` 直达显示 7 条更新（含 2026-12-24 V9.1 合并条目）。
-- **深链接/刷新**：直接新开 iframe 加载 `show/…`、`tour/ghost`、`venue/…`、`album/lost-corner`、`song/Lemon`、`disco/r04`、`my`、`updates`、`more/report`、`more/about`、`record/x` 均渲染且 `<title>` 正确。
-- **响应式**：360 / 390 / 768 / 1024 / 1440 px × 12 个主要路由无横向溢出；390px 移动底栏 5 项显示；移动菜单可打开且 `aria-expanded` 更新；移动端视口 `scrollWidth <= innerWidth`。
-- **触控目标**：390px 下首页/作品/小票/更多/年报等主要按钮、输入、标签已补 44px 最小高度；移动端小票列表复选框/收藏星标 44px 可点击区域。
+## 3. 模块级运行时冒烟测试（V9.3 与 V9.4）
 
-## 已知限制 / 未验证项
+通过 Node VM 加载真实数据文件与核心脚本后执行：
 
-- Lighthouse 分数、真实移动设备上的系统字体渲染未做量化评分。
-- 原生系统分享、剪贴板写入、浏览器真实文件下载落盘未在 headless 中人工确认；已验证 Canvas 生成、Blob 与下载触发路径。
-- 部分历史巡演无逐场官方曲序，页面标注「参考 / 推定」，不编造。
-- 唱片目录个别数字单曲官方页无曲目/实体包装，如实留白或缺省。
-- 自动化脚本中的部分历史测试夹具（`_v8_*.html`）为验收临时文件，验收完成已删除；如需复跑，可按 `docs/deployment.md` 启动本地服务并重建同源 iframe 测试。
+- 搜索索引共 1,059 项，其中ナタリー 713 项、本站更新 7 项、官网资讯 92 项、X 动态 13 项。
+- 搜索分类包含 11 类，新增 `ナタリー` 与 `本站更新`。
+- V9 首页模板使用真实数据生成 5 条最近动态，能显示官网资讯、X、ナタリー和本站更新来源。
+- 巡演对比模板用逐场巡演与参考巡演样本验证：参考歌单显示“不适用”，城市/场馆显示“未整理”，不参与每场都有统计。
+- 我的现场记录模板用样本场次验证：场次按钮与巡演链接为独立交互元素，不再互相嵌套。
+- V9.4 Node VM 冒烟测试：真实数据下个人页模板可生成备注、跨栏目收藏和歌单区块；NFKC 全角/半角与假名归一化通过；可检索 KICK BACK 的假名别名、ナタリー报道 ID 和本站更新；备份导出版本为 9，包含 personalNotes / personalFav / playlists。
+- 新增 `scripts/smoke-pages.mjs` 与 `scripts/report-data-coverage.mjs`，并接入 Pages / Validate 工作流。现场覆盖报告可由当前 `data.js` 重建，防止文档统计过期。
+- JSON 导入增加数量预览与合并提示，并保留 V7/V8 旧备份兼容分支（真实文件选择器交互需浏览器复核）。
 
-## 复现
+## 4. 浏览器回归限制
 
-```powershell
-cd anich\yonezu-receipt
-node scripts/validate-data.mjs
-node scripts/prerender.mjs --check
-node scripts/check-links.mjs
-python -m http.server 8791
-```
+尝试使用本环境中的 Chromium 对 `http://127.0.0.1` 和 `file://` 页面进行导航，但浏览器均返回 `ERR_BLOCKED_BY_ADMINISTRATOR`。因此，本次没有把真实浏览器路由、截图、点击、键盘、触控或视觉回归标记为通过。
+
+建议在本地或 GitHub Pages 部署后，重点检查：
+- 首页 1440 / 1024 / 768 / 390 / 360 px 视口；
+- 全站搜索：歌曲、ナタリー标题、更新日志；
+- 我的现场：打开场次、巡演链接、移除与取消收藏；
+- 巡演对比：逐场资料与参考歌单混合选择；
+- 小票导出、JSON 备份导入；
+- 键盘 Tab / Enter / Space、弹层关闭与焦点返回；
+- 外部原文链接和图片加载失败状态。
+
+## 5. 已知限制
+
+- 外部来源 URL 健康检查未在本次运行。
+- Lighthouse / Core Web Vitals 未测量。
+- 手机真实设备触控未测量。
+- localStorage 数据没有云同步，清理浏览器数据可能导致记录丢失。
+- 搜索别名是人工维护的有限词表；尚未建立完整的中文译名/罗马音词典。
+- 备份导入目前只支持合并，不提供覆盖当前数据的选项。
+- ナタリー索引按标题/摘要/日期检索，不是文章全文检索。
+
+## V9.5 来源审计补充
+
+- `node scripts/audit-sources.mjs`：检查来源索引报告与数据一致（离线）。
+- `node scripts/audit-sources.mjs --write`：更新 `docs/source-audit.md`。
+- `node scripts/audit-sources.mjs --check`：可选联网探测外链，并写入 `reports/external-link-check.md`；网络状态不作为默认 CI 门槛，非 2xx/3xx 响应必须人工判断。
+- GitHub Issue 模板新增场馆资料与来源链接问题入口。
+
+## V10 档案工作台
+
+- `node scripts/v10-smoke.mjs`：通过，检查关系索引包含 24 场逐场记录、40 首有逐场关联的歌曲、13 个场馆和来源 URL 字段，并验证工作台各主要区块可生成。
+- `node scripts/audit-sources.mjs`：通过，离线来源审计为 1071 个唯一 URL / 23 个域名。V10 工作台与离线报告采用相同 URL 字段及 http/https 口径；V10 同时修正了来源审计脚本的历史数据加载顺序，使其与线上实际脚本顺序一致。
+- 新增 `#/studio`、实体关系 CSV 导出和 localStorage 可写性检查。
+- 个人备份版本提升至 10，继续兼容 7/8/9；修复导入时遗漏ナタリー收藏。

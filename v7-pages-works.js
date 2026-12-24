@@ -91,7 +91,7 @@
       '<h2>' + esc(d.title) + '</h2>' +
       '<div class="dov__sub">' + esc([d.cat, d.tag].filter(Boolean).join(' · ')) + '</div>' +
       (prices.length ? '<div class="dov__price"><span class="dov__pl">价格</span>' + prices.map(p => '<span class="rchip">' + esc(p) + '</span>').join('') + '</div>' : '') +
-      '<div class="dov__links">' + (d.source ? '<a class="btn btn--sm btn--fill" href="' + esc(d.source) + '" target="_blank" rel="noopener">官方页面 ↗</a>' : '') +
+      '<div class="dov__links"><button class="btn btn--sm btn--ghost" type="button" data-pfav="disco" data-pid="' + esc(d.id) + '" aria-pressed="' + (V7.state.personalFav.has('disco:' + d.id) ? 'true' : 'false') + '">' + (V7.state.personalFav.has('disco:' + d.id) ? '★ 已收藏' : '☆ 收藏作品') + '</button>' + (d.source ? '<a class="btn btn--sm btn--fill" href="' + esc(d.source) + '" target="_blank" rel="noopener">官方页面 ↗</a>' : '') +
       links.map(l => {
         const label = (l.text && !/^https?:\/\//i.test(l.text)) ? l.text : '官方链接';
         return '<a class="btn btn--sm btn--ghost" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a>';
@@ -127,11 +127,11 @@
       '<div class="albcard__cv"><span class="albcard__yr">' + esc(a.year) + '</span>' +
       '<img src="' + coverSrc(a.key, 480) + '" alt="' + esc(a.name) + ' 封面" loading="lazy"' + imgFail + '></div>' +
       '<div class="albcard__b"><h3>' + esc(a.name) + '</h3><div class="albcard__jp">' + esc(a.jp || '') + '</div>' +
-      '<p>' + esc(a.story || '') + '</p><div class="albcard__m">' + (a.count || (a.songs || []).length) + ' 曲 · 现场演奏 ' + (a.total || 0) + ' 次</div></div></button>';
+      '<p>' + esc(a.story || '') + '</p><div class="albcard__m">' + (a.count || (a.songs || []).length) + ' 曲 · 汇总演唱 ' + (a.total || 0) + ' 次</div></div></button>';
     const credits = DISCO.filter(d => d.kind === 'participate').slice().sort((a, b) => a.dateKey < b.dateKey ? 1 : -1);
     return '<header class="pageh"><div class="wrap pageh__in">' +
       '<div class="pageh__jp">DISCOGRAPHY / 作品</div><h1>作品</h1>' +
-      '<p class="pageh__p">六张正式专辑 + 两张早期作品 + 未收录曲目 + 完整官方唱片目录。封面都是他自己画的，故事也写在里面。按现场被演奏的次数排。</p>' +
+      '<p class="pageh__p">整理正式专辑、早期作品、单曲、合作与参与制作记录。下方唱片目录按发行日期查看；歌曲的现场演唱次数另列在曲库中。</p>' +
       '<div class="pageh__no" aria-hidden="true">参</div><div class="pageh__art" aria-hidden="true">' + art('moon', { w: 110 }) + '</div>' +
       '</div></header>' +
       '<section class="paper sec"><div class="wrap sec__in">' +
@@ -149,7 +149,7 @@
       '<div class="mvgrid">' + (MVS || []).map(m => '<a class="mvcard" href="' + esc(m.u) + '" target="_blank" rel="noopener"><div class="mvcard__t"><img src="' + esc(m.img) + '" alt="' + esc(m.t) + '" loading="lazy"' + imgFail + '><span class="mvcard__play" aria-hidden="true">▶</span></div><div class="mvcard__b"><h3>' + esc(m.t) + '</h3><p>' + esc(m.sub || '') + '</p><span class="mvcard__d">' + esc(m.d || '') + ' · YouTube ↗</span></div></a>').join('') + '</div>' +
       '</div></section>' +
       '<section class="paper sec" id="credits-sec" style="padding-top:0"><div class="wrap sec__in">' +
-      '<div class="sec__head"><div><div class="sec__jp">OFFERED WORKS</div><h2>提供曲</h2><p class="sec__p">按完整官方唱片目录列出的参与制作与提供作品；点击可看图片、特典与官方来源。</p></div><span class="tagline">' + credits.length + ' 条</span></div>' +
+      '<div class="sec__head"><div><div class="sec__jp">OFFERED WORKS</div><h2>提供曲</h2><p class="sec__p">根据唱片公司公开目录整理的参与制作与提供作品；点击条目可查看版本信息、曲目和来源。</p></div><span class="tagline">' + credits.length + ' 条</span></div>' +
       '<div class="singlerows">' + credits.map(c => '<button class="srow" data-act="disco" data-id="' + esc(c.id) + '"><i>' + esc(yr(c.dateKey)) + '</i><b>' + esc(c.title) + '<small style="color:var(--ink3);font-family:var(--sans);font-size:11px;margin-left:10px">' + esc(c.cat || '') + '</small></b><em>' + esc(c.tag || c.kindLabel || '') + '</em></button>').join('') + '</div>' +
       '<p class="note" style="margin-top:12px">包含合作、提供曲与制作参与；完整版本、特典与价格见上方完整唱片目录与官方页面。</p>' +
       '</div></section>';

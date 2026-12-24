@@ -70,7 +70,8 @@
           '<span>记录状态：<b>' + esc(s.status || '') + '</b></span>' +
         '</div>' +
         (s.note ? '<div class="ov__note">' + esc(s.note) + '</div>' : '') +
-        '<div class="showpage__grid">' +
+        '<div class="showpage__box showpage__personal"><h3>我的观演备注</h3><p class="note">只保存在当前浏览器，不会公开。</p><textarea data-show-note="' + esc(s.id) + '" rows="3" maxlength="1200" placeholder="写下这场演出的个人记忆……">' + esc((V7.state.personalNotes || {})[s.id] || '') + '</textarea><button class="btn btn--sm btn--fill" type="button" data-act="save-show-note" data-id="' + esc(s.id) + '">保存备注</button></div>' +
+        '<div class="showpage__grid">'+
           '<div class="showpage__main">' + setlistHTML(s) + '</div>' +
           '<aside class="showpage__side">' +
             '<div class="showpage__box"><h3>操作</h3>' +
@@ -103,12 +104,12 @@
       '<div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap">' +
       '<div style="flex:0 0 190px;max-width:190px" class="noimg"><img src="' + coverSrc(a.key, 480) + '" alt="' + esc(a.name) + '" style="width:100%;display:block;box-shadow:0 8px 24px rgba(0,0,0,.25)"' + imgFail + '></div>' +
       '<div style="flex:1 1 280px;min-width:0"><h2 style="padding:0">' + esc(a.name) + '</h2>' +
-      '<div class="ov__sub">' + esc(a.jp || '') + ' · ' + esc(a.date || a.year || '') + ' · ' + (a.count || (a.songs || []).length) + ' 曲' + (a.total ? ' · 现场演奏 ' + a.total + ' 次' : '') + '</div>' +
+      '<div class="ov__sub">' + esc(a.jp || '') + ' · ' + esc(a.date || a.year || '') + ' · ' + (a.count || (a.songs || []).length) + ' 曲' + (a.total ? ' · 汇总演唱 ' + a.total + ' 次' : '') + '</div>' +
       '<p style="font-size:12.5px;line-height:2;color:var(--ink2)">' + esc(a.story || '') + '</p></div></div>' +
       ((a.tracks || []).length ? '<div class="reflabel">代表曲</div><div class="rchips">' + a.tracks.map(t => '<span class="rchip">' + esc(t) + '</span>').join('') + '</div>' : '') +
       '<div class="sethead" style="margin-top:22px"><h4>收录曲目</h4><span>' + songs.length + ' 首</span></div>' +
-      '<ol class="setlist" style="margin-top:6px">' + songs.map(t => '<li><i>—</i><span>' + esc(t.n) + '</span><i style="margin-left:auto;color:var(--ink3)">' + (t.c || 0) + '×</i></li>').join('') + '</ol>' +
-      '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/songs" data-act="go-album" data-key="' + a.key + '">在曲库筛选这张专辑</a>' +
+      '<ol class="setlist" style="margin-top:6px">' + songs.map(t => '<li><i>—</i><button type="button" data-act="song" data-name="' + esc(t.n) + '" class="setlist__songlink">' + esc(t.n) + '</button><i style="margin-left:auto;color:var(--ink3)">' + (t.c || 0) + '×</i></li>').join('') + '</ol>' +
+      '<div class="ov__acts"><button class="btn btn--sm btn--ghost" type="button" data-pfav="album" data-pid="' + esc(a.key) + '" aria-pressed="' + (V7.state.personalFav.has('album:' + a.key) ? 'true' : 'false') + '">' + (V7.state.personalFav.has('album:' + a.key) ? '★ 已收藏' : '☆ 收藏作品') + '</button><a class="btn btn--sm btn--ghost" href="#/songs" data-act="go-album" data-key="' + a.key + '">在曲库筛选这张专辑</a>' +
       '<a class="btn btn--sm btn--ghost" href="#/live" data-act="close-and-go">看现场记录</a>' +
       '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/album/' + encodeURIComponent(a.key)) + '">复制详情链接</button></div>', a.name
     );
@@ -122,11 +123,13 @@
     V7.openModal(
       '<div class="ov__k">曲目 / ' + esc(s.albums.join(' · ')) + '</div>' +
       '<h2>' + esc(s.name) + '</h2>' +
-      '<div class="ov__meta"><span>收录 <b>' + esc(s.albums.join(' / ')) + '</b></span><span>被唱过 <b>' + s.plays + '</b> 次</span>' + (s.last ? '<span>最近 <b>' + fmt(s.last) + '</b></span>' : '') + (s.liveFirst ? '<span>逐曲首次 <b>' + fmt(s.liveFirst) + '</b></span><span>逐曲最近 <b>' + fmt(s.liveLast) + '</b></span>' : '<span>逐曲记录 <b>无</b></span>') + '</div>' +
+      '<div class="ov__acts"><button class="btn btn--sm btn--ghost" type="button" data-pfav="song" data-pid="' + esc(s.name) + '" aria-pressed="' + (V7.state.personalFav.has('song:' + s.name) ? 'true' : 'false') + '">' + (V7.state.personalFav.has('song:' + s.name) ? '★ 已收藏' : '☆ 收藏歌曲') + '</button><button class="btn btn--sm btn--ghost" type="button" data-playlist-add="' + esc(s.name) + '">添加到我的歌单</button></div>' +
+      '<div class="ov__meta"><span>收录 <b>' + esc(s.albums.join(' / ')) + '</b></span><span>演唱次数（161 场汇总）<b>' + s.plays + '</b></span>' + (s.last ? '<span>汇总资料最近记录 <b>' + fmt(s.last) + '</b></span>' : '') + (s.liveFirst ? '<span>本站逐场最早记录 <b>' + fmt(s.liveFirst) + '</b></span><span>本站逐场最近记录 <b>' + fmt(s.liveLast) + '</b></span>' : '<span>本站逐场记录 <b>暂无</b></span>') + '</div>' +
       (mv ? '<div class="ov__note" style="border-left-color:var(--ink)">官方 MV：<a href="' + esc(mv.u) + '" target="_blank" rel="noopener" style="color:var(--shu)">' + esc(mv.t) + ' ↗</a>　' + esc(mv.sub || '') + '</div>' : '') +
       (shows.length ? '<div class="sethead" style="margin-top:18px"><h4>收录的逐场曲序里出现</h4><span>' + shows.length + ' 场</span></div><div style="margin-top:8px">' +
         shows.map(sh => '<button class="showrow" style="grid-template-columns:140px 1fr;border-bottom:1px dashed var(--line)" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '</span><span class="showrow__v">' + esc(sh.v) + '<small>' + esc(sh.city) + '</small></span></button>').join('') + '</div>'
         : '<div class="ov__note">这首歌出现在了专辑统计里，但在本站收录逐曲的 24 场中没有记录。</div>') +
+      (function () { const nat = (((window.YZ_NATALIE || {}).articles) || []).filter(a => ((a.title || '') + ' ' + (a.desc || '')).includes(s.name)).slice(0, 5); return nat.length ? '<div class="sethead" style="margin-top:18px"><h4>提及这首歌的ナタリー报道</h4><span>' + nat.length + ' 篇</span></div><div class="rchips">' + nat.map(a => '<a class="rchip" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + ' ↗</a>').join('') + '</div>' : ''; })() +
       '<div class="ov__note">演奏次数来自 OTO SQUARE 的公开汇总（161 场口径），具体场次只统计本站收录逐曲的 24 场。</div>' +
       '<div class="ov__acts"><a class="btn btn--sm btn--ghost" href="#/live" data-act="live-song" data-name="' + esc(s.name) + '">在现场年表筛选这首歌</a><a class="btn btn--sm btn--ghost" href="#/songs" data-act="close-and-go">回到曲库</a><a class="btn btn--sm btn--ghost" href="#/ticket" data-act="close-and-go">去做一张小票</a>' +
       '<button class="btn btn--sm btn--ghost" type="button" data-act="copy-link" data-url="' + esc(location.origin + location.pathname + '#/song/' + encodeURIComponent(s.name)) + '">复制详情链接</button></div>', s.name
@@ -145,7 +148,7 @@
       '<div class="ov__k">会場 / ' + esc(city) + ' · ' + esc(country) + '</div>' +
       '<h2>' + esc(name) + '</h2>' +
       '<div class="ov__meta"><span>城市 <b>' + esc(city) + '</b></span><span>国家 / 地区 <b>' + esc(country) + '</b></span><span>容量（约） <b>' + (info[4] ? Number(info[4]).toLocaleString('en-US') + ' 人' : '—') + '</b></span><span>在册 <b>' + list.length + '</b> 场</span></div>' +
-      '<div class="ov__note"><b>交通：</b>' + esc(info[5] || '—') + '</div>' +
+      '<div class="ov__note"><b>交通：</b>' + esc(info[5] || '—') + '<br>容量为参考值；交通与入场信息请以场馆官网最新公告为准。本站在册场次仅统计已收录逐场曲序的 24 场，不代表该场馆完整演出史。</div>' +
       shows +
       '<div class="ov__acts">' +
         (info[6] ? '<a class="btn btn--sm btn--fill" href="' + esc(info[6]) + '" target="_blank" rel="noopener">场馆官网 ↗</a>' : '') +
@@ -162,7 +165,7 @@
       '<div class="ov__k">城市 / ' + esc(info.cn || '') + '</div><h2>' + esc(city) + '</h2>' +
       '<div class="ov__meta"><span><b>' + list.length + '</b> 场</span><span><b>' + uniq(list.map(s => s.v)).length + '</b> 个会场</span></div>' +
       list.map(sh => '<button class="showrow" data-act="show" data-id="' + sh.id + '"><span class="showrow__d">' + fmt(sh.d) + '（' + esc(sh.w || '') + '）</span><span class="showrow__v">' + esc(sh.v) + '<small>' + esc(sh.tour) + '</small></span><span class="showrow__st">' + esc(sh.status) + '</span><span class="showrow__c">' + ((sh.s || []).length + (sh.e || []).length) + ' 曲</span></button>').join('') +
-      '<div class="ov__note">逐场数据以本站收录的 24 场为准；其他年份的逐场记录暂缺。</div>', city
+      '<div class="ov__note">这里的场次仅来自本站已收录的 24 场逐场曲序，不代表这座城市全部演出；其他年份的逐场记录暂缺。</div>', city
     );
   }
 

@@ -5,6 +5,7 @@
   const { $, $$, esc, fmt, yr, uniq, art, toast, state, SHOWS, BY_ID, ALBUMS, SONGS, SONG_SHOWS, NEWS, XPOSTS, XACC, XDATA, MVS, LINKS, ADD, ALL_TOURS, TOUR_BY_NAME, GHOST_SHOWS, WORLD_SHOWS, stats, store, persistSel, persistRc, persistFav, opt, coverSrc, imgFail, openShow, openAlbum, openSong, optAll, num, setlistHTML, mvFor, openCity, togglePick, catName, xAva, xMiniCard, newsCard, xHomeStrip, newsHome, newsImg , compareHTML, tourKey, tourSets, reportSet, drawReport, reportHTML, extraHTML, aboutHTML, ticketPicked, tkFilter, tkRows, tkTabs, tkDraw, tkRender, backupExport, backupImport, localClear, longPreview, canvasBlob, downloadBlob, exportSel, fldVal, archiveHTML, songTable, liveFiltered, regionSVG, mapSVG, venuesHTML, JP_CITIES, EA_CITIES } = V7;
   const P = V7.page = V7.page || {};
   const A = V7.after = V7.after || {};
+  const newsChecked = NEWS.map(n => n.updated || '').filter(Boolean).sort().slice(-1)[0] || '暂无';
 
   /* ───────── record ───────── */
   const CAT_NAME = { release: '发行', tour: '巡演', media: '媒体', interview: '采访', goods: '周边' };
@@ -111,12 +112,12 @@
         '<div class="chips" role="group" aria-label="资讯分类">' + cats.map(([k, l]) => '<button class="chip' + (state.news.cat === k ? ' on' : '') + '" data-act="news-cat" data-key="' + k + '" aria-pressed="' + (state.news.cat === k) + '">' + l + ' <span>' + (k === 'all' ? NEWS.length : NEWS.filter(n => n.cat === k).length) + '</span></button>').join('') + '</div>' +
         '<div class="flt" style="margin-top:12px"><label class="fld fld--grow"><span>搜索</span><input type="search" id="news-q" value="' + esc(state.news.q) + '" placeholder="标题 / 摘要 / 标签"></label></div>' +
         '<div id="news-list">' + newsListHTML() + '</div>' +
-        '<p class="note" style="margin-top:18px">资讯来自官网 REISSUE RECORDS 的公开条目，逐条附原文与抓取日期。抓取 / 校对：2026-12-16。</p>' +
+        '<p class="note" style="margin-top:18px">资讯主要来自 REISSUE RECORDS 公开页面；页面日期是原文发布日期，本站收录/核对日期以各条数据字段为准。当前数据中最近的核对日期：' + fmt(newsChecked) + '。</p>' +
         '</div></section>';
     }
     return '<header class="pageh"><div class="wrap pageh__in">' +
       '<div class="pageh__jp">RECORD / 記録</div><h1>記録</h1>' +
-      '<p class="pageh__p">官方公开的近况、采访与视觉档案，逐条附原文链接和抓取日期。</p>' +
+      '<p class="pageh__p">整理官网公告、公开账号动态、媒体报道和相关资料。页面会尽量保留原文链接，并区分原文发布日期与本站收录日期。</p>' +
       '<div class="pageh__no" aria-hidden="true">陸</div><div class="pageh__art" aria-hidden="true">' + art('fish', { w: 110 }) + '</div>' +
       '</div></header>' +
       '<section class="paper" style="padding-top:8px"><div class="wrap"><div class="tabs" role="tablist">' +

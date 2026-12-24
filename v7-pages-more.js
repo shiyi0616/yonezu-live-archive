@@ -23,28 +23,28 @@
     const picked = state.cmp.map(k => ALL_TOURS.find(t => tourKey(t) === k)).filter(Boolean);
     const pick = ALL_TOURS.slice(0, 8).map(t => '<label><input type="checkbox" data-cmp="' + esc(tourKey(t)) + '"' + (state.cmp.indexOf(tourKey(t)) >= 0 ? ' checked' : '') + '>' + esc(t.name) + '</label>').join('') +
       '<label style="border-style:dashed;color:var(--ink3)">… 更多巡演见年鑑</label>';
-    if (picked.length < 2) return '<div class="cmpick">' + pick + '</div><div class="empty">选两轮巡演放在一起，就能看到曲目、城市和固定曲的差别。</div>';
+    if (picked.length < 2) return '<div class="cmpick">' + pick + '</div><div class="empty">选两轮巡演放在一起，可以比较已收录的曲目、场次和资料覆盖情况。</div>';
     const sets = picked.map(t => tourSets(t));
     const rows = [
       ['公演', t => t.shows && t.shows.length ? t.shows.length + ' 场' : (typeof t.shows === 'number' && t.shows ? t.shows + ' 场' : '未列')],
-      ['城市', (t, i) => (t.shows && t.shows.length ? uniq(t.shows.map(s => s.city)).length : '—') + ''],
-      ['会场', (t, i) => (t.shows && t.shows.length ? uniq(t.shows.map(s => s.v)).length : '—') + ''],
+      ['城市', (t, i) => sets[i].ref ? '未整理（参考资料）' : uniq(t.shows.map(s => s.city)).length + ''],
+      ['场馆', (t, i) => sets[i].ref ? '未整理（参考资料）' : uniq(t.shows.map(s => s.v)).length + ''],
       ['曲目', (t, i) => sets[i].songs.length + (sets[i].ref ? ' 首（参考）' : ' 首')],
-      ['固定曲', (t, i) => sets[i].fixed.length + ' 首'],
-      ['轮换曲', (t, i) => sets[i].ref ? '—' : sets[i].rotating.length + ' 首'],
-      ['只唱一次', (t, i) => sets[i].ref ? '—' : sets[i].once.length + ' 首']
+      ['每场都有', (t, i) => sets[i].ref ? '不适用（参考歌单）' : sets[i].fixed.length + ' 首'],
+      ['轮换曲', (t, i) => sets[i].ref ? '不适用（参考歌单）' : sets[i].rotating.length + ' 首'],
+      ['只出现一次', (t, i) => sets[i].ref ? '不适用（参考歌单）' : sets[i].once.length + ' 首']
     ];
     const allShared = sets.map(s => s.songs).reduce((a, b) => a.filter(x => b.indexOf(x) >= 0));
     return '<div class="cmpick">' + pick + '</div>' +
       '<table class="cmptbl"><thead><tr><th></th>' + picked.map(t => '<th><b>' + esc(t.name) + '</b><small>' + esc(t.year) + '</small></th>').join('') + '</tr></thead><tbody>' +
       rows.map(([label, fn]) => '<tr><th>' + label + '</th>' + picked.map((t, i) => '<td>' + fn(t, i) + '</td>').join('') + '</tr>').join('') +
       '</tbody></table>' +
-      '<div class="cmpblock"><h4>几轮都唱过的 ' + allShared.length + ' 首</h4><div class="cmplist">' + (allShared.length ? allShared.map(esc).join(' · ') : '—') + '</div></div>' +
-      picked.map((t, i) => '<div class="cmpblock"><h4>' + esc(t.name) + ' · ' + (sets[i].ref ? '基本セットリスト（参考）' : '逐场固定曲 ' + sets[i].fixed.length + ' 首') + '</h4>' +
+      '<div class="cmpblock"><h4>这些巡演资料中都出现的 ' + allShared.length + ' 首</h4><div class="cmplist">' + (allShared.length ? allShared.map(esc).join(' · ') : '—') + '</div></div>' +
+      picked.map((t, i) => '<div class="cmpblock"><h4>' + esc(t.name) + ' · ' + (sets[i].ref ? '参考歌单（不代表每场曲序）' : '逐场记录中每场都有的曲目 ' + sets[i].fixed.length + ' 首') + '</h4>' +
         '<div class="cmplist">' + esc((sets[i].ref ? sets[i].songs : sets[i].fixed).join(' · ')) + '</div>' +
         (!sets[i].ref && sets[i].rotating.length ? '<p class="note" style="margin-top:8px">轮换曲：' + esc(sets[i].rotating.join(' · ')) + '（个别场次替换的位置）</p>' : '') +
         '</div>').join('') +
-      '<p class="note">对比口径：有逐场记录的两轮（2026 GHOST / 2025 WORLD TOUR）按每场曲序统计「在每场都出现」「只在部分场次出现」；更早的巡演只有公开的基本セットリスト，按「基本セットリスト（参考）」列出，不代表每一场。曲目含本編与返场。</p>';
+      '<p class="note">对比口径：有逐场记录的两轮（2026 GHOST / 2025 WORLD TOUR）按每场曲序统计「在每场都出现」「只在部分场次出现」；更早的巡演只有公开的参考歌单，不参与「每场都有」的统计；城市与场馆也不会用空值伪装成已核实数据。曲目包含本篇与返场。</p>';
   }
 
   /* ───────── report ───────── */
@@ -162,16 +162,16 @@
   /* ───────── about ───────── */
   function aboutHTML() {
     return '<div class="aboutx">' +
-      '<div class="lead">想把看过的现场、听过的歌和去过的城市，<br>整理成一张能保存的小票。</div>' +
+      '<div class="lead">把现场资料整理清楚，也给自己的观演记录留个位置。</div>' +
       '<h3>这是什么</h3>' +
-      '<p>米津玄師 的非官方粉丝档案：2010 年至今的巡演、场次与曲序，专辑与单曲，官方公开的资讯与画面。没有后端，也不上传任何记录。</p>' +
+      '<p>这是米津玄师的非官方粉丝档案，整理现场演出、音乐作品和公开记录。本站与艺人本人、事务所及唱片公司无关；目前没有账号系统或云端同步。</p>' +
       '<h3>怎么用</h3>' +
-      '<p>去「小票」勾选看过的公演，挑一张纸、写上名字，存成图片或分享；在「現場」按年翻场次，点开一场看完整曲序；「歌」里能查一首歌被唱过几次；「作品」「記録」则收着封面与原文。</p>' +
+      '<p>在「现场」按年份或巡演查找场次，打开详情查看曲序和来源状态；在「曲库」查看歌曲所属作品、汇总演唱次数及本站已收录的逐场记录；「作品」整理唱片目录，「记录」汇总官网公告、公开动态和媒体报道。去「小票工房」可以勾选自己看过的场次并生成图片。</p>' +
       '<h3>数据与版权</h3>' +
-      '<p>场次与曲序整理自 OTO SQUARE（makeitmetal.jp）的セトリ一覧；世界巡演参考官方公告与公演报道；专辑与封面来自 Apple Music 公开页；资讯与配图来自官网 REISSUE RECORDS 与官方 YouTube。校对日期 2026-12-18。能逐场核到的标「已确认」，只有一轮巡演共用曲序的标「推定」，两者不混用；曲库演奏次数统计 161 场口径，逐场只统计收录的 24 场。不放整首歌词，不卖票，也不代表官方口径。</p>' +
+      '<p>现场资料参考公开曲序汇总与巡演公告；作品资料参考唱片公司公开目录、Apple Music 等公开页面；官网资讯来自 REISSUE RECORDS，媒体索引保留原文链接。数据范围会随栏目不同而变化：巡演汇总目前为 161 场，逐场曲序目前收录 24 场；曲库汇总演唱次数与逐场记录不是同一口径。参考歌单不会标成逐场确认。媒体报道配图与其他素材版权归各自权利人，本站不代表官方，也不提供音源、完整歌词或票务服务。</p>' +
       '<h3>其他</h3>' +
-      '<p>这个站点最近改了什么、补了什么，可以看 <a href="#/updates">更新日志</a>。</p>' +
-      '<p>发现记错、漏记、来源对不上，欢迎在 <a href="https://github.com/shiyi0616/yonezu-live-archive/issues" target="_blank" rel="noopener">GitHub Issue</a> 里说一声，或直接去仓库看数据文件自己改。这是一份业余时间整理的档案，不完美，但会一直修。</p>' +
+      '<p>本站最近补录或调整了哪些内容，可以查看 <a href="#/updates">更新日志</a>。</p>' +
+      '<p>发现记错、漏记、来源对不上，欢迎在 <a href="https://github.com/shiyi0616/yonezu-live-archive/issues" target="_blank" rel="noopener">GitHub Issue</a> 里说一声，或直接去仓库看数据文件自己改。这份资料仍有缺口。如果发现日期、曲序或来源有误，欢迎通过 GitHub Issue 提交更正线索。</p>' +
       '</div>';
   }
 

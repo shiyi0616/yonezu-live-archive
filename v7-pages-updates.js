@@ -18,7 +18,7 @@
   P.updates = function () {
     return '<header class="pageh"><div class="wrap pageh__in">' +
       '<div class="pageh__jp">UPDATES / 更新日志</div><h1>更新日志</h1>' +
-      '<p class="pageh__p">这份档案最近改了什么、补了什么。数字与来源都能在对应的页面里对上。</p>' +
+      '<p class="pageh__p">这里记录网站功能、资料和页面的调整。涉及数据的变更会尽量注明范围，方便回看每次更新做了什么。</p>' +
       '<div class="pageh__no" aria-hidden="true">改</div><div class="pageh__art" aria-hidden="true">' + art('moon', { w: 100 }) + '</div>' +
       '</div></header>' +
       '<section class="paper sec"><div class="wrap">' + updatesHTML() +

@@ -1,0 +1,48 @@
+name: 场馆与城市资料补充
+description: 补充场馆名称、地址、容量、交通或城市资料，并提供可核对来源。
+title: "[场馆资料] "
+labels: ["data", "venue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请区分官方公布信息、场馆官网信息与媒体/地图参考信息。没有可靠来源的字段会保持未确认，不会用推测值填充。
+  - type: input
+    id: venue
+    attributes:
+      label: 场馆名称（原文）
+      placeholder: 例如 横浜アリーナ
+    validations:
+      required: true
+  - type: input
+    id: city
+    attributes:
+      label: 城市 / 都道府县
+    validations:
+      required: true
+  - type: dropdown
+    id: field
+    attributes:
+      label: 需要补充或修正的字段
+      options: [正式名称, 地址, 容量, 交通方式, 官网链接, 场馆历史, 其他]
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 建议内容与适用范围
+      description: 请说明数值适用的舞台配置或活动类型；容量可能因配置而变化。
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 来源链接
+      placeholder: https://
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: 提交确认
+      options:
+        - label: 我提供的是可公开核对的资料，并理解内容会先审核再合并。
+          required: true

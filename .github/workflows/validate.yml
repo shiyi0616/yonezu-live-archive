@@ -26,3 +26,9 @@ jobs:
         run: node scripts/prerender.mjs --check
       - name: Check internal links and assets
         run: node scripts/check-links.mjs
+      - name: Smoke page templates
+        run: node scripts/smoke-pages.mjs
+      - name: Smoke V10 studio
+        run: node scripts/v10-smoke.mjs
+      - name: Check source inventory
+        run: node scripts/audit-sources.mjs

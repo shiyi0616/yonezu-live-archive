@@ -68,7 +68,7 @@
           '</div>' : '';
         blocks.push('<div class="tblock"><div class="tblock__h"><h3><a href="#/tour/' + encodeURIComponent(tourKey(t)) + '">' + esc(t.name) + '</a></h3>' +
           '<span class="tmeta">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + t.shows + ' 场 / ' + t.venues + ' 会场</span>' +
-          '<span class="badge badge--mut">基本セットリスト（参考）</span></div>' + refBox +
+          '<span class="badge badge--mut">参考歌单</span></div>' + refBox +
           (t.note ? '<p class="note" style="margin-top:10px">' + esc(t.note) + '</p>' : '') +
           (!rMain.length ? '<p class="note" style="margin-top:8px">開催前 / 曲序尚未公开。</p>' : '') + '</div>');
       });
@@ -167,7 +167,7 @@
         '<h3>' + esc(t.name) + '</h3>' +
         '<div class="tourcard__m">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + total + ' 场 · ' + vn + ' 会场</div>' +
         (rec ? '<div class="tourcard__bar"><i style="width:' + pct + '%"></i></div><div class="tourcard__b">逐场曲序已收录 ' + rec + ' / ' + total + ' 场 · ' + pct + '% →</div>' :
-          '<div class="tourcard__b">基本セットリスト（参考）→</div>') +
+          '<div class="tourcard__b">参考歌单→</div>') +
         '</a>';
     }).join('') + '</div>';
   }
@@ -192,7 +192,7 @@
           '<span class="showrow__st">' + esc(s.status || '') + '</span><span class="showrow__c">' + ((s.s || []).length + (s.e || []).length) + ' 曲</span></button>').join('') + '</div>';
     } else {
       const main = t.main || [], encore = t.encore || [];
-      body += '<div class="sethead"><h4>基本セットリスト（参考）</h4><span>' + (main.length + encore.length) + ' 曲</span></div>' +
+      body += '<div class="sethead"><h4>参考歌单</h4><span>' + (main.length + encore.length) + ' 曲</span></div>' +
         '<div class="ov__note">这一轮没有逐场曲序，以下是巡演收录的参考歌单，只作参考，不算成逐场记录。</div>' +
         (main.length ? '<div class="reflabel">本編 · 参考 ' + main.length + ' 曲</div><div class="rchips">' + main.map(n => '<button class="rchip" type="button" data-act="song" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
         (encore.length ? '<div class="reflabel">アンコール · 参考 ' + encore.length + ' 曲</div><div class="rchips">' + encore.map(n => '<button class="rchip" type="button" data-act="song" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
@@ -224,7 +224,7 @@
         '</div></section>';
     } else if (tab === 'tours') {
       body = '<section class="paper sec" style="padding-top:20px"><div class="wrap">' +
-        '<div class="sec__head"><div><div class="sec__jp">TOURS · 巡演展览</div><h2>按巡演走一遍现场</h2><p class="sec__p">' + ALL_TOURS.length + ' 轮巡演 / 活动。2026 GHOST 与 2025 WORLD TOUR 有逐场曲序；更早的巡演收录基本セットリスト作为参考。</p></div>' +
+        '<div class="sec__head"><div><div class="sec__jp">TOURS · 巡演展览</div><h2>按巡演查看演出</h2><p class="sec__p">' + ALL_TOURS.length + ' 轮巡演 / 活动。2026 GHOST 与 2025 WORLD TOUR 有逐场曲序；更早的巡演目前以参考歌单为主。</p></div>' +
         '<a class="btn btn--sm btn--ghost" href="#/more/compare">巡演对比 →</a></div>' +
         tourCardsHTML() +
         '<p class="note" style="margin-top:16px">点一轮巡演查看期间、场次、会场与曲序覆盖；有逐场记录的巡演可以逐场打开歌单。</p></div></section>';
@@ -240,17 +240,17 @@
           '<label class="fld"><span>年份</span><select data-flt="year">' + optAll(f.year, '全部年份', YEARS) + '</select></label>' +
           '<label class="fld"><span>巡演</span><select data-flt="tour">' + optAll(f.tour, '全部巡演', ALL_TOURS.map(t => t.name)) + '</select></label>' +
           '<label class="fld"><span>城市</span><select data-flt="city">' + optAll(f.city, '全部城市', uniq(SHOWS.map(s => s.city))) + '</select></label>' +
-          '<label class="fld"><span>曲序</span><select data-flt="status">' + opt([['all', '全部'], ['已确认', '已确认'], ['推定', '推定'], ['参考', '基本セット（参考）']], f.status) + '</select></label>' +
+          '<label class="fld"><span>曲序</span><select data-flt="status">' + opt([['all', '全部'], ['已确认', '已确认'], ['推定', '推定'], ['参考', '参考歌单']], f.status) + '</select></label>' +
           '<label class="fld"><span>曲目</span><select data-flt="song">' + opt([['all', '全部曲目']].concat(SONGS.map(n => [n.name, n.name])), f.song || 'all') + '</select></label>' +
           '<label class="fld fld--grow"><span>搜索</span><input type="search" data-flt="q" value="' + esc(f.q) + '" placeholder="场馆 / 城市 / 巡演 / 日期"></label>' +
         '</div>' +
         '<div id="live-list">' + archiveHTML() + '</div>' +
-        '<p class="note" style="margin-top:20px">有逐场曲序的只有 2026 GHOST 与 2025 WORLD TOUR 共 24 场；更早的巡演收的是「基本セットリスト」，标为参考。逐场来源：OTO SQUARE（makeitmetal.jp）。</p>' +
+        '<p class="note" style="margin-top:20px">有逐场曲序的只有 2026 GHOST 与 2025 WORLD TOUR 共 24 场；更早的巡演收的是「参考歌单」，标为参考。逐场来源：OTO SQUARE（makeitmetal.jp）。</p>' +
         '</div></section>';
     }
     return '<header class="pageh"><div class="wrap pageh__in">' +
       '<div class="pageh__jp">LIVE ARCHIVE / 現場</div><h1>現場</h1>' +
-      '<p class="pageh__p">按年份翻开的演出记录。2026 GHOST 与 2025 WORLD TOUR 是逐场曲序；更早的巡演收「基本セットリスト」，标为参考。地图上的城市，点开就是那一站。</p>' +
+      '<p class="pageh__p">按年份、巡演或城市查找演出。2026 GHOST 与 2025 WORLD TOUR 有逐场曲序；更早的巡演以参考歌单为主，不代表每场都使用同一曲序。</p>' +
       '<div class="pageh__no" aria-hidden="true">参</div><div class="pageh__art" aria-hidden="true">' + art('pole', { w: 110 }) + '</div>' +
       '</div></header>' +
       '<section class="paper" style="padding-top:8px"><div class="wrap"><div class="tabs" role="tablist">' +

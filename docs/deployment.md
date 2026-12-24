@@ -2,39 +2,42 @@
 
 ## 本地运行
 
-```powershell
-cd anich\yonezu-receipt
+```bash
 python -m http.server 8181
 # 打开 http://127.0.0.1:8181/
 ```
 
-也可直接打开 `index.html`。链接均为 hash 路由；静态预渲染详情页位于 `live/`、`songs/`、`news/`、`x/`、`record/`、`updates/`。
+也可双击 `start.cmd`。推荐使用本地 HTTP 服务，不建议直接使用 `file://`。
 
 ## 校验与构建
 
-```powershell
-node scripts/validate-data.mjs      # 数据一致性（含唱片目录）
-node scripts/check-links.mjs        # 内部链接与本地资源引用
-node scripts/prerender.mjs          # 生成/更新静态详情页与 sitemap.xml
-node scripts/prerender.mjs --check  # CI 模式：只校验不写盘
+```bash
+node scripts/validate-data.mjs
+node scripts/v10-smoke.mjs
+node scripts/audit-sources.mjs
+node scripts/check-links.mjs
+node scripts/prerender.mjs
+node scripts/prerender.mjs --check
 ```
 
-`index.html` 中所有带版本的 CSS/JS 引用统一使用 `?v=<日期+字母>`；修改资源后同步递增（当前 `20261224a`）。
+修改 JS / CSS 后，递增 `index.html` 中 CSS / JS 引用的资源版本号（当前 `20261224v10`），再重新运行预渲染与检查。
 
-## 测试
-
-见 `docs/testing.md`。仓库内测试脚本：
-
-- `scripts/validate-data.mjs`
-- `scripts/prerender.mjs --check`
-- `scripts/check-links.mjs`
-- 验收时使用临时 headless Chrome 同源 iframe 回归夹具（`_v8_sup.html`、`_v8_extra.html`、`_v8_resp2.html` 等，验收后已清理，不随站发布）。
-
-## 部署
+## GitHub Pages
 
 - 线上地址：https://shiyi0616.github.io/yonezu-live-archive/
-- 方式：提交到 `master` 后由 GitHub Pages 构建；站点为纯静态，无需构建步骤。
-- 发布前建议：数据校验、预渲染检查、本地路由检查全部通过。
-- 检查工作流位于 `.github/workflows/pages.yml`：依次执行 JS/MJS 语法检查、`validate-data.mjs`、`check-links.mjs`、`prerender.mjs`、`prerender.mjs --check`，任一失败即中止，通过后才上传并部署 Pages；`fetch-news.yml` 为资讯抓取。
-- 工作流已在仓库跟踪并启用：push `master` 会触发 `pages.yml`，检查全部通过后通过 `actions/deploy-pages` 发布。仓库 Pages 设置当前仍保留 legacy 分支构建（`master` 根目录），推送后仍会同时触发 legacy 构建；两种方式都要求本地提交前先运行上述校验命令。
-- 发布后检查线上 `index.html` 的版本号与关键 JS/CSS 内容是否已更新。
+- 仓库：https://github.com/shiyi0616/yonezu-live-archive
+- 发布工作流：`.github/workflows/pages.yml`
+- 当前工作流使用 `actions/deploy-pages`。请在 GitHub 仓库 Settings → Pages → Build and deployment → Source 中选择 **GitHub Actions**。
+- 不要同时依赖 `master` 根目录的 legacy branch build；同一仓库只保留一条明确的发布路径。
+- 推送前运行上方四项检查；GitHub Actions 会再次运行校验，全部通过后才发布。
+
+## 发布后检查
+
+1. 打开线上首页，确认页面标题、导航和首页最近动态正常。
+2. 使用全站搜索测试歌曲、ナタリー报道标题和更新日志。
+3. 打开现场、作品、曲库、记录、我的现场和小票工房。
+4. 检查移动端导航、横向溢出和主要交互。
+5. 检查浏览器控制台是否有脚本错误。
+6. 确认线上资源 URL 带有最新版本号 `20261224v10`。
+
+详细测试记录见 `docs/testing.md`。

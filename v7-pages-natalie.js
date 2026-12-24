@@ -37,7 +37,7 @@
       '</header>' +
       '<h3 class="nart__t"><a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title || '') + '</a></h3>' +
       (a.desc ? '<p class="nart__d">' + esc(a.desc) + '</p>' : '') +
-      '<footer class="nart__ft"><a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">ナタリーで読む ↗</a></footer>' +
+      '<footer class="nart__ft"><a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">ナタリーで読む ↗</a><button class="btn btn--xs btn--ghost" type="button" data-pfav="natalie" data-pid="' + esc(a.id) + '" aria-pressed="' + (V7.state.personalFav.has('natalie:' + a.id) ? 'true' : 'false') + '">' + (V7.state.personalFav.has('natalie:' + a.id) ? '★ 已收藏' : '☆ 收藏报道') + '</button></footer>' +
     '</article>';
   }
 

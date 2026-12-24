@@ -37,7 +37,7 @@
     const maxC = top[0] ? top[0].plays : 1;
     return '<header class="pageh"><div class="wrap pageh__in">' +
       '<div class="pageh__jp">SONG DATABASE / 歌</div><h1>歌</h1>' +
-      '<p class="pageh__p">每一首歌被唱过几次、最近一次在哪、收在哪张专辑。数字来自 OTO SQUARE 的 161 场汇总；逐场出现记录只覆盖本站收录的 24 场。</p>' +
+      '<p class="pageh__p">查看每首歌所属作品、汇总演唱次数，以及本站能逐场核对到的演出。汇总次数采用 161 场公开资料口径；具体场次记录目前覆盖 24 场，两种范围分开显示。</p>' +
       '<div class="pageh__no" aria-hidden="true">四</div><div class="pageh__art" aria-hidden="true">' + art('fish', { w: 110 }) + '</div>' +
       '</div></header>' +
       '<section class="paper sec" style="padding-top:26px"><div class="wrap">' +
@@ -45,7 +45,7 @@
       '<div class="bars">' + top.map(n => '<button class="bar" data-act="song" data-name="' + esc(n.name) + '" style="text-align:left;width:100%"><i>' + esc(n.name) + '</i><u style="width:' + Math.max(5, Math.round(n.plays / maxC * 100)) + '%"></u><em>' + n.plays + ' 次</em></button>').join('') + '</div>' +
       '</div></section>' +
       '<section class="paper sec" style="padding-top:0"><div class="wrap">' +
-      '<div class="sec__head"><div><div class="sec__jp">ALL SONGS</div><h2>全部曲目</h2><p class="sec__p">点一首歌，看它出现在哪些场次、有没有官方 MV。</p></div></div>' +
+      '<div class="sec__head"><div><div class="sec__jp">ALL SONGS</div><h2>全部曲目</h2><p class="sec__p">打开歌曲详情，查看所属作品、本站已收录的现场记录和相关影像。</p></div></div>' +
       '<div class="flt">' +
         '<label class="fld"><span>专辑</span><select data-sflt="album">' + opt([['all', '全部']].concat(ALBUMS.map(a => [a.key, a.name])), state.songs.album) + '</select></label>' +
         '<label class="fld"><span>巡演</span><select data-sflt="tour">' + opt([['all', '全部']].concat(uniq(SHOWS.map(x => x.tour)).map(t => [t, t])), state.songs.tour || 'all') + '</select></label>' +

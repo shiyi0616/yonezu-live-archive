@@ -141,8 +141,14 @@
     reportYear: null,
     city: null,
     route: 'home',
-    postId: null
+    postId: null,
+    personalNotes: (store.get('yz9.notes', {}) && typeof store.get('yz9.notes', {}) === 'object' && !Array.isArray(store.get('yz9.notes', {}))) ? store.get('yz9.notes', {}) : {},
+    personalFav: new Set(Array.isArray(store.get('yz9.pfav', [])) ? store.get('yz9.pfav', []).filter(x => typeof x === 'string' && /^(song|album|disco|post|natalie):/.test(x)) : []),
+    playlists: Array.isArray(store.get('yz9.playlists', [])) ? store.get('yz9.playlists', []).filter(pl => pl && typeof pl.name === 'string').map(pl => ({ id: String(pl.id || ''), name: pl.name.slice(0, 60), songs: Array.isArray(pl.songs) ? pl.songs.filter(x => typeof x === 'string') : [] })) : []
   };
+  const persistPersonalNotes = () => store.set('yz9.notes', state.personalNotes);
+  const persistPersonalFav = () => store.set('yz9.pfav', Array.from(state.personalFav));
+  const persistPlaylists = () => store.set('yz9.playlists', state.playlists);
   const persistSel = () => store.set('yz7.sel', Array.from(state.sel));
   const persistFav = () => store.set('yz7.fav', Array.from(state.fav));
   const persistRc = () => store.set('yz7.rc', state.rc);
@@ -173,7 +179,7 @@
 
   /* ── search ── */
   let searchItems = null, searchSel = -1, searchCat = 'all';
-  const SEARCH_CATS = [['all', '全部'], ['show', '现场'], ['song', '曲目'], ['album', '作品'], ['post', '资讯'], ['x', 'X'], ['venue', '场馆'], ['tour', '巡演'], ['mv', '影像']];
+  const SEARCH_CATS = [['all', '全部'], ['show', '现场'], ['song', '曲目'], ['album', '作品'], ['post', '资讯'], ['x', 'X'], ['natalie', 'ナタリー'], ['venue', '场馆'], ['tour', '巡演'], ['mv', '影像'], ['update', '本站更新']];
   function buildSearchIndex() {
     const items = [];
     SHOWS.forEach(s => items.push({ k: '场次', t: fmt(s.d) + ' ' + s.v, s: (s.city || '') + ' · ' + s.tour, u: '#/live', q: [s.d, s.v, s.city, s.country, s.tour].join(' '), act: 'show', cat: 'show', id: s.id }));
@@ -182,21 +188,41 @@
     DISCO.forEach(d => items.push({ k: '作品', t: d.title, s: fmt(d.dateKey) + ' · ' + (d.kindLabel || d.tag || ''), u: '#/works', q: [d.title, d.cat, d.tag, d.kindLabel || '', (d.intro || []).join(' '), (d.tracks || []).join(' '), (d.pkg || []).join(' ')].join(' '), act: 'disco', cat: 'album', id: d.id }));
     NEWS.forEach(n => items.push({ k: '记录', t: n.title, s: fmt(n.date) + ' · ' + (n.cat || ''), u: '#/record', q: [n.title, n.summary, (n.tags || []).join(' '), n.bodyText || ''].join(' '), act: 'post', cat: 'post', id: n.id }));
     XPOSTS.forEach(p => items.push({ k: 'X', t: String(p.text || '').split('\n')[0].slice(0, 48), s: '@' + p.acct + ' · ' + fmt(p.date), u: p.url, q: [p.text, p.zh, (p.tags || []).join(' '), p.acct].join(' '), act: 'x', cat: 'x', id: p.id }));
+    const NAT = window.YZ_NATALIE && Array.isArray(window.YZ_NATALIE.articles) ? window.YZ_NATALIE.articles : [];
+    NAT.forEach(a => items.push({ k: 'ナタリー', t: a.title || '媒体报道', s: fmt(a.date) + ' · ナタリー', u: a.url, q: [a.title, a.desc, a.date, a.cat, a.id].join(' '), act: 'url', cat: 'natalie', id: a.id }));
+    UPDATES.forEach(u => items.push({ k: '本站更新', t: u.title || '档案更新', s: fmt(u.date) + ' · 更新日志', u: '#/updates', q: [u.title, u.date, (u.items || []).join(' ')].join(' '), act: 'updates', cat: 'update', id: u.date }));
     Object.keys(VEN).forEach(v => items.push({ k: '会场', t: v, s: VEN[v][0] + ' · ' + VEN[v][1], u: '#/live', q: [v, VEN[v][0], VEN[v][1]].join(' '), act: 'venue', cat: 'venue', id: v }));
     ALL_TOURS.forEach(t => items.push({ k: '巡演', t: t.name, s: (t.year || '') + ' · ' + ((t.shows || []).length ? (t.shows || []).length + ' 场' : '参考歌单'), u: '#/live', q: [t.name, t.jp, t.year, t.note || ''].join(' '), act: 'tour', cat: 'tour', id: t.name }));
     (MVS || []).forEach(m => items.push({ k: '影像', t: m.t, s: (m.d || '') + ' · ' + (m.sub || ''), u: m.u, q: [m.t, m.sub, m.d].join(' '), act: 'mv', cat: 'mv', id: m.u }));
     return items;
   }
+  function normalizeSearchText(value) {
+    return String(value == null ? '' : value).toLowerCase().normalize('NFKC').replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60)).replace(/[\s\u3000・「」『』【】（）()［］\[\]{}.,，。!！?？:：;；'"`~～_—–-]+/g, '');
+  }
+  const SEARCH_ALIASES = {
+    '米津玄師': ['kenshi yonezu', 'kenshiyonezu', 'よねづけんし', '요네즈켄시'],
+    'ハチ': ['hachi', 'はち'], 'diorama': ['ディオラマ'], 'YANKEE': ['ヤンキー'],
+    'BOOTLEG': ['ブートレグ'], 'STRAY SHEEP': ['ストレイシープ'], 'LOST CORNER': ['ロストコーナー'],
+    'Lemon': ['レモン'], 'KICK BACK': ['キックバック'], 'IRIS OUT': ['アイリスアウト'],
+    'M八七': ['m87', 'エムハチジュウナナ'], '地球儀': ['ちきゅうぎ', 'chikyugi'],
+    '馬と鹿': ['うまとしか', 'umatoshika'], '感電': ['かんでん', 'kanden'],
+    '春雷': ['しゅんらい', 'shunrai'], 'LOSER': ['ルーザー'], 'Flamingo': ['フラミンゴ']
+  };
   function searchList(t) {
     if (!searchItems) searchItems = buildSearchIndex();
     const text = String(t || '').trim().toLowerCase();
+    const normalized = normalizeSearchText(text);
+    const aliasTerms = Object.keys(SEARCH_ALIASES).filter(k => SEARCH_ALIASES[k].some(a => normalizeSearchText(a) === normalized)).concat(Object.keys(SEARCH_ALIASES).filter(k => normalizeSearchText(k) === normalized));
     const pool = searchCat === 'all' ? searchItems : searchItems.filter(i => i.cat === searchCat);
     if (!text) {
       if (searchCat !== 'all') return pool.slice(0, 20);
       return pool.filter(i => i.k === '场次').slice(0, 4)
         .concat(pool.filter(i => i.k === '曲目').slice(0, 3), pool.filter(i => i.k === '作品').slice(0, 3));
     }
-    return pool.filter(i => i.q.toLowerCase().includes(text)).slice(0, 30);
+    return pool.filter(i => {
+      const hay = normalizeSearchText([i.t, i.s, i.q, ...(SEARCH_ALIASES[i.t] || []), ...(SEARCH_ALIASES[i.id] || [])].join(' '));
+      return hay.includes(normalized) || aliasTerms.some(a => hay.includes(normalizeSearchText(a)));
+    }).slice(0, 30);
   }
   function searchHL(text, q) {
     const t = String(text == null ? '' : text), raw = String(q || '').trim();
@@ -245,7 +271,7 @@
     const t = String(q || '').trim();
     const list = searchList(t);
     if (!t) {
-      box.innerHTML = '<div class="search__hint" style="border:0">' + (searchCat === 'all' ? '随便搜点什么 · 场合 / 曲名 / 专辑 / 资讯' : '在「' + esc((SEARCH_CATS.find(c => c[0] === searchCat) || ['', ''])[1]) + '」里搜点什么') + '</div>' +
+      box.innerHTML = '<div class="search__hint" style="border:0">' + (searchCat === 'all' ? '可搜场次、曲名、专辑、日文假名或常见罗马音' : '在「' + esc((SEARCH_CATS.find(c => c[0] === searchCat) || ['', ''])[1]) + '」里搜点什么') + '</div>' +
         list.map((i, idx) => searchRow(i, idx, t)).join('');
       searchSel = list.length ? 0 : -1;
       return;
@@ -275,7 +301,8 @@
     else if (it.act === 'venue') { if (A.openVenue) A.openVenue(it.id); else { location.hash = '#/live'; state.tabs.live = 'venues'; if (A.go) A.go(); } }
     else if (it.act === 'tour') { const tk = (it.u || '').replace(/^#\/tour\//, '') || (A.tourKey ? A.tourKey(ALL_TOURS.find(x => x.name === it.id || x.id === it.id) || { name: it.id }) : it.id); location.hash = '#/tour/' + encodeURIComponent(tk); }
     else if (it.act === 'mv') { window.open(it.u, '_blank', 'noopener'); }
-    else if (it.act === 'x') { window.open(it.u, '_blank', 'noopener'); }
+    else if (it.act === 'x' || it.act === 'url') { if (it.u) window.open(it.u, '_blank', 'noopener'); }
+    else if (it.act === 'updates') { location.hash = '#/updates'; }
   }
 
   /* ── 路由 ── */
@@ -284,19 +311,20 @@
   ];
   const DOCK = [['', '扉', '首页'], ['live', '現場', '现场'], ['works', '作品', '作品'], ['songs', '歌', '曲库'], ['more', 'その他', '更多']];
   const META = {
-    home: ['ライブ・レシート｜米津玄師 非公式ファンアーカイブ', '把听过的歌、去过的城市、站在身边的人，收进一张能存下来的纸里。米津玄師 现场年表、曲库、地图与小票工房。'],
-    works: ['作品｜米津玄師 非公式ファンアーカイブ', '专辑、单曲、早期ハチ名义、合作与完整官方唱片目录：封面、包装、特典与价格。'],
-    live: ['現場｜米津玄師 非公式ファンアーカイブ', '按年份翻开的演出记录：逐场曲序、基本セットリスト（参考）、场馆与地图。'],
-    songs: ['歌｜米津玄師 非公式ファンアーカイブ', '每一首歌被唱过几次、最近一次在哪。现场曲库。'],
-    record: ['記録｜米津玄師 非公式ファンアーカイブ', '官方资讯、视觉档案与官方链接，逐条附原文与抓取日期。'],
-    natalie: ['ナタリー报道索引｜米津玄師 非公式ファンアーカイブ', 'ナタリー（natalie.mu）自 2012 年以来的米津玄師相关报道索引，按时间顺序收录标题、日期、摘要与原文链接，不转载图片。'],
-    ticket: ['小票工房｜米津玄師 非公式ファンアーカイブ', '勾选你去过的现场，生成一张属于自己的小票。数据只存在这台设备上。'],
-    more: ['その他｜米津玄師 非公式ファンアーカイブ', '巡演对比、观演年报、附录与关于这份档案。'],
-    post: ['記事｜米津玄師 非公式ファンアーカイブ', '官方资讯原文与出处。'],
-    tour: ['巡演｜米津玄師 非公式ファンアーカイブ', '一轮巡演的场次、会场与曲序覆盖。'],
-    my: ['我的现场记录｜米津玄師 非公式ファンアーカイブ', '去过的现场与收藏，只存在这台设备上。'],
-    updates: ['更新日志｜米津玄師 非公式ファンアーカイブ', '站点更新、数据校对与工程变更记录。']
+    home: ['LIVE RECEIPT｜米津玄师现场与作品档案', '整理米津玄师的现场演出、音乐作品和公开记录。可按巡演查场次，也可从歌曲、唱片和媒体报道查找相关资料。'],
+    works: ['作品｜LIVE RECEIPT', '整理专辑、单曲、早期ハチ名义作品、合作与唱片目录；版本和价格以对应来源页面为准。'],
+    live: ['现场｜LIVE RECEIPT', '按年份、巡演和城市查找演出。逐场曲序与参考歌单会分别标注。'],
+    songs: ['曲库｜LIVE RECEIPT', '查看歌曲所属作品、公开汇总演唱次数，以及本站已收录的逐场现场记录。'],
+    record: ['公开记录｜LIVE RECEIPT', '整理官网公告、公开账号动态、媒体报道和相关原文链接，并区分发布日期与本站收录日期。'],
+    natalie: ['ナタリー报道索引｜LIVE RECEIPT', 'ナタリー（natalie.mu）自 2012 年以来的米津玄師相关报道索引，按时间顺序收录标题、日期、摘要与原文链接，不转载图片。'],
+    ticket: ['小票工房｜LIVE RECEIPT', '勾选你去过的现场，生成一张属于自己的小票。数据只存在这台设备上。'],
+    more: ['关于｜LIVE RECEIPT', '巡演对比、观演年报、附录与关于这份档案。'],
+    post: ['资讯｜LIVE RECEIPT', '官方资讯原文与出处。'],
+    tour: ['巡演｜LIVE RECEIPT', '一轮巡演的场次、会场与曲序覆盖。'],
+    my: ['我的现场记录｜LIVE RECEIPT', '去过的现场与收藏，只存在这台设备上。'],
+    studio: ['档案工作台｜LIVE RECEIPT V10', '查看现场、歌曲、作品和公开记录之间的关系，以及资料覆盖与来源可追溯性。'],
+    updates: ['更新日志｜LIVE RECEIPT', '站点更新、数据校对与工程变更记录。']
   };
   window.V7 = { YZ, ADD, VEN, LINKS, NEWS, XDATA, XPOSTS, XACC, MVS, LAND, GHOST_SHOWS, WORLD_SHOWS, SHOWS, BY_ID, LEGACY_IDS, resolveId, ALBUMS, TOURS, ALL_TOURS, REF_TOURS, TOUR_BY_NAME, SONGS, SONG_SHOWS, UPDATES, SEARCH_CATS, stats, YEARS, CITY_COORD, GHOST_NAME, WORLD_NAME,
-    DISCO, $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, setSearchCat, searchGo, searchHL, doAct, NAV, DOCK, META };
+    DISCO, $, $$, esc, fmt, yr, uniq, store, art, toast, state, persistSel, persistFav, persistRc, openModal, closeModal, openSearch, closeSearch, renderSearch, setSearchCat, searchGo, searchHL, doAct, normalizeSearchText, SEARCH_ALIASES, persistPersonalNotes, persistPersonalFav, persistPlaylists, NAV, DOCK, META };
 })();

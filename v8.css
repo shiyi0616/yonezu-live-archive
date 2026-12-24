@@ -462,6 +462,8 @@ body.route-live .pageh__no { color: rgba(111,169,181,.18); }
 .myrow { display: grid; grid-template-columns: 108px minmax(0, 1fr) 48px auto; gap: 12px; align-items: center; padding: 13px 2px; border-bottom: 1px solid var(--line); }
 .myrow__date { font: 400 11px/1.5 var(--mono); color: var(--ink3); letter-spacing: .06em; }
 .myrow__main { display: block; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; color: inherit; }
+.myrow__info { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.myrow__info .myrow__tour { margin-top: 4px; font-size: 10px; color: var(--ink3); }
 .myrow__main b { display: block; font: 400 15px/1.5 var(--serif); color: var(--ink); }
 .myrow__main small { display: block; font-size: 10.5px; color: var(--ink3); margin-top: 2px; }
 .myrow__tour { text-decoration: underline; text-underline-offset: 2px; }

@@ -1,0 +1,33 @@
+name: 来源链接失效或内容变更
+description: 报告失效、跳转错误、标题变化或原文更新的外部来源。
+title: "[来源核对] "
+labels: ["source", "verification"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: 当前收录的 URL
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: issue
+    attributes:
+      label: 问题类型
+      options: [页面无法访问, 跳转到错误页面, 原文已更新, 标题或日期不一致, 来源已迁移, 其他]
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 发现的问题与可替代来源
+      description: 如有新 URL、网页存档或官方说明，请一并提供。
+    validations:
+      required: true
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: 提交确认
+      options:
+        - label: 我理解连通性检查可能受反爬或临时故障影响，提交内容需要人工复核。
+          required: true

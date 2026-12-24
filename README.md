@@ -1,85 +1,130 @@
-# LIVE RECEIPT V9 — AFTERGLOW ARCHIVE / 夜行档案馆（THE LIVING ARCHIVE 合并版）
+# LIVE RECEIPT · THE LIVING ARCHIVE
 
-米津玄師非官方现场档案馆：现场年表与逐场曲序、演出地图、曲库统计、完整唱片展览、官方资讯与 X 动态、迷你小票工房、巡演对比与观演年报。
-纯静态站（原生 HTML/CSS/JS、无后端、无数据库），部署在 GitHub Pages。
+米津玄师非官方粉丝档案，整理现场演出、音乐作品和公开记录。可以按巡演查找场次，也可以从歌曲、唱片、场馆或媒体报道进入相关资料。
+
+本站与米津玄师本人、事务所及唱片公司无关。项目为纯静态网站（原生 HTML / CSS / JavaScript），没有账号系统、后端或云端同步。
 
 - 线上：https://shiyi0616.github.io/yonezu-live-archive/
 - 仓库：https://github.com/shiyi0616/yonezu-live-archive
 
-## 本地跑
+## 本地运行
 
-```powershell
-cd anich\yonezu-receipt
+```bash
 python -m http.server 8181
-# 打开 http://127.0.0.1:8181
+# 打开 http://127.0.0.1:8181/
 ```
 
-或双击 `start.cmd`。功能全部在浏览器端运行，`file://` 下基本可用。
+也可以双击 `start.cmd`。推荐使用本地 HTTP 服务，不建议直接用 `file://` 打开，以免浏览器对本地资源和下载行为作出限制。
 
-## 页面结构（V9）
+## 页面与路由
 
 | 路由 | 内容 |
 | --- | --- |
-| `#/` | 首页：THE LIVING ARCHIVE 档案馆叙事（AFTERGLOW 封面、索引统计、四大探索入口、最新现场、作品精选、曲库索引、公开记录、X 官方动态、ナタリー报道索引、个人档案与小票入口） |
-| `#/works` | 作品：原有专辑/单曲/影像/提供曲 + 完整官方唱片目录（45 条；分类、年份、搜索，详情含全部图片、包装、特典、曲目与价格） |
-| `#/live` | 现场：年鑑（逐场/参考、覆盖率、筛选）、地图、会場、巡演（4 个标签） |
-| `#/show/:id` | 演出详情页：曲序、备注、来源状态、收藏、复制链接、相邻场次、相关曲目、场馆与对比入口 |
-| `#/tour/:key` | 巡演详情：该巡演全部场次、逐曲/参考标注与对比入口 |
-| `#/venue/:name` | 场馆详情：容量、交通、官网与在该场地的演出 |
-| `#/album/:key` | 原有专辑详情（保留原卡片入口） |
-| `#/song/:name` | 歌曲详情：逐场次数、首次/最近演唱与关联专辑 |
-| `#/disco/:id` | 完整官方唱片目录条目：全部官方图片、包装/特典、价格与来源 |
-| `#/my` | 我的现场记录：已选场次、收藏与汇总 |
-| `#/natalie` | ナタリー报道索引：ナタリー（natalie.mu）米津玄師相关报道 713 篇的标题、日期、摘要与原文链接（标题或摘要含「米津玄師」/「ハチ」），按年份/时间排序、分页加载，不转载原站图片；首页公开记录区同步展示入口 |
-| `#/songs` | 曲库：现场必听榜、全部曲目（专辑/巡演/年份/排序/搜索）、逐曲首末演、未收录标记、歌曲详情 |
-| `#/record` | 記録：资讯、X、视觉、链接 |
-| `#/ticket` | 小票工房：热敏纸 / 票根 / 素纸 / 年度回忆长票、纸张与主题色、标题/落款/署名、整轮勾选、导出倍率、长图预览、备份 |
-| `#/more` | その他：巡演对比、观演年报、附录、关于 |
+| `#/` | 首页、全站搜索、最近动态与资料覆盖说明 |
+| `#/live` | 现场年表、地图、场馆和巡演目录 |
+| `#/show/:id` | 单场演出、曲序、来源状态、收藏和相关曲目 |
+| `#/tour/:key` | 巡演详情、场次与曲序覆盖 |
+| `#/venue/:name` | 场馆资料与本站收录的相关演出 |
+| `#/works` | 专辑、单曲、合作作品、唱片目录和影像 |
+| `#/album/:key` | 专辑详情 |
+| `#/disco/:id` | 唱片目录条目、版本资料与来源 |
+| `#/songs` | 曲库、汇总演唱次数和逐场记录 |
+| `#/song/:name` | 歌曲详情与关联作品/现场 |
+| `#/record` | 官网资讯、X 公开动态、视觉与链接 |
 | `#/post/:id` | 资讯详情 |
-| `#/updates` | 更新日志（独立页） |
+| `#/natalie` | ナタリー报道索引（仅标题、日期、摘要和原文链接） |
+| `#/my` | 本机保存的观演记录、跨栏目收藏、备注与歌单 |
+| `#/studio` | V10 档案工作台：实体关系、资料覆盖、来源索引与维护候选项 |
+| `#/ticket` | 小票制作与本机记录选择 |
+| `#/more` | 巡演对比、观演年报、附录与项目说明 |
+| `#/updates` | 网站更新日志 |
 
-## 文件
+## 数据规模与统计口径
 
-```
-index.html            V9 壳：六入口导航（中文主标签+日文副标题）、6 项移动底栏、搜索/弹层/长图（资源版本 20261224a）
-v7.css                基础全站样式；v8.css AFTERGLOW 令牌/栏目配色/hero/showpage/响应式；v9.css THE LIVING ARCHIVE 首页/导航/版式
-v8.js                 滚动入场与渲染后观察（reduced-motion 兼容）；v9.js 首页档案馆叙事视图（保留现有路由/数据/页面模块）
-v7.js                 数据归一、稳定 ID 与旧 ID 迁移、状态/localStorage、搜索、路由辅助、导出 API
-v7-boot.js            启动、hash 路由、事件委托、meta/og/canonical、show 详情
-v7-pages-*.js         按页拆分：home/works/live/songs/record/post/more/ticket/updates/my/natalie/shared
-art.js                线描装饰（月亮、电线、幽灵、猫、爪印、半调、印章等）
-receipt-core.js       小票 Canvas 绘制（热敏纸/票根/素纸/年度长票；纸张/主题/标题/落款/署名/座位/倍率）
-data.js               场次/专辑/曲目/巡演/时间线（YZ）
-data-news.js          资讯（YZ_NEWS / YZ_NEWS_CATS）；data-news-body.js 正文按需加载
-data-x.js             官方 X 推文；data-venues.js 场馆与链接；data-land.js 世界地名
-data-add.js           冷知识/术语/媒体/城市注记；data-updates.js 站点更新日志
-data-disco.js         完整官方唱片目录（YZ_DISCO：45 条，含专辑/单曲/参与制作/ハチ，RADWIMPS Tribute《Dear Jubilee》，以及全部官方图片、包装特典、价格）
-data-natalie.js       ナタリー报道索引（YZ_NATALIE：713 篇元数据，含标题、日期、摘要与原文链接；防侵权不转载原站图片）
-img/                  封面、包装特典、资讯配图与线描装饰（WebP）
-docs/                 architecture-v9（当前）+ architecture-v8（历史）/ design-system / data-schema / testing / deployment / v9-product-plan / v9-roadmap
-scripts/              validate-data.mjs 数据校验、prerender.mjs 静态详情页与 sitemap、check-links.mjs 资源检查、抓取脚本
-```
+当前项目数据校验结果：
 
-## 数据与口径
+- 161 场：巡演汇总口径下的公演数量。
+- 19 轮：巡演 / 活动。
+- 24 场：目前有逐场曲序资料的场次（2026 GHOST 14 场、2025 WORLD TOUR 10 场）。
+- 112 首：曲库收录曲目。
+- 13 个：上述 24 场逐场记录涉及的场馆，不代表全部 161 场的场馆总数。
+- 92 条：官网资讯。
+- 13 条：X 公开动态。
+- 713 篇：ナタリー报道索引。
+- 45 条：唱片目录。
+- 7 条：本站更新日志。
 
-- 161 场公演、19 巡演/活动、24 场逐场曲序（GHOST 14 + WORLD 10）、112 首曲目、13 个逐曲场馆、92 条资讯（含 2026-12-17/23 官网媒体汇总）、13 条 X、45 条唱片目录。
-- 场次与曲序：OTO SQUARE（makeitmetal.jp）セトリ一覧；逐场与「基本セットリスト（参考）」分开标注，不编造曲目。
-- 专辑/唱片目录/配图：REISSUE RECORDS 官方页与各官方发行页、Apple Music 公开页；价格随店铺与时间变化，以官方最新信息为准。
-- 校对日期：2026-12-18（演出数据）；唱片目录为 2026-12-21 官方页面存档。
-- 不转载完整歌词；不售票、不代抢；图片版权归各权利人，仅作非商业展示。ナタリー栏目只保留报道标题、摘要与原文链接，不再转载或外链显示原站图片。
-- 资讯与 X 动态持续增补：2026-12-23 已补入官网 12/17「春が灯り」媒体汇总、12/23 GHOST 巡演终场媒体报道页，以及 REISSUE RECORDS 当日公开的 4 条 X 推文（含 4 张官方巡演照片，已本地 WebP 化）。
-- 本地记录只保存在浏览器 `localStorage`（`yz7.sel`、`yz7.fav`、`yz7.rc`），支持备份导出/导入，旧版 `g0/w0` ID 自动迁移。
+**161 场汇总与 24 场逐场曲序不是同一范围。** 曲库中的汇总演唱次数来自公开巡演汇总资料；歌曲的逐场首次/最近演唱等信息，只能依据本站目前收录的 24 场曲序计算。更早巡演的参考歌单不会被当成每场都确认的曲序。
+
+各栏目更新日期也分别显示：演出日期不等于本站核对日期，媒体发布日期不等于本站收录日期。
+
+## 资料来源与版权
+
+- 现场曲序与巡演：参考公开曲序汇总、巡演公告及演出报道；具体来源和状态以对应页面标注为准。
+- 作品与唱片：参考 REISSUE RECORDS、公开发行目录和 Apple Music 等页面；价格可能随时间和店铺变化。
+- 官网资讯：REISSUE RECORDS。
+- X 动态：相关公开账号页面。
+- 媒体报道：保留原媒体标题、摘要、日期和原文链接。ナタリー栏目不转载原站图片。
+- 图片与其他素材版权归各自权利人。本站不提供完整歌词、商业音源或票务服务。
+
+如果发现日期、曲序、译名或来源有误，可以通过 [GitHub Issues](https://github.com/shiyi0616/yonezu-live-archive/issues) 提交更正线索。
+
+## 本机数据与隐私
+
+观演选择、场次收藏和小票设置保存在当前浏览器的 `localStorage`（`yz7.sel`、`yz7.fav`、`yz7.rc`）。本站没有账号登录、云同步或跨设备自动恢复。清理浏览器数据可能导致本机记录丢失；需要迁移时请先导出 JSON 备份。
+
+## 项目文件
+
+- `index.html`：全站入口、导航、搜索和弹层。
+- `v7.js`、`v7-boot.js`：数据派生、搜索、路由和交互。
+- `v7-pages-*.js`：各栏目页面。
+- `v7.css`、`v8.css`、`v9.css`、`v10.css`：基础组件、设计系统、首页与 V10 工作台。
+- `v10.js`：运行时实体关系索引、资料覆盖工作台与 CSV 导出。
+- `data*.js`：现场、作品、资讯、X、场馆、唱片、媒体索引和更新数据。
+- `scripts/`：数据校验、静态预渲染、内部资源检查和抓取脚本。
+- `docs/`：当前架构、数据模型、测试、部署和产品路线。
 
 ## 校验与构建
 
-```powershell
-node scripts/validate-data.mjs      # 数据一致性与唱片目录检查
-node scripts/prerender.mjs          # 更新静态详情页与 sitemap
-node scripts/prerender.mjs --check  # 只校验不写盘（CI）
+```bash
+node --check v7.js
+node --check v9.js
+node --check v10.js
+node scripts/v10-smoke.mjs
+node scripts/validate-data.mjs
+node scripts/prerender.mjs
+node scripts/prerender.mjs --check
+node scripts/check-links.mjs
 ```
 
-`.github/workflows/pages.yml` 在发布前运行 JS/MJS 语法检查、数据校验、内部链接检查、预渲染生成与 `prerender --check`，任一失败即阻止发布。
+`index.html` 中 CSS / JS 资源版本目前为 `20261224v10`。修改静态资源后请同步递增版本号，并重新运行预渲染和检查。
 
-文档：`docs/architecture-v9.md`（当前）、`docs/architecture-v8.md`（历史）、`docs/design-system.md`、`docs/data-schema.md`、`docs/testing.md`、`docs/deployment.md`；变更见 `CHANGELOG.md`。
+GitHub Pages 工作流位于 `.github/workflows/pages.yml`。如果使用 `actions/deploy-pages`，请在仓库 Settings → Pages → Build and deployment 中将 Source 设为 **GitHub Actions**，不要同时依赖分支根目录发布。
 
-许可：代码 MIT（见 `LICENSE`）；数据与图片版权归原权利人。
+## 文档
+
+- `docs/architecture-v10.md`：V10 当前架构。
+- `docs/architecture-v9.md`：V9 历史架构。
+- `docs/v10-implementation.md`：V10 实现说明。
+- `docs/data-schema.md`：数据结构。
+- `docs/testing.md`：当前实际测试记录与限制。
+- `docs/deployment.md`：本地运行和 GitHub Pages 部署。
+- `docs/v9.3-remediation.md`：本轮整改说明。
+
+代码许可见 `LICENSE`；数据和图片仍受各自权利人的版权与使用条件约束。
+
+
+## V10 档案工作台与个人档案
+
+- 搜索支持日文假名归一化与部分常见别名。
+- 歌曲/作品/资讯/ナタリー报道可跨栏目收藏。
+- 我的现场支持私密观演备注与自建歌单。
+- JSON 备份升级为 V10，包含个人备注、收藏与歌单，继续兼容 V7/V8/V9 备份。
+- 新增档案工作台，提供歌曲—现场、歌曲—作品、场馆—现场、巡演—现场关系索引。
+- 可导出实体关系 CSV，查看来源可追溯性与自动识别的资料缺口候选项。
+- 提供本机 localStorage 可写性检查；所有个人数据仍只保存在当前浏览器。
+- 所有个人数据只保存在当前浏览器；请定期导出备份。
+
+## 来源审计
+
+站内外部来源索引见 [`docs/source-audit.md`](docs/source-audit.md)。运行 `node scripts/audit-sources.mjs --write` 更新；如需可选连通性探测，运行 `node scripts/audit-sources.mjs --check`。连通性结果可能受反爬与网络环境影响，需人工复核。

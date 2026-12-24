@@ -10,7 +10,7 @@
     document.documentElement.setAttribute('data-err', (e.message || 'err') + ' @' + (e.lineno || 0));
   });
 
-  const ROUTES = ['home', 'works', 'live', 'songs', 'record', 'more', 'ticket', 'post', 'updates', 'tour', 'my', 'natalie'];
+  const ROUTES = ['home', 'works', 'live', 'songs', 'record', 'more', 'ticket', 'post', 'updates', 'tour', 'my', 'natalie', 'studio'];
   const routeHash = r => r === 'home' ? '#/' : '#/' + r;
 
   const LEGACY = {
@@ -27,7 +27,7 @@
     if (loadingBodies) return;
     loadingBodies = true;
     const s = document.createElement('script');
-    s.src = 'data-news-body.js?v=20261224a';
+    s.src = 'data-news-body.js?v=20261224v10';
     s.defer = true;
     s.onload = s.onerror = function () {
       loadingBodies = false;
@@ -94,7 +94,7 @@
       const m = META[r] || META.home;
       t = m[0]; d = m[1];
     }
-    document.title = t.replace(/｜米津玄師 非公式ファンアーカイブ$/,'｜AFTERGLOW ARCHIVE');
+    document.title = t.replace(/｜米津玄師 非官方粉丝档案$/,'｜LIVE RECEIPT').replace(/｜米津玄師 非公式ファンアーカイブ$/,'｜LIVE RECEIPT');
     const md = $('#meta-desc'); if (md) md.setAttribute('content', d);
     const ogt = $('#og-title'); if (ogt) ogt.setAttribute('content', t);
     const ogd = $('#og-desc'); if (ogd) ogd.setAttribute('content', d);
@@ -105,7 +105,7 @@
   function markNav(r) {
     $$('[data-nav]').forEach(a => {
       const k = a.getAttribute('data-nav');
-      const cur = (k === '' && r === 'home') || (k && k === r) || (r === 'post' && k === 'record') || ((r === 'show' || r === 'tour') && k === 'live') || (r === 'my' && k === 'my');
+      const cur = (k === '' && r === 'home') || (k && k === r) || (r === 'post' && k === 'record') || ((r === 'show' || r === 'tour') && k === 'live') || (r === 'my' && k === 'my') || (r === 'studio' && k === 'studio');
       if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     $$('.ng').forEach(g => g.classList.toggle('is-cur', !!g.querySelector('[data-nav][aria-current="page"]')));
@@ -215,6 +215,19 @@
       ngb.setAttribute('aria-expanded', open ? 'true' : 'false');
       return;
     }
+    const personalStar = e.target.closest('[data-pfav]');
+    if (personalStar) {
+      e.preventDefault(); e.stopPropagation();
+      const type = personalStar.getAttribute('data-pfav'), pid = personalStar.getAttribute('data-pid');
+      const key = type + ':' + pid;
+      if (state.personalFav.has(key)) state.personalFav.delete(key); else state.personalFav.add(key);
+      V7.persistPersonalFav();
+      personalStar.setAttribute('aria-pressed', state.personalFav.has(key) ? 'true' : 'false');
+      if (personalStar.classList.contains('mychip__remove')) {
+        if (state.route === 'my') render({ keepScroll: true });
+      } else personalStar.textContent = state.personalFav.has(key) ? '★ 已收藏' : (type === 'post' ? '☆ 收藏资讯' : type === 'song' ? '☆ 收藏歌曲' : '☆ 收藏作品');
+      return;
+    }
     const star = e.target.closest('[data-fav]');
     if (star) {
       e.preventDefault(); e.stopPropagation();
@@ -235,6 +248,27 @@
         $$('button[data-seg="' + k + '"]').forEach(b => b.setAttribute('aria-pressed', b === seg ? 'true' : 'false'));
         V7.tkDraw && V7.tkDraw();
       }
+      return;
+    }
+    const addSong = e.target.closest('[data-playlist-add]');
+    if (addSong) {
+      e.preventDefault(); e.stopPropagation();
+      const song = addSong.getAttribute('data-playlist-add');
+      if (!state.playlists.length) {
+        const name = window.prompt('先创建一个歌单，输入歌单名称');
+        if (!name || !name.trim()) return;
+        state.playlists.push({ id: 'pl-' + Date.now(), name: name.trim().slice(0, 60), songs: [] });
+      }
+      let target = state.playlists[0];
+      if (state.playlists.length > 1) {
+        const choice = window.prompt('添加到哪个歌单？输入序号：\n' + state.playlists.map((pl, i) => (i + 1) + '. ' + pl.name).join('\n'), '1');
+        const ix = Number(choice) - 1;
+        if (!Number.isInteger(ix) || !state.playlists[ix]) return;
+        target = state.playlists[ix];
+      }
+      target.songs = Array.isArray(target.songs) ? target.songs : [];
+      if (!target.songs.includes(song)) target.songs.push(song);
+      V7.persistPlaylists(); toast('已加入「' + target.name + '」');
       return;
     }
     const el = e.target.closest('[data-act]');
@@ -274,6 +308,36 @@
       }
       case 'venue-list': closeModal(); location.hash = '#/live/venues'; break;
       case 'my-remove': state.sel.delete(id); V7.persistSel(); if (state.route === 'my') render({ keepScroll: true }); break;
+      case 'save-show-note': {
+        const area = Array.from(document.querySelectorAll('[data-show-note]')).find(x => x.getAttribute('data-show-note') === (id || ''));
+        if (area) { state.personalNotes[id] = area.value.trim(); if (!state.personalNotes[id]) delete state.personalNotes[id]; V7.persistPersonalNotes(); toast('观演备注已保存'); }
+        break;
+      }
+      case 'personal-open': {
+        const kind = el.getAttribute('data-kind'), pid = id;
+        closeModal();
+        if (kind === 'song') V7.openSong(pid);
+        else if (kind === 'album') V7.openAlbum(pid);
+        else if (kind === 'disco') V7.openDisco && V7.openDisco(pid);
+        else if (kind === 'post') location.hash = '#/post/' + encodeURIComponent(pid);
+        else if (kind === 'natalie') { const a = (((window.YZ_NATALIE || {}).articles) || []).find(x => String(x.id) === String(pid)); if (a && a.url) window.open(a.url, '_blank', 'noopener'); }
+        break;
+      }
+      case 'playlist-create': {
+        const name = window.prompt('给歌单起个名字');
+        if (name && name.trim()) { state.playlists.push({ id: 'pl-' + Date.now(), name: name.trim().slice(0, 60), songs: [] }); V7.persistPlaylists(); render({ keepScroll: true }); toast('歌单已创建'); }
+        break;
+      }
+      case 'playlist-delete': {
+        const ix = Number(el.getAttribute('data-index'));
+        if (Number.isInteger(ix) && state.playlists[ix] && window.confirm('删除歌单「' + state.playlists[ix].name + '」？')) { state.playlists.splice(ix, 1); V7.persistPlaylists(); render({ keepScroll: true }); }
+        break;
+      }
+      case 'playlist-remove-song': {
+        const pi = Number(el.getAttribute('data-playlist')), si = Number(el.getAttribute('data-index'));
+        if (state.playlists[pi] && Array.isArray(state.playlists[pi].songs)) { state.playlists[pi].songs.splice(si, 1); V7.persistPlaylists(); render({ keepScroll: true }); }
+        break;
+      }
       case 'pick': {
         const on = V7.togglePick(id);
         el.textContent = on ? '✓ 已加入小票' : '加入我的小票';

@@ -80,7 +80,7 @@
     const f = state.tk, r = state.rc;
     return '<header class="pageh"><div class="wrap pageh__in">' +
       '<div class="pageh__jp">MY RECEIPT / 小票</div><h1>一张属于你的<br>观演小票</h1>' +
-      '<p class="pageh__p">勾选你去过的现场，它会自己长成一张纸。只存在这台设备上，不会被上传。</p>' +
+      '<p class="pageh__p">勾选自己看过的场次，选择版式并生成一张可保存的小票。记录只保存在当前浏览器，不会上传到网站。</p>' +
       '<div class="pageh__no" aria-hidden="true">壱</div><div class="pageh__art" aria-hidden="true">' + art('cat', { w: 120 }) + '</div>' +
       '</div></header>' +
       '<section class="paper sec" style="padding-top:0"><div class="wrap"><div class="tk">' +
@@ -160,7 +160,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   function exportSel() {
-    return { app: 'yonezu-live-archive', version: 8, exportedAt: new Date().toISOString(), sel: Array.from(state.sel), fav: Array.from(state.fav), rc: state.rc };
+    return { app: 'yonezu-live-archive', version: 10, exportedAt: new Date().toISOString(), sel: Array.from(state.sel), fav: Array.from(state.fav), rc: state.rc, personalNotes: state.personalNotes || {}, personalFav: Array.from(state.personalFav || []), playlists: state.playlists || [] };
   }
   function backupExport() {
     const blob = new Blob([JSON.stringify(exportSel(), null, 2)], { type: 'application/json' });
@@ -180,14 +180,24 @@
         rd.onload = () => {
           try {
             const d = JSON.parse(String(rd.result || '{}'));
+            if (!d || d.app !== 'yonezu-live-archive' || ![7, 8, 9, 10].includes(Number(d.version))) throw new Error('unsupported backup');
+            const incomingSel = Array.isArray(d.sel) ? d.sel : [];
+            const incomingFav = Array.isArray(d.fav) ? d.fav : [];
+            const noteCount = d.personalNotes && typeof d.personalNotes === 'object' ? Object.keys(d.personalNotes).length : 0;
+            const personalCount = Array.isArray(d.personalFav) ? d.personalFav.length : 0;
+            const playlistCount = Array.isArray(d.playlists) ? d.playlists.length : 0;
+            if (!window.confirm('备份预览\n现场勾选：' + incomingSel.length + ' 项\n场次收藏：' + incomingFav.length + ' 项\n私人备注：' + noteCount + ' 条\n跨栏目收藏：' + personalCount + ' 项\n歌单：' + playlistCount + ' 个\n\n将采用合并方式导入：已有内容保留，重复项目不会重复添加。继续吗？')) { inp.value = ''; return; }
             let n = 0;
-            (Array.isArray(d.sel) ? d.sel : []).forEach(id => { const rid = V7.resolveId ? V7.resolveId(id) : id; if (BY_ID.has(rid)) { state.sel.add(rid); n++; } });
-            (Array.isArray(d.fav) ? d.fav : []).forEach(id => { const rid = V7.resolveId ? V7.resolveId(id) : id; if (BY_ID.has(rid)) state.fav.add(rid); });
+            incomingSel.forEach(id => { const rid = V7.resolveId ? V7.resolveId(id) : id; if (BY_ID.has(rid)) { state.sel.add(rid); n++; } });
+            incomingFav.forEach(id => { const rid = V7.resolveId ? V7.resolveId(id) : id; if (BY_ID.has(rid)) state.fav.add(rid); });
+            if (d.personalNotes && typeof d.personalNotes === 'object') Object.keys(d.personalNotes).forEach(k => { if (BY_ID.has(V7.resolveId ? V7.resolveId(k) : k) && typeof d.personalNotes[k] === 'string') state.personalNotes[V7.resolveId ? V7.resolveId(k) : k] = d.personalNotes[k].slice(0, 1200); });
+            (Array.isArray(d.personalFav) ? d.personalFav : []).forEach(k => { if (/^(song|album|disco|post|natalie):/.test(k)) state.personalFav.add(k); });
+            (Array.isArray(d.playlists) ? d.playlists : []).forEach(pl => { if (pl && typeof pl.name === 'string') { const old = state.playlists.find(x => x.name === pl.name); const songs = Array.isArray(pl.songs) ? pl.songs.filter(x => typeof x === 'string' && SONGS.some(s => s.name === x)) : []; if (old) old.songs = Array.from(new Set((old.songs || []).concat(songs))); else state.playlists.push({ id: pl.id || ('pl-' + Date.now() + Math.random()), name: pl.name.slice(0, 60), songs: Array.from(new Set(songs)) }); } });
             if (d.rc && typeof d.rc === 'object') {
               Object.keys(state.rc).forEach(k => { if (d.rc[k] !== undefined) state.rc[k] = d.rc[k]; });
               persistRc();
             }
-            persistSel(); persistFav();
+            persistSel(); persistFav(); V7.persistPersonalNotes(); V7.persistPersonalFav(); V7.persistPlaylists();
             V7.render && V7.render();
             toast('已导入 ' + n + ' 场勾选');
           } catch (e) { toast('这个文件读不出来，可能不是本站的备份'); }
@@ -200,7 +210,9 @@
     inp.click();
   }
   function localClear() {
-    state.sel.clear(); state.fav.clear();
+    if (!window.confirm('这会清空本机保存的现场勾选、收藏、观演备注、歌单和小票设置。建议先导出备份。确定继续吗？')) return;
+    state.sel.clear(); state.fav.clear(); state.personalNotes = {}; state.personalFav.clear(); state.playlists = [];
+    V7.persistPersonalNotes(); V7.persistPersonalFav(); V7.persistPlaylists();
     state.rc = { template: 'receipt', attach: true, setMode: 'full', name: '', message: '', place: '', tour: '', dateLabel: '', seat: '', exportScale: 2, title: '', paper: 'ivory', theme: '#D65345', signature: '', annualYear: yr(SHOWS[0].d) };
     persistSel(); persistFav(); persistRc();
     V7.render && V7.render();

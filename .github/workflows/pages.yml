@@ -35,6 +35,14 @@ jobs:
         run: node scripts/validate-data.mjs
       - name: 内部链接与本地资源检查
         run: node scripts/check-links.mjs
+      - name: 页面模板与个人档案运行时冒烟
+        run: node scripts/smoke-pages.mjs
+      - name: V10 关系索引与工作台冒烟
+        run: node scripts/v10-smoke.mjs
+      - name: 现场资料覆盖报告一致性
+        run: node scripts/report-data-coverage.mjs
+      - name: 外部来源索引一致性（离线）
+        run: node scripts/audit-sources.mjs
       - name: 预渲染详情页与 sitemap
         run: node scripts/prerender.mjs
       - name: 预渲染一致性检查
