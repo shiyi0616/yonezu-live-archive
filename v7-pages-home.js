@@ -110,7 +110,7 @@
             '<div class="v8-cta"><a class="btn btn--shu" href="#/live">EXPLORE LIVE／翻开现场 <span>→</span></a><a class="btn btn--ghost" href="#/ticket">CREATE RECEIPT／做一张小票</a><a class="btn btn--ghost" href="#/my">MY RECORD／我的记录</a></div>' +
             '<div class="v8-search" role="search"><label><span aria-hidden="true">⌕</span><input id="hero-q" type="search" placeholder="搜现场、曲名、巡演、场馆、资讯…" autocomplete="off" aria-label="搜索现场、曲名、巡演、场馆或资讯"></label><button class="btn btn--shu btn--sm" type="button" data-act="hero-search">搜索</button></div>' +
             (NEWS[0] ? '<a class="hero__news" href="#/post/' + encodeURIComponent(NEWS[0].id) + '"><span class="hero__news-k">NEWS</span><span>' + fmt(NEWS[0].date) + '</span><span class="hero__news-t">' + esc(NEWS[0].title) + '</span><span>→</span></a>' : '') +
-            '<a class="hero__news hero__news--nat" href="#/natalie"><span class="hero__news-k">NATALIE</span><span>' + (window.YZ_NATALIE ? window.YZ_NATALIE.articleCount + ' 篇报道 · ' + window.YZ_NATALIE.imageCount + ' 枚官图' : '官方报道与全部官图') + '</span><span class="hero__news-t">ナタリー官图专栏</span><span>→</span></a>' +
+            '<a class="hero__news hero__news--nat" href="#/natalie"><span class="hero__news-k">NATALIE</span><span>' + (window.YZ_NATALIE ? window.YZ_NATALIE.articleCount + ' 篇报道索引' : 'ナタリー报道索引') + '</span><span class="hero__news-t">ナタリー报道索引</span><span>→</span></a>' +
             '<div class="v8-meta"><span><b>' + stats.shows + '</b> 场公演</span><span><b>' + stats.tours + '</b> 轮巡演 / 活动</span><span><b>' + stats.rec + '</b> 场逐曲记录</span><span><b>' + stats.songs + '</b> 首收录曲目</span></div>' +
           '</div>' +
           '<div class="v8-art">' +

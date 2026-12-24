@@ -178,12 +178,12 @@ function main() {
     if (!Array.isArray(d.links) || !d.links.length) warn(`${tag} 没有官方链接 links`);
   }
 
-  /* ── ナタリー archive（data-natalie.js） ── */
+  /* ── ナタリー报道索引（data-natalie.js；仅元数据与原文链接，不转载图片） ── */
   const NAT_ART = NATALIE.articles;
   if (!Array.isArray(NAT_ART) || !NAT_ART.length) err('YZ_NATALIE.articles 不是非空数组');
   else {
     const natIds = new Set();
-    let natImgs = 0, natLatest = '';
+    let natLatest = '';
     for (const a of NAT_ART) {
       const tag = `ナタリー报道「${a && a.title || '?'}」`;
       if (!a || !a.id) { err('ナタリー报道缺少 id'); continue; }
@@ -193,16 +193,11 @@ function main() {
       if (!isValidDate(a.date)) err(`${tag} date 非法：${a.date}`);
       if (a.date > natLatest) natLatest = a.date;
       if (!a.title || !String(a.title).trim()) err(`${tag} 缺少 title`);
-      if (!Array.isArray(a.images) || !a.images.length) err(`${tag} 没有图片`);
-      for (const im of (a.images || [])) {
-        if (!im || !im.u || !/^https?:\/\//.test(String(im.u))) err(`${tag} 图片地址非法`);
-        if (im && im.u) natImgs++;
-      }
+      if (a.images || a.image) err(`${tag} 不应包含图片字段（仅索引元数据）`);
     }
     if (Number(NATALIE.articleCount) !== NAT_ART.length) err(`ナタリー articleCount=${NATALIE.articleCount} 与实际 ${NAT_ART.length} 不一致`);
-    if (Number(NATALIE.imageCount) !== natImgs) err(`ナタリー imageCount=${NATALIE.imageCount} 与实际 ${natImgs} 不一致`);
     if (NATALIE.updated && NATALIE.updated !== natLatest) err(`ナタリー updated=${NATALIE.updated} 与最新日期 ${natLatest} 不一致`);
-    console.log(`ナタリー归档校验: ${NAT_ART.length} 篇 / ${natImgs} 枚图片`);
+    console.log(`ナタリー报道索引校验: ${NAT_ART.length} 篇（仅链接，无图片转载）`);
   }
 
   /* ── 更新日志 ── */

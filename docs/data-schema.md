@@ -38,6 +38,6 @@
 
 ## 数据口径
 
-- 161 场公演、19 巡演/活动、24 场逐场曲序（GHOST 14 + WORLD 10）、112 首曲目、13 个逐曲场馆、90 条资讯、9 条 X、45 条唱片目录。
+- 161 场公演、19 巡演/活动、24 场逐场曲序（GHOST 14 + WORLD 10）、112 首曲目、13 个逐曲场馆、92 条资讯、13 条 X、45 条唱片目录。
 - 逐场曲序与参考歌单区分：`verified` / `status`；不编造未收录场次的曲目。
 - 所有改动请运行 `node scripts/validate-data.mjs` 与 `node scripts/prerender.mjs --check`。

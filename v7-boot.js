@@ -27,7 +27,7 @@
     if (loadingBodies) return;
     loadingBodies = true;
     const s = document.createElement('script');
-    s.src = 'data-news-body.js?v=20261223i';
+    s.src = 'data-news-body.js?v=20261224a';
     s.defer = true;
     s.onload = s.onerror = function () {
       loadingBodies = false;
@@ -305,12 +305,6 @@
       }
       case 'nat-all': {
         state.natalie.limit = 99999; render({ keepScroll: true }); break;
-      }
-      case 'nat-open': {
-        V7.openNatImage && V7.openNatImage(el.getAttribute('data-aid'), Number(el.getAttribute('data-idx') || 0)); break;
-      }
-      case 'nat-nav': {
-        V7.openNatImage && V7.openNatImage(el.getAttribute('data-aid'), Number(el.getAttribute('data-idx') || 0)); break;
       }
       case 'search-open': openSearch(); break;
       case 'search-cat': setSearchCat(el.getAttribute('data-cat')); break;
