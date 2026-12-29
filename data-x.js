@@ -1,6 +1,6 @@
 /* data-x.js — X（Twitter）官方账号公开帖归档。语言：日文原文 + 中文翻译；仅作资料索引，图片来自官方账号。 */
 window.YZ_X = {
- "updated": "2026-12-23",
+ "updated": "2026-12-27",
  "accounts": {
   "hachi_08": {
    "name": "米津玄師",
@@ -18,6 +18,16 @@ window.YZ_X = {
   }
  },
  "posts": [
+  {
+   "id": "2137160578770854123",
+   "acct": "hachi_08",
+   "date": "2026-12-27",
+   "text": "台湾2日目ありがとうございました！また会いましょう。",
+   "zh": "谢谢台湾第二天的大家！我们再见。",
+   "url": "https://x.com/hachi_08/status/2137160578770854123",
+   "tags": ["台湾", "台北", "2026-2027 WORLD TOUR / GHOST"],
+   "images": []
+  },
   {
    "id": "2135701481840066572",
    "acct": "reissuerecords",

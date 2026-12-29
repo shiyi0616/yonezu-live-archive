@@ -2,9 +2,9 @@
 
 > 由 `node scripts/audit-sources.mjs --write` 自动生成。统计来自当前 `data*.js` 中 URL 字段；它衡量来源链接的可追溯性，不代表网页内容已人工核实，也不代表链接当前可访问。
 
-- 唯一外部 URL：1071
-- 来源域名：23
-- 同一 URL 被多处引用：24
+- 唯一外部 URL：1082
+- 来源域名：26
+- 同一 URL 被多处引用：26
 - URL 格式异常：0
 
 ## 来源域名分布
@@ -12,27 +12,30 @@
 | 域名 | URL 数 |
 |---|---:|
 | natalie.mu | 713 |
-| reissuerecords.net | 168 |
+| reissuerecords.net | 174 |
 | youtu.be | 47 |
 | smej.lnk.to | 36 |
 | www.youtube.com | 31 |
 | lnk.to | 28 |
-| x.com | 15 |
+| x.com | 16 |
 | www.nicovideo.jp | 13 |
 | digitaldistribution.lnk.to | 5 |
 | apple.co | 2 |
+| www.instagram.com | 2 |
 | erj.lnk.to | 1 |
 | github.com | 1 |
 | music.163.com | 1 |
 | music.apple.com | 1 |
-| open.spotify.com | 1 |
+| shop.kenshiyonezu.jp | 1 |
 | sp.universal-music.co.jp | 1 |
 | sports.nhk.or.jp | 1 |
+| spotify.link | 1 |
 | store.universal-music.co.jp | 1 |
 | t.co | 1 |
 | www.billboard-japan.com | 1 |
-| www.instagram.com | 1 |
 | www.nhk.or.jp | 1 |
+| www.sonymusic.co.jp | 1 |
+| www.tiktok.com | 1 |
 | www.vogue.co.jp | 1 |
 
 ## 审计边界

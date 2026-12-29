@@ -48,7 +48,7 @@
         (p.link ? '<a class="xcard__link" href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(p.linkLabel || '链接') + ' ↗</a>' : '') +
       '</div>' +
       '<div class="xcard__g">' + (p.tags || []).map(t => '#' + esc(t)).join(' ') +
-        '<span class="xcard__st">♡ ' + (st.love || 0).toLocaleString() + ' · ↻ ' + (st.rt || 0).toLocaleString() + '</span>' +
+        (p.stats ? '<span class="xcard__st">♡ ' + (st.love || 0).toLocaleString() + ' · ↻ ' + (st.rt || 0).toLocaleString() + '</span>' : '') +
         '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">在 X 上打开 ↗</a></div>' +
       '</article>';
   }

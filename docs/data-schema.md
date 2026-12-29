@@ -41,3 +41,12 @@
 - 161 场公演、19 巡演/活动、24 场逐场曲序（GHOST 14 + WORLD 10）、112 首曲目、13 个逐曲场馆、92 条资讯、13 条 X、45 条唱片目录。
 - 逐场曲序与参考歌单区分：`verified` / `status`；不编造未收录场次的曲目。
 - 所有改动请运行 `node scripts/validate-data.mjs` 与 `node scripts/prerender.mjs --check`。
+
+
+## 2026-12-29：2026–2027 WORLD TOUR / GHOST schedule
+
+- `data.js` 的巡演条目 `id: 2026-2027-world-ghost` 保存官方公布的 15 场日程，`schedule[]` 每项包含 `date`、`weekday`、`city`、`venue`、`status`、`venueUrl`、`ticketUrl`。
+- 台北 12/26 项额外包含 `setlistStatus`、`setlist[]`、`encore[]`、`reportUrl`：标注为媒体报道整理（主办方供图），不代表唱片公司官方曲序。
+- 台北 12/27 项仅保存报道明确指出的 `reportedChange`，不复制推测出来的完整歌单。
+- 世界巡演城市坐标位于 `data-add.js`；场馆资料位于 `data-venues.js`。未核实的容量、交通不填猜测值。
+- 票务链接尽量使用官方巡演公告所链接的本地 promoter / ticketing event URL；演出报道与票务链接分别存储。

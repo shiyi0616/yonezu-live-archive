@@ -66,11 +66,23 @@
           (rMain.length ? '<div class="reflabel">本編 · 参考 ' + rMain.length + ' 曲</div><div class="rchips">' + rMain.map(n => '<span class="rchip">' + esc(n) + '</span>').join('') + '</div>' : '') +
           (rEnc.length ? '<div class="reflabel">アンコール · 参考 ' + rEnc.length + ' 曲</div><div class="rchips">' + rEnc.map(n => '<span class="rchip rchip--enc">' + esc(n) + '</span>').join('') + '</div>' : '') +
           '</div>' : '';
+        const scheduleHTML = Array.isArray(t.schedule) && t.schedule.length ? '<div class="refbox"><div class="reflabel">官方公布日程 · ' + t.schedule.length + ' 场</div><div class="world-schedule">' +
+          t.schedule.map(item => {
+            const setlistHTML = Array.isArray(item.setlist) ? '<details class="world-setlist"><summary>' + esc(item.setlistStatus || '媒体报道曲序') + ' · 查看曲序（' + (item.setlist.length + (item.encore || []).length) + ' 曲）</summary><ol>' + item.setlist.map(song => '<li>' + esc(song) + '</li>').join('') + '</ol>' +
+              ((item.encore || []).length ? '<b>ENCORE</b><ol>' + item.encore.map(song => '<li>' + esc(song) + '</li>').join('') + '</ol>' : '') + '</details>' : '';
+            const changeHTML = item.reportedChange ? '<p class="world-setlist__note">' + esc(item.reportedChange) + '</p>' : '';
+            return '<div class="world-schedule__row"><b>' + fmt(item.date) + '（' + esc(item.weekday) + '）</b><span>' + esc(item.city) + ' · ' + esc(item.venue) + '</span><small>' + esc(item.status) + '</small>' +
+              (item.venueUrl ? '<a href="' + esc(item.venueUrl) + '" target="_blank" rel="noopener">场馆官网 ↗</a>' : '') +
+              (item.ticketUrl ? '<a href="' + esc(item.ticketUrl) + '" target="_blank" rel="noopener">' + (item.status === '已举行' ? '主办方页面 ↗' : '票务入口 ↗') + '</a>' : '') +
+              (item.reportUrl ? '<a href="' + esc(item.reportUrl) + '" target="_blank" rel="noopener">演出报道 ↗</a>' : '') +
+              (setlistHTML || changeHTML ? '<div class="world-schedule__detail">' + setlistHTML + changeHTML + '</div>' : '') + '</div>';
+          }).join('') +
+          '</div><p class="note">日程以官方巡演页面为准。台北曲序来自注明主办方供图的媒体报道，并非唱片公司官方 setlist；12/27 仅录入报道明确指出的曲目变更，不推测未逐项刊出的曲序。</p></div>' : '';
         blocks.push('<div class="tblock"><div class="tblock__h"><h3><a href="#/tour/' + encodeURIComponent(tourKey(t)) + '">' + esc(t.name) + '</a></h3>' +
           '<span class="tmeta">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + t.shows + ' 场 / ' + t.venues + ' 会场</span>' +
-          '<span class="badge badge--mut">参考歌单</span></div>' + refBox +
+          '<span class="badge badge--mut">' + (scheduleHTML ? '官方日程' : '参考歌单') + '</span></div>' + refBox + scheduleHTML +
           (t.note ? '<p class="note" style="margin-top:10px">' + esc(t.note) + '</p>' : '') +
-          (!rMain.length ? '<p class="note" style="margin-top:8px">開催前 / 曲序尚未公开。</p>' : '') + '</div>');
+          (!rMain.length && !scheduleHTML ? '<p class="note" style="margin-top:8px">開催前 / 曲序尚未公开。</p>' : '') + '</div>');
       });
       return '<div class="yblock"><div class="ynum"><b>' + y + '</b><span>YEAR</span></div><div>' +
         (notes.map(t => '<p class="ynote"><b>' + esc(t.t) + '</b> — ' + esc(t.b) + '</p>').join('')) +
@@ -86,14 +98,20 @@
   const projWorld = (lon, lat) => [(lon + 180) / 360 * 1000, (90 - lat) / 180 * 500];
 
   function mapSVG() {
-    const worldCities = ['上海', '台北', 'ソウル', 'ロンドン', 'パリ', 'ニューヨーク', 'ロサンゼルス'];
+    const worldCities = ['上海', '台北', 'ソウル', 'シンガポール', 'オークランド', 'ロサンゼルス', 'メキシコシティ', 'ニューアーク', 'トロント', 'ロンドン', 'パリ', 'アムステルダム'];
     const count = {};
     SHOWS.forEach(s => { count[s.city] = (count[s.city] || 0) + 1; });
-    let route = '';
+    const worldGhost = ALL_TOURS.find(t => t.id === '2026-2027-world-ghost');
+    const worldSchedule = worldGhost && Array.isArray(worldGhost.schedule) ? worldGhost.schedule : [];
+    worldSchedule.forEach(s => { count[s.city] = (count[s.city] || 0) + 1; });
+    let route = '', ghostRoute = '';
     {
       const seen = [];
       WORLD_SHOWS.slice().sort((a, b) => a.d < b.d ? -1 : 1).forEach(s => { if (seen.indexOf(s.city) < 0) seen.push(s.city); });
       route = seen.map(c => { const c0 = coordOf(c); if (!c0) return ''; const p = projWorld(c0.lon, c0.lat); return (route ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
+      const seenGhost = [];
+      worldSchedule.forEach(s => { if (seenGhost.indexOf(s.city) < 0) seenGhost.push(s.city); });
+      ghostRoute = seenGhost.map(c => { const c0 = coordOf(c); if (!c0) return ''; const p = projWorld(c0.lon, c0.lat); return (ghostRoute ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('');
     }
     const grid = [0, 90, 180, 270, 360].map(x => '<line class="grid" x1="' + x + '" y1="0" x2="' + x + '" y2="500"/>').join('') +
       [0, 125, 250, 375, 500].map(y => '<line class="grid" x1="0" y1="' + y + '" x2="1000" y2="' + y + '"/>').join('');
@@ -113,6 +131,7 @@
       grid +
       '<path class="land" d="' + LAND + '" fill-rule="evenodd"/>' +
       (route ? '<path class="route" d="' + route + '"/>' : '') +
+      (ghostRoute ? '<path class="route route--ghost" d="' + ghostRoute + '"/>' : '') +
       marks + '</svg>';
   }
 
@@ -122,6 +141,7 @@
     const grid = [1, 2, 3].map(i => '<line class="grid" x1="' + (W * i / 4) + '" y1="0" x2="' + (W * i / 4) + '" y2="' + H + '"/><line class="grid" x1="0" y1="' + (H * i / 4) + '" x2="' + W + '" y2="' + (H * i / 4) + '"/>').join('');
     const count = {};
     SHOWS.forEach(s => { count[s.city] = (count[s.city] || 0) + 1; });
+    ALL_TOURS.forEach(t => (Array.isArray(t.schedule) ? t.schedule : []).forEach(s => { count[s.city] = (count[s.city] || 0) + 1; }));
     const marks = cities.map(c => {
       const c0 = coordOf(c); if (!c0) return '';
       const p = proj(c0.lon, c0.lat);
@@ -139,15 +159,18 @@
   const EA_CITIES = ['ソウル', '上海', '台北'];
 
   function venuesHTML() {
-    const list = uniq(SHOWS.map(s => s.v));
+    const scheduled = ALL_TOURS.flatMap(t => (Array.isArray(t.schedule) ? t.schedule.map(item => Object.assign({ tourName: t.name }, item)) : []));
+    const list = uniq(SHOWS.map(s => s.v).concat(scheduled.map(s => s.venue)));
     return '<div class="vgrid">' + list.map(v => {
       const info = VEN[v] || ['', '', 0, 0, 0, '', ''];
       const sh = SHOWS.filter(s => s.v === v).sort((a, b) => a.d < b.d ? 1 : -1);
+      const future = scheduled.filter(s => s.venue === v);
       return '<div class="vcard"><div class="vcard__h"><h3>' + esc(v) + '</h3><span>' + esc(info[0]) + ' · ' + esc(info[1]) + '</span></div>' +
         '<dl><dt>容量</dt><dd>约 ' + (info[4] ? Number(info[4]).toLocaleString('en-US') : '—') + ' 人</dd>' +
-        '<dt>在册场次</dt><dd>' + sh.length + ' 场</dd>' +
+        '<dt>在册场次</dt><dd>' + (sh.length + future.length) + ' 场（逐场档案 ' + sh.length + ' / 官方日程 ' + future.length + '）</dd>' +
         '<dt>怎么去</dt><dd>' + esc(info[5] || '—') + '</dd></dl>' +
-        '<div class="vcard__sh">' + sh.map(s => '<button data-act="show" data-id="' + s.id + '"><i>' + fmt(s.d) + '</i>' + esc(s.tour) + '</button>').join('') + '</div>' +
+        '<div class="vcard__sh">' + sh.map(s => '<button data-act="show" data-id="' + s.id + '"><i>' + fmt(s.d) + '</i>' + esc(s.tour) + '</button>').join('') +
+        future.map(s => '<div class="vcard__scheduled"><i>' + fmt(s.date) + '</i>' + esc(s.tourName) + ' · ' + esc(s.status) + '</div>').join('') + '</div>' +
         '<div class="vcard__links">' +
         '<a class="vcard__a" href="#/venue/' + encodeURIComponent(v) + '">场馆详情 →</a>' +
         (info[6] ? '<a class="vcard__a" href="' + esc(info[6]) + '" target="_blank" rel="noopener">场馆官网 ↗</a>' : '') +
@@ -176,15 +199,29 @@
     const t = ALL_TOURS.find(x => tourKey(x) === key || x.id === key || x.name === key || tourKey(x) === 't:' + key);
     if (!t) return '<header class="pageh"><div class="wrap pageh__in"><div class="pageh__jp">TOUR / 巡演</div><h1>没有找到这一轮巡演</h1><p class="pageh__p">可能是链接写错了。回到现场年鑑再选一次。</p></div></header><section class="paper sec"><div class="wrap"><a class="btn btn--ghost" href="#/live">回到现场年鑑</a></div></section>';
     const arr = Array.isArray(t.shows) ? t.shows.slice().sort((a, b) => a.d < b.d ? -1 : 1) : [];
+    const schedule = Array.isArray(t.schedule) ? t.schedule : [];
     const total = arr.length ? arr.length : (typeof t.shows === 'number' ? t.shows : 0);
     const vn = arr.length ? uniq(arr.map(x => x.v)).length : (t.venues || 0);
-    const cn = arr.length ? uniq(arr.map(x => x.city)).length : 0;
+    const cn = arr.length ? uniq(arr.map(x => x.city)).length : uniq(schedule.map(x => x.city)).length;
     const rec = arr.length;
     const pct = total ? Math.round(rec / total * 100) : 0;
     let body = '<div class="tourpage__meta"><span>年份 <b>' + esc(t.year || '') + '</b></span><span>期间 <b>' + fmt(t.from) + ' – ' + fmt(t.to) + '</b></span>' +
       '<span>公开场次 <b>' + total + ' 场</b></span><span>会场 <b>' + vn + ' 个</b></span>' +
       (rec ? '<span>城市 <b>' + cn + ' 座</b></span><span>逐场曲序 <b>' + rec + ' / ' + total + ' 场（' + pct + '%）</b></span>' : '') + '</div>' +
       (t.note ? '<div class="ov__note">' + esc(t.note) + '</div>' : '');
+    if (schedule.length) {
+      body += '<div class="sethead"><h4>官方公布日程</h4><span>' + schedule.length + ' 场 · ' + cn + ' 城</span></div><div class="world-schedule">' +
+        schedule.map(item => {
+          const setlistHTML = Array.isArray(item.setlist) ? '<details class="world-setlist"><summary>' + esc(item.setlistStatus || '媒体报道曲序') + ' · 查看曲序（' + (item.setlist.length + (item.encore || []).length) + ' 曲）</summary><ol>' + item.setlist.map(song => '<li>' + esc(song) + '</li>').join('') + '</ol>' +
+            ((item.encore || []).length ? '<b>ENCORE</b><ol>' + item.encore.map(song => '<li>' + esc(song) + '</li>').join('') + '</ol>' : '') + '</details>' : '';
+          return '<div class="world-schedule__row"><b>' + fmt(item.date) + '（' + esc(item.weekday) + '）</b><span>' + esc(item.city) + ' · ' + esc(item.venue) + '</span><small>' + esc(item.status) + '</small>' +
+            (item.venueUrl ? '<a href="' + esc(item.venueUrl) + '" target="_blank" rel="noopener">场馆官网 ↗</a>' : '') +
+            (item.ticketUrl ? '<a href="' + esc(item.ticketUrl) + '" target="_blank" rel="noopener">' + (item.status === '已举行' ? '主办方页面 ↗' : '票务入口 ↗') + '</a>' : '') +
+            (item.reportUrl ? '<a href="' + esc(item.reportUrl) + '" target="_blank" rel="noopener">演出报道 ↗</a>' : '') +
+            (setlistHTML || item.reportedChange ? '<div class="world-schedule__detail">' + setlistHTML + (item.reportedChange ? '<p class="world-setlist__note">' + esc(item.reportedChange) + '</p>' : '') + '</div>' : '') + '</div>';
+        }).join('') +
+        '</div><p class="note">台北曲序来自注明主办方供图的媒体报道，并非唱片公司官方 setlist；12/27 仅录入报道明确指出的曲目变更。</p>';
+    }
     if (rec) {
       body += '<div class="sethead"><h4>收录场次</h4><span>' + rec + ' 场</span></div><div class="tourpage__shows">' +
         arr.map(s => '<button class="showrow" type="button" data-act="show" data-id="' + esc(s.id) + '"><span class="showrow__d">' + fmt(s.d) + '（' + esc(s.w || '') + '）</span>' +
@@ -196,12 +233,12 @@
         '<div class="ov__note">这一轮没有逐场曲序，以下是巡演收录的参考歌单，只作参考，不算成逐场记录。</div>' +
         (main.length ? '<div class="reflabel">本編 · 参考 ' + main.length + ' 曲</div><div class="rchips">' + main.map(n => '<button class="rchip" type="button" data-act="song" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
         (encore.length ? '<div class="reflabel">アンコール · 参考 ' + encore.length + ' 曲</div><div class="rchips">' + encore.map(n => '<button class="rchip" type="button" data-act="song" data-name="' + esc(n) + '">' + esc(n) + '</button>').join('') + '</div>' : '') +
-        (!main.length && !encore.length ? '<p class="note">曲序尚未公开。</p>' : '');
+        (!main.length && !encore.length && !schedule.length ? '<p class="note">曲序尚未公开。</p>' : '');
     }
     body += '<div class="ov__acts" style="margin-top:22px"><a class="btn btn--sm btn--ghost" href="#/live">现场年鑑</a><a class="btn btn--sm btn--ghost" href="#/more/compare">巡演对比</a></div>';
     return '<header class="pageh"><div class="wrap pageh__in">' +
       '<div class="pageh__jp">TOUR / 巡演</div><h1>' + esc(t.name) + '</h1>' +
-      '<p class="pageh__p">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + total + ' 场公开记录' + (rec ? ' · 逐场曲序 ' + rec + ' 场' : ' · 参考歌单') + '</p>' +
+      '<p class="pageh__p">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + total + ' 场公开记录' + (rec ? ' · 逐场曲序 ' + rec + ' 场' : (schedule.length ? ' · 官方日程' : ' · 参考歌单')) + '</p>' +
       '<div class="pageh__no" aria-hidden="true">巡</div></div></header>' +
       '<section class="paper sec"><div class="wrap tourpage">' + body + '</div></section>';
   }
@@ -214,13 +251,13 @@
     if (tab === 'map') {
       body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' +
         '<div class="mapplate">' + mapSVG() +
-          '<div class="maplegend"><span><i></i>世界巡演</span><span><i class="jp"></i>日本国内</span><span>点城市看那一站的场次</span><span style="margin-left:auto">等距圆柱投影</span></div>' +
+          '<div class="maplegend"><span><i></i>2025 JUNK 世界巡演</span><span><i class="jp"></i>日本国内</span><span><i class="ghost"></i>2026–2027 GHOST 世界巡演</span><span>点城市查看站点</span><span style="margin-left:auto">等距圆柱投影</span></div>' +
         '</div>' +
         '<div class="mapinsets">' +
           '<div class="inset"><div class="inset__t"><span>東アジア三城 / EAST ASIA</span><span>20°–42°N · 116°–130°E</span></div>' + regionSVG(EA_CITIES, 116, 130, 20, 42, '东亚三城') + '</div>' +
           '<div class="inset"><div class="inset__t"><span>日本国内 / JAPAN</span><span>30°–45°N · 130°–142°E</span></div>' + regionSVG(JP_CITIES, 130, 142, 30, 45, '日本国内') + '</div>' +
         '</div>' +
-        '<p class="note" style="margin-top:16px">地图为等距圆柱投影，仅示意位置，不是精确地理图。站位按场馆所在城市；2025 WORLD TOUR 的日本以外站位为世界巡演，2026 GHOST 为日本国内。</p>' +
+        '<p class="note" style="margin-top:16px">地图为等距圆柱投影，仅示意城市位置。实线为 2025 WORLD TOUR / JUNK，虚线为 2026–2027 WORLD TOUR / GHOST；城市旁场次数包含已录演出与官方公布日程，不能直接理解为已完成场次。</p>' +
         '</div></section>';
     } else if (tab === 'tours') {
       body = '<section class="paper sec" style="padding-top:20px"><div class="wrap">' +
@@ -230,12 +267,12 @@
         '<p class="note" style="margin-top:16px">点一轮巡演查看期间、场次、会场与曲序覆盖；有逐场记录的巡演可以逐场打开歌单。</p></div></section>';
     } else if (tab === 'venues') {
       body = '<section class="paper sec" style="padding-top:22px"><div class="wrap">' + venuesHTML() +
-        '<p class="note" style="margin-top:16px">容量为公开资料整理的参考值（标注「约」），交通信息以场馆官网为准；在册场次只统计本站收录的 24 场。</p></div></section>';
+        '<p class="note" style="margin-top:16px">容量为公开资料整理的参考值（标注「约」）；新世界巡演场馆未核实的容量与交通信息留空或以官网为准。卡片分别列出已录逐场档案与官方公布日程。</p></div></section>';
     } else {
       const recN = SHOWS.filter(s => s.status === '已确认' || s.status === '推定').length;
       const covPct = SHOWS.length ? Math.round(recN / SHOWS.length * 100) : 0;
       body = '<section class="paper sec" style="padding-top:20px"><div class="wrap">' +
-        '<div class="coverage"><b>逐场曲序覆盖 ' + recN + ' / ' + SHOWS.length + ' 场（' + covPct + '%）</b><span>2026 GHOST 14 场 + 2025 WORLD TOUR 10 场</span></div>' +
+        '<div class="coverage"><b>逐场曲序覆盖 ' + recN + ' / ' + SHOWS.length + ' 场（' + covPct + '%）</b><span>已收录曲序：2026 日本 GHOST 14 场 + 2025 WORLD TOUR 10 场；2026–2027 WORLD TOUR 官方日程另列 15 场</span></div>' +
         '<div class="flt" id="live-flt">' +
           '<label class="fld"><span>年份</span><select data-flt="year">' + optAll(f.year, '全部年份', YEARS) + '</select></label>' +
           '<label class="fld"><span>巡演</span><select data-flt="tour">' + optAll(f.tour, '全部巡演', ALL_TOURS.map(t => t.name)) + '</select></label>' +

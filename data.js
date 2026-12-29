@@ -3,8 +3,8 @@
 window.YZ = {
  "meta": {
   "artist": "米津玄師",
-  "showsTotal": 161,
-  "updated": "2026-12-18",
+  "showsTotal": 162,
+  "updated": "2026-12-29",
   "source": "OTO SQUARE / makeitmetal.jp",
   "siteName": "LIVE RECEIPT",
   "siteNameJp": "ライブ・レシート",
@@ -538,13 +538,30 @@ window.YZ = {
    "name": "米津玄師 2026-2027 WORLD TOUR / GHOST",
    "from": "2026-12-26",
    "to": "2027-02-28",
-   "shows": 14,
+   "shows": 15,
    "venues": 11,
    "refDate": null,
    "refVenue": null,
-   "note": "開催前",
+   "note": "官方公布全 15 场、11 个城市；台北 12/26–27 已举行，其余场次按官方日程待举行。逐场曲序以有出处的记录为准。",
    "main": [],
-   "encore": []
+   "encore": [],
+   "schedule": [
+    {"date": "2026-12-26", "weekday": "土", "city": "台北", "venue": "TAIPEI DOME", "status": "已举行", "venueUrl": "https://www.farglorydome.com.tw/", "ticketUrl": "https://yk2026.abigart.com/", "reportUrl": "https://www.japaholic.com/tw/article/detail/945331", "setlistStatus": "媒体报道整理（主办方供图）", "setlist": ["YELLOW GHOST", "春雷", "感電", "Flamingo", "LADY", "ゆめうつつ", "クランベリーとパンケーキ", "死神", "さよーならまたいつか！", "メランコリーキッチン", "1991", "Lemon", "JANE DOE", "海の幽霊", "夜鷹", "LOSER", "ゴーゴー幽霊船", "ピースサイン", "KICK BACK", "IRIS OUT"], "encore": ["春が灯り", "こんにちはごきげんよう！", "烏", "迷える羊"]},
+    {"date": "2026-12-27", "weekday": "日", "city": "台北", "venue": "TAIPEI DOME", "status": "已举行", "venueUrl": "https://www.farglorydome.com.tw/", "ticketUrl": "https://yk2026.abigart.com/", "reportUrl": "https://www.4gamers.com.tw/news/detail/84223/kenshi-yonezu-2026-2027-world-tour-ghost-iris-out-shark-car", "reportedChange": "第 17 曲为「BOW AND ARROW」；主办方供图报道指出与前一日不同。未将前一日完整曲序复制为本场确认曲序。"},
+    {"date": "2027-01-14", "weekday": "木", "city": "ソウル", "venue": "INSPIRE ARENA", "status": "待举行", "venueUrl": "https://www.inspireresorts.com/", "ticketUrl": "https://world.nol.com/en/ticket/products/26015024"},
+    {"date": "2027-01-16", "weekday": "土", "city": "ソウル", "venue": "INSPIRE ARENA", "status": "待举行", "venueUrl": "https://www.inspireresorts.com/", "ticketUrl": "https://world.nol.com/en/ticket/products/26015024"},
+    {"date": "2027-01-17", "weekday": "日", "city": "ソウル", "venue": "INSPIRE ARENA", "status": "待举行", "venueUrl": "https://www.inspireresorts.com/", "ticketUrl": "https://world.nol.com/en/ticket/products/26015024"},
+    {"date": "2027-01-29", "weekday": "金", "city": "シンガポール", "venue": "SINGAPORE INDOOR STADIUM", "status": "待举行", "venueUrl": "https://www.thekallang.com.sg/venues/singapore-indoor-stadium", "ticketUrl": "https://www.livenation.sg/event/kenshi-yonezu-2026-2027-world-tour-ghost-singapore-tickets-edp1703633"},
+    {"date": "2027-01-30", "weekday": "土", "city": "シンガポール", "venue": "SINGAPORE INDOOR STADIUM", "status": "待举行", "venueUrl": "https://www.thekallang.com.sg/venues/singapore-indoor-stadium", "ticketUrl": "https://www.livenation.sg/event/kenshi-yonezu-2026-2027-world-tour-ghost-singapore-tickets-edp1703633"},
+    {"date": "2027-02-04", "weekday": "木", "city": "オークランド", "venue": "OAKLAND ARENA", "status": "待举行", "venueUrl": "https://www.theoaklandarena.com/", "ticketUrl": "https://www.ticketmaster.com/kenshi-yonezu-20262027-world-tour-ghost-oakland-california-02-04-2027/event/1C006546DA0E4865"},
+    {"date": "2027-02-06", "weekday": "土", "city": "ロサンゼルス", "venue": "THE KIA FORUM", "status": "待举行", "venueUrl": "https://thekiaforum.com/", "ticketUrl": "https://www.ticketmaster.com/kenshi-yonezu-20262027-world-tour-ghost-inglewood-california-02-06-2027/event/0900653B09D0F7B1"},
+    {"date": "2027-02-09", "weekday": "火", "city": "メキシコシティ", "venue": "SPORTS PALACE", "status": "待举行", "venueUrl": "https://www.palaciodelosdeportes.mx/", "ticketUrl": "https://www.ocesa.com.mx/todos-los-eventos/kenshi-yonezu-boletos-ae1511852"},
+    {"date": "2027-02-12", "weekday": "金", "city": "ニューアーク", "venue": "PRUDENTIAL CENTER", "status": "待举行", "venueUrl": "https://www.prucenter.com/", "ticketUrl": "https://www.ticketmaster.com/kenshi-yonezu-20262027-world-tour-ghost-newark-new-jersey-02-12-2027/event/02006549CBC3C94A"},
+    {"date": "2027-02-14", "weekday": "日", "city": "トロント", "venue": "SCOTIABANK ARENA", "status": "待举行", "venueUrl": "https://www.scotiabankarena.com/", "ticketUrl": "https://www.ticketmaster.ca/kenshi-yonezu-20262027-world-tour-ghost-toronto-ontario-02-14-2027/event/10006548B802F33E?language=en-us"},
+    {"date": "2027-02-24", "weekday": "水", "city": "ロンドン", "venue": "THE O2 ARENA", "status": "待举行", "venueUrl": "https://www.theo2.co.uk/", "ticketUrl": "https://www.livenation.co.uk/event/kenshi-yonezu-2026-2027-world-tour-ghost-london-tickets-edp1704535"},
+    {"date": "2027-02-26", "weekday": "金", "city": "パリ", "venue": "ACCOR ARENA", "status": "待举行", "venueUrl": "https://www.accorarena.com/", "ticketUrl": "https://www.livenation.fr/event/kenshi-yonezu-2026-2027-world-tour-ghost-paris-tickets-edp1702460"},
+    {"date": "2027-02-28", "weekday": "日", "city": "アムステルダム", "venue": "ZIGGO DOME", "status": "待举行", "venueUrl": "https://www.ziggodome.nl/", "ticketUrl": "https://www.livenation.nl/event/kenshi-yonezu-2026-2027-world-tour-ghost-amsterdam-tickets-edp1704606"}
+   ]
   },
   {
    "id": "2025-world-junk",

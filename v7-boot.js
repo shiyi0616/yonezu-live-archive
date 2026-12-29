@@ -27,7 +27,7 @@
     if (loadingBodies) return;
     loadingBodies = true;
     const s = document.createElement('script');
-    s.src = 'data-news-body.js?v=20261224v10';
+    s.src = 'data-news-body.js?v=20261229v10';
     s.defer = true;
     s.onload = s.onerror = function () {
       loadingBodies = false;

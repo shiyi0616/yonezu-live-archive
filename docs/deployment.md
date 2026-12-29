@@ -20,7 +20,7 @@ node scripts/prerender.mjs
 node scripts/prerender.mjs --check
 ```
 
-修改 JS / CSS 后，递增 `index.html` 中 CSS / JS 引用的资源版本号（当前 `20261224v10`），再重新运行预渲染与检查。
+修改 JS / CSS 后，递增 `index.html` 中 CSS / JS 引用的资源版本号（当前 `20261229v10`），再重新运行预渲染与检查。
 
 ## GitHub Pages
 
@@ -38,6 +38,6 @@ node scripts/prerender.mjs --check
 3. 打开现场、作品、曲库、记录、我的现场和小票工房。
 4. 检查移动端导航、横向溢出和主要交互。
 5. 检查浏览器控制台是否有脚本错误。
-6. 确认线上资源 URL 带有最新版本号 `20261224v10`。
+6. 确认线上资源 URL 带有最新版本号 `20261229v10`。
 
 详细测试记录见 `docs/testing.md`。

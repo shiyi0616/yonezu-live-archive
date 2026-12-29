@@ -496,3 +496,5 @@ body.v9 .living-freshness b {
 
 .setlist__songlink { border:0; padding:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; text-decoration:underline; text-decoration-color:var(--line2); text-underline-offset:3px; }
 .setlist__songlink:hover { color:var(--shu); }
+
+.maplegend i.ghost{background:transparent;border:1px dashed #c16b5b;border-radius:50%;box-sizing:border-box}

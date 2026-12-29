@@ -61,8 +61,8 @@ V7.renderSearch('キックバック');
 assert.match(elements['#search-res'].innerHTML, /KICK BACK/, 'kana alias search');
 V7.renderSearch('700865');
 assert.match(elements['#search-res'].innerHTML, /Spotifyの2026年ランキング/, 'Natalie metadata search');
-V7.renderSearch('2026-12-24');
-assert.match(elements['#search-res'].innerHTML, /V9\.4/, 'site updates search');
+V7.renderSearch('2026-12-29');
+assert.match(elements['#search-res'].innerHTML, /V10\.1/, 'site updates search');
 
 const backup = V7.exportSel();
 assert.equal(backup.version, 10);
@@ -70,4 +70,4 @@ assert.ok(Array.isArray(backup.personalFav));
 assert.ok(Array.isArray(backup.playlists));
 assert.ok(backup.personalNotes && typeof backup.personalNotes === 'object');
 
-console.log('✓ 页面运行时冒烟通过：个人页、演出备注、歌曲收藏/歌单、假名检索、ナタリー检索、更新日志检索、V9 备份结构');
+console.log('✓ 页面运行时冒烟通过：个人页、演出备注、歌曲收藏/歌单、假名检索、ナタリー检索、更新日志检索、V10 备份结构');

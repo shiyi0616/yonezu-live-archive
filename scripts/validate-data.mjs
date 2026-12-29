@@ -43,6 +43,8 @@ function main() {
   const UPDATES = w.YZ_UPDATES || [];
   const DISCO = w.YZ_DISCO || [];
   const NATALIE = w.YZ_NATALIE || {};
+  const VENUES = w.YZ_VEN || {};
+  const LINKS = w.YZ_LINKS || [];
 
   /* ── 基本结构 ── */
   if (!Array.isArray(YZ.ghost)) err('YZ.ghost 不是数组');
@@ -119,6 +121,29 @@ function main() {
     if (!isValidDate(t.from) || !isValidDate(t.to)) err(`巡演「${t.name}」from/to 日期非法：${t.from} ~ ${t.to}`);
     if (isValidDate(t.from) && isValidDate(t.to) && t.from > t.to) err(`巡演「${t.name}」from 晚于 to`);
   }
+  const worldGhostTour = tours.find(t => t.id === '2026-2027-world-ghost');
+  if (!worldGhostTour) err('缺少 2026–2027 WORLD TOUR / GHOST 巡演条目');
+  else {
+    const schedule = worldGhostTour.schedule || [];
+    if (!Array.isArray(schedule) || schedule.length !== worldGhostTour.shows) err(`2026–2027 WORLD TOUR 日程 ${schedule.length} 条与 shows=${worldGhostTour.shows} 不一致`);
+    const scheduleDates = new Set(), scheduleCities = new Set();
+    for (const item of schedule) {
+      if (!isValidDate(item.date)) err(`世界巡演日程日期非法：${item.date}`);
+      if (scheduleDates.has(item.date)) err(`世界巡演日程日期重复：${item.date}`);
+      scheduleDates.add(item.date);
+      if (!item.city || !item.venue) err(`世界巡演日程缺少城市/场馆：${item.date}`);
+      scheduleCities.add(item.city);
+      if (!/^https:\/\//.test(String(item.venueUrl || ''))) err(`世界巡演日程缺少场馆官网：${item.date}`);
+      if (!/^https:\/\//.test(String(item.ticketUrl || ''))) err(`世界巡演日程缺少票务/主办方入口：${item.date}`);
+      if (!VENUES[item.venue]) err(`世界巡演场馆未登记：${item.venue}`);
+    }
+    if (scheduleCities.size !== 11) err(`世界巡演城市数应为 11，实际 ${scheduleCities.size}`);
+    if (schedule.length && (schedule.map(x => x.date).sort()[0] !== worldGhostTour.from || schedule.map(x => x.date).sort().pop() !== worldGhostTour.to)) err('世界巡演日程首末日期与巡演 from/to 不一致');
+    const taipei26 = schedule.find(x => x.date === '2026-12-26');
+    const taipei27 = schedule.find(x => x.date === '2026-12-27');
+    if (!taipei26 || !Array.isArray(taipei26.setlist) || taipei26.setlist.length !== 20 || !Array.isArray(taipei26.encore) || taipei26.encore.length !== 4 || !taipei26.reportUrl) err('台北 12/26 媒体报道曲序应包含 20 首本编、4 首返场和来源链接');
+    if (!taipei27 || !taipei27.reportedChange || !taipei27.reportUrl) err('台北 12/27 应保留已报道的曲目变更及来源链接');
+  }
 
   /* ── 资讯 ── */
   const newsIds = new Set();
@@ -135,6 +160,17 @@ function main() {
     if (n.status && !['published', 'pending'].includes(n.status)) err(`资讯「${n.id}」status 非法：${n.status}`);
   }
 
+  /* ── 官方入口 ── */
+  const linkIds = new Set();
+  for (const link of LINKS) {
+    if (!link.id || linkIds.has(link.id)) err(`官方入口 id 缺失或重复：${link && link.id}`);
+    linkIds.add(link.id);
+    if (!/^https:\/\//.test(String(link.url || ''))) err(`官方入口 URL 非法：${link && link.name}`);
+  }
+  for (const id of ['tiktok', 'ig-staff', 'spotify', 'apple', 'world-tour', 'sony-profile']) {
+    if (!linkIds.has(id)) err(`缺少重要官方入口：${id}`);
+  }
+
   /* ── X ── */
   const xPosts = (X && X.posts) || [];
   const xIds = new Set();
@@ -149,6 +185,8 @@ function main() {
       if (src && !isFile(src)) err(`X 推文 ${p.id} 图片不存在：${src}`);
     }
   }
+  const latestX = xPosts.map(p => p.date).filter(isValidDate).sort().pop() || '';
+  if (X.updated && X.updated !== latestX) err(`X updated=${X.updated} 与最新收录推文 ${latestX} 不一致`);
 
   /* ── 完整唱片目录（data-disco.js） ── */
   if (!Array.isArray(DISCO) || !DISCO.length) err('YZ_DISCO 不是非空数组');
@@ -213,7 +251,7 @@ function main() {
 
   /* ── 统计自动重算（与 v7.js 的派生公式保持一致） ── */
   const refTours = tours.filter(t => t.name !== WORLD_NAME && t.name !== '米津玄師 2025 WORLD TOUR / JUNK');
-  const allToursCount = 1 + 1 + refTours.length;            // ghost + world + 参考巡演
+  const allToursCount = tours.length;                         // tours 数组已包含主巡演与参考巡演
   const recShows = ghost.length + world.length;              // 逐场曲序场次
   const uniqSongs = songSet.size;
   const uniqVenues = new Set(allShows.map(s => s.v).filter(Boolean)).size;
@@ -248,7 +286,12 @@ function main() {
   console.log(`  X 推文           ${xPosts.length} 条`);
   console.log(`  更新日志         ${UPDATES.length} 条`);
   console.log(`  完整唱片目录     ${DISCO.length} 条（专辑 ${discoKinds.album} / 单曲 ${discoKinds.single} / 参与制作 ${discoKinds.participate} / ハチ ${discoKinds.hachi}）`);
-  console.log(`  最新场次         ${latest.show}`);
+  console.log(`  最新逐场曲序记录 ${latest.show}`);
+  if (worldGhostTour && worldGhostTour.schedule) {
+    const done = worldGhostTour.schedule.filter(x => x.status === '已举行').map(x => x.date);
+    const next = worldGhostTour.schedule.filter(x => x.status !== '已举行').sort((a, b) => a.date.localeCompare(b.date))[0];
+    console.log(`  WORLD / GHOST    ${worldGhostTour.schedule.length} 场 / ${new Set(worldGhostTour.schedule.map(x => x.city)).size} 城；已举行 ${done.join('、') || '暂无'}；下一场 ${next ? next.date : '暂无'}`);
+  }
   for (const m of warnings) console.log('⚠ ' + m);
   if (errors.length) {
     console.error(`\n✗ 数据校验失败：${errors.length} 个问题`);
