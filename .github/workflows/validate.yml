@@ -28,3 +28,8 @@ jobs:
         run: node scripts/check-links.mjs
       - name: Check source inventory
         run: node scripts/audit-sources.mjs
+      - name: Runtime smoke tests
+        run: |
+          node scripts/smoke-pages.mjs
+          node scripts/v10-smoke.mjs
+          node scripts/v11-smoke.mjs
